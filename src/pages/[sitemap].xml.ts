@@ -1,0 +1,12 @@
+import type { APIRoute, GetStaticPaths } from 'astro';
+import { landings, programs, universities, universityPath } from '../data/catalog';
+import { siteUrl } from '../data/site';
+
+export const getStaticPaths: GetStaticPaths = () => siteUrl ? [{ params: { sitemap: 'sitemap' } }] : [];
+
+export const GET: APIRoute = () => {
+  const paths = ['/', '/vuz/', '/about/', ...universities.map(item => universityPath(item.slug)), ...programs.map(item => item.route), ...landings.map(item => item.route)];
+  const urls = [...new Set(paths)].map(path => '  <url><loc>' + new URL(path, siteUrl!).href + '</loc></url>');
+  return new Response(['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">', ...urls, '</urlset>'].join('\n'),
+    { headers: { 'Content-Type': 'application/xml; charset=utf-8' } });
+};

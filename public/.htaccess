@@ -1,0 +1,20 @@
+DirectoryIndex index.html
+ErrorDocument 404 /404.html
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  RewriteCond %{REQUEST_URI} !^/\.well-known/acme-challenge/
+  RewriteCond %{HTTP_HOST} ^www\.edu-traektoria\.online$ [NC]
+  RewriteRule ^ https://edu-traektoria.online%{REQUEST_URI} [R=301,L,NE]
+
+  RewriteCond %{REQUEST_URI} !^/\.well-known/acme-challenge/
+  RewriteCond %{HTTP_HOST} ^edu-traektoria\.online$ [NC]
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !^https$ [NC]
+  RewriteRule ^ https://edu-traektoria.online%{REQUEST_URI} [R=301,L,NE]
+
+  RewriteCond %{HTTP_HOST} ^edu-traektoria\.online$ [NC]
+  RewriteCond %{THE_REQUEST} "\s/+[^?\s]*index\.html(?:[?\s])"
+  RewriteRule ^(.*/)?index\.html$ /$1 [R=301,L,NE]
+</IfModule>

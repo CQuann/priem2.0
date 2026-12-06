@@ -1,0 +1,47 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { cities, programs, universities, universityPath, unitCount } from '../../data/catalog';
+
+const cityGroups = cities.map((city, index) => {
+  const cityPrograms = programs.filter(program => program.city === city);
+  const institutions = universities.flatMap(university => {
+    const items = cityPrograms.filter(program => program.university.id === university.id);
+    return items.length > 0 ? [{ university, items }] : [];
+  });
+  return { city, id: 'city-' + (index + 1), institutions };
+});
+---
+<Layout title="Вузы в каталоге — Приём 2.0" description="Вузы Москвы и Санкт-Петербурга с ИТ-программами в каталоге.">
+  <Breadcrumbs current="Вузы" />
+  <section class="page-heading"><h1>Вузы в каталоге</h1>
+    <p>Открой вуз, чтобы посмотреть его ИТ-программы и найти приёмную комиссию.</p>
+    <nav class="city-nav" aria-label="Вузы по городам">
+      {cityGroups.map(group => <a class="button secondary" href={'#' + group.id}>{group.city}</a>)}
+    </nav>
+  </section>
+  {cityGroups.map(group => <section class="catalog" aria-labelledby={group.id}>
+    <h2 id={group.id}>{group.city}</h2>
+    <div class="result-grid">
+      {group.institutions.map(({ university, items }) => (
+        <article class="result panel university-result">
+          <h3 class="result-title"><a href={universityPath(university.slug)}>{university.short_name}</a></h3>
+          <p>{university.full_name}</p>
+          <p class="meta">Программ в каталоге — {items.length}{unitCount(items) !== items.length && ' · вариантов поступления — ' + unitCount(items)}</p>
+        </article>
+      ))}
+    </div>
+  </section>)}
+</Layout>
+
+<style>
+  .city-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin-top: .8rem;
+  }
+  .catalog h2 {
+    scroll-margin-top: 1.25rem;
+  }
+</style>

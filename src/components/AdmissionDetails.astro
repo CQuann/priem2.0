@@ -1,0 +1,64 @@
+---
+import {
+  confirmed, number, priceText, referenceYear, scopeLabel, sourceLinks, subjectName, type Program,
+} from '../data/catalog';
+
+const { item }: { item: Program['admissions'][number] } = Astro.props;
+const { basis, current, dvi, places, price } = item;
+const requirements = current.requirements;
+const minima = Object.entries(confirmed(requirements?.min_scores) ?? {}).filter(([id]) => id !== 'dvi');
+const seats = confirmed(places);
+const openSeats = confirmed(current.places?.open_competition);
+const cost = priceText(price);
+const examSources = sourceLinks([requirements?.exam_combinations, requirements?.min_scores, requirements?.dvi]);
+const seatSources = sourceLinks([places, current.places?.open_competition]);
+const priceSources = sourceLinks([price]);
+---
+<div class="admission-detail">
+  <p class="meta">{scopeLabel(current.scope)} · {referenceYear}</p>
+  <div class="detail-block">
+    <h4>Минимальные баллы</h4>
+    <p class="meta">Это порог для участия в конкурсе.</p>
+    {minima.length > 0 ? (
+      <dl class="minimums">
+        {minima.map(([id, minimum]) => <div><dt>{subjectName(id)}</dt><dd>от {minimum}</dd></div>)}
+      </dl>
+    ) : <p class="meta">Уточни минимальные баллы в приёмной комиссии.</p>}
+    {dvi?.required && (dvi.min != null || dvi.max != null) && <p>
+      <strong>Баллы за ДВИ</strong>{dvi.min != null && ' · минимум ' + dvi.min}{dvi.max != null && ' · максимум ' + dvi.max}
+    </p>}
+    {examSources.length > 0 && <div class="fact-sources">
+      {examSources.map((source, index) => <a class="source" href={source.href} title={source.name}>
+        {examSources.length === 1 ? 'Источник условий' : 'Источник условий ' + (index + 1)}
+      </a>)}
+    </div>}
+  </div>
+  <div class="detail-block">
+    <h4>{basis === 'budget' ? 'Бюджетные места' : 'План платных мест'}</h4>
+    {seats !== null ? (
+      <p><strong class="metric">{number.format(seats)}</strong>{basis === 'budget' && <span class="meta"> · всего, включая квоты</span>}</p>
+    ) : <p class="meta">{places?.status === 'conflict' ? 'В официальных источниках указаны разные значения.' : 'Подтверждённое число мест отсутствует.'}</p>}
+    {seats !== null && current.scope !== 'program' && <p class="meta">Места указаны на весь конкурс.</p>}
+    {openSeats !== null && <p class="meta">Мест основного конкурса: {number.format(openSeats)}.</p>}
+    {seatSources[0] && <a class="source" href={seatSources[0].href}>Источник по местам</a>}
+  </div>
+  {basis === 'paid' && <div class="detail-block">
+    <h4>Стоимость обучения</h4>
+    {cost ? <p><strong class="metric">{cost}</strong></p> : <p class="meta">{price?.status === 'conflict' ? 'В официальных источниках указана разная стоимость.' : 'Уточни стоимость в приёмной комиссии.'}</p>}
+    {priceSources[0] && <a class="source" href={priceSources[0].href}>Источник по стоимости</a>}
+  </div>}
+</div>
+
+<style>
+  .detail-block h4 {
+    margin: 0;
+    color: var(--ink);
+    font-size: 1rem;
+  }
+  .fact-sources {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .25rem .85rem;
+    margin-top: .35rem;
+  }
+</style>

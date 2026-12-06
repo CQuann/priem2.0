@@ -1,0 +1,90 @@
+---
+import { confirmed, scopeLabel, sourceLinks, type Program } from '../data/catalog';
+
+const { item }: { item: Program['admissions'][number] } = Astro.props;
+const budget = item.basis === 'budget';
+const rows = [...item.history].sort((a, b) => a.year - b.year).map(competition => {
+  const fact = competition.results?.pass_score;
+  return { year: competition.year, scope: competition.scope, fact, value: confirmed(fact), sources: sourceLinks([fact]) };
+});
+const available = rows.flatMap(row => row.value === null ? [] : [{ ...row, value: row.value }]);
+const scopes = new Set(available.map(row => row.scope));
+const scales = new Set(available.flatMap(row => row.fact?.scale_max ? [row.fact.scale_max] : []));
+const largestValue = Math.max(0, ...available.map(row => row.value));
+const knownScale = scales.size === 1 ? [...scales][0] : null;
+const axisMax = knownScale ?? Math.max(50, Math.ceil(largestValue / 50) * 50);
+const comparable = scopes.size === 1 && scales.size < 2 && largestValue <= axisMax
+  && new Set(available.flatMap(row => row.fact?.includes_id == null ? [] : [row.fact.includes_id])).size < 2
+  && new Set(available.flatMap(row => row.fact?.includes_dvi == null ? [] : [row.fact.includes_dvi])).size < 2;
+const showChart = available.length > 1 && comparable;
+const title = budget ? 'Бюджет' : 'Платное';
+const headingId = 'score-' + item.basis;
+const partialScale = !knownScale || available.some(row => !row.fact?.scale_max);
+const chartLabel = 'Проходные баллы. ' + available.map(row => row.year + ' год — ' + row.value).join('. ');
+
+function missingScore(row: typeof rows[number]) {
+  if (row.fact?.status === 'conflict') return 'В источниках разные значения';
+  if (row.fact?.status !== 'not_applicable') return 'Нет подтверждённого балла';
+  const reason = row.fact.special ?? '';
+  if (reason === 'no_budget_places' || /бюджетных мест нет|полностью платная программа/i.test(reason)) return 'Бюджетных мест не было';
+  if (/платные места отсутствуют/i.test(reason)) return 'Платных мест не было';
+  if (/не все платные места/i.test(reason)) return 'Балл не сформировался. Платные места остались свободны';
+  return 'Проходной балл общего конкурса не сформировался';
+}
+---
+<section class="panel score-panel" aria-labelledby={headingId}>
+  <h3 id={headingId}>{title}</h3>
+  {showChart ? (
+    <>
+      <div class:list={['score-chart', { 'score-chart-paid': !budget }]} role="img" aria-label={chartLabel}>
+        <div class="score-scale"><span>{axisMax}</span><span>{axisMax / 2}</span><span>0</span></div>
+        <div class="score-plot">
+          <div class="score-grid" style={{ '--columns': rows.length }}>
+            {rows.map(row => <div class="score-track">
+              {row.value !== null
+                ? <div class="score-column" style={{ '--height': (row.value / axisMax * 100) + '%' }}><span>{row.value}</span></div>
+                : <span class="score-gap">—</span>}
+            </div>)}
+          </div>
+          <div class="score-years" style={{ '--columns': rows.length }}>{rows.map(row => <span>{row.year}</span>)}</div>
+        </div>
+      </div>
+      <p class="meta score-caption">
+        {partialScale ? 'Максимум конкурсной шкалы подтверждён не для всех лет.' : 'Максимум конкурсной шкалы — ' + knownScale + '.'}
+        {rows.some(row => row.value === null) && ' Прочерк означает отсутствие числового значения.'}
+      </p>
+    </>
+  ) : !comparable && available.length > 1 && (
+    <p class="meta score-caption">Итоги приведены по годам. Уровень конкурса или подсчёт баллов различаются.</p>
+  )}
+  <details class="score-table" open={!showChart}>
+    <summary>Баллы по годам и источники</summary>
+    <table aria-label={'Баллы по годам · ' + title}>
+      <thead><tr><th scope="col">Год</th><th scope="col">Баллы</th><th scope="col">Источник</th></tr></thead>
+      <tbody>
+        {rows.map(row => <tr>
+          <th scope="row">{row.year}</th>
+          <td>
+            {row.value === null
+              ? missingScore(row)
+              : <><strong>{row.value}{row.fact?.scale_max ? ' / ' + row.fact.scale_max : ''}</strong>{row.scope !== 'program' && row.scope !== 'unknown' && <small class="metric-label">{scopeLabel(row.scope)}</small>}{row.fact?.status === 'derived' && <small class="metric-label">Расчёт по документам вуза</small>}{row.fact?.metric && <small class="metric-label">{row.fact.metric}</small>}</>}
+          </td>
+          <td>{row.sources.length && (row.value !== null || row.fact?.status === 'not_applicable' || row.fact?.status === 'conflict')
+            ? <div class="score-sources">{row.sources.map((source, index) => <a href={source.href} title={source.name}
+              aria-label={'Источник ' + (index + 1) + ' · ' + title + ' · ' + row.year + ' · ' + source.name}>
+              {row.sources.length === 1 ? 'Открыть' : 'Источник ' + (index + 1)}
+            </a>)}</div>
+            : <span aria-label="Источник отсутствует">—</span>}</td>
+        </tr>)}
+      </tbody>
+    </table>
+  </details>
+</section>
+
+<style>
+  .score-sources {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+</style>

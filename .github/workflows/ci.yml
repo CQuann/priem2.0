@@ -1,0 +1,41 @@
+name: Build Astro site
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      ASTRO_TELEMETRY_DISABLED: '1'
+      PUBLIC_SITE_URL: https://edu-traektoria.online
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Check SprintHost files
+        run: |
+          set -e
+          test -s dist/index.html
+          test -s dist/404.html
+          test -s dist/robots.txt
+          test -s dist/sitemap.xml
+          test -s dist/.htaccess
+      - name: Upload SprintHost ZIP
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v7
+        with:
+          name: priem2.0-sprinthost
+          path: dist/
+          include-hidden-files: true
+          if-no-files-found: error

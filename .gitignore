@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.astro/
+.env
+.env.*
+!/.env.example
+/priem-2.0-*.zip

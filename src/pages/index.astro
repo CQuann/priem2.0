@@ -1,0 +1,277 @@
+---
+import Layout from '../layouts/Layout.astro';
+import ProgramList from '../components/ProgramList.astro';
+import { cities, landings, programs, referenceYear, subjects, targetYear } from '../data/catalog';
+
+const mainSubjectIds = ['rus', 'math', 'inf', 'phys'];
+const mainSubjects = mainSubjectIds.map(id => subjects.find(subject => subject.id === id)!);
+const otherSubjects = subjects.filter(subject => !mainSubjectIds.includes(subject.id));
+---
+<Layout title="Подбор ИТ-направлений по ЕГЭ — Приём 2.0" description="ИТ-программы Москвы и Санкт-Петербурга. Подбор по ЕГЭ, условия бюджетного и платного набора, исторические проходные баллы.">
+  <section class="hero" aria-labelledby="intro-title">
+    <div class="hero-copy">
+      <p class="eyebrow">Москва и Санкт-Петербург</p>
+      <h1 id="intro-title">Куда поступить с моими ЕГЭ?</h1>
+      <p>Посмотри, какие ИТ-программы подходят по предметам и какой экзамен расширит выбор. Сравни условия бюджета и платного обучения.</p>
+      <p class="selection-year">Подбор по условиям {referenceYear} года. Условия приёма {targetYear} года уточняй на сайтах вузов.</p>
+    </div>
+    <form id="selection" class="selection panel">
+      <fieldset aria-describedby="exam-help">
+        <legend>Какие предметы сдаёшь?</legend>
+        <p id="exam-help" class="field-help">Выбери даже один или два предмета, если с остальными ещё не решил.</p>
+        <div class="subject-grid">
+          {mainSubjects.map(subject => <label class="subject"><input name="exam" type="checkbox" value={subject.id} data-name={subject.name} /><span>{subject.name}</span></label>)}
+        </div>
+        <details class="other-subjects" id="other-subjects">
+          <summary>Другие предметы <span id="extra-count" class="subject-count" hidden></span></summary>
+          <div class="subject-grid">
+            {otherSubjects.map(subject => <label class="subject"><input name="exam" type="checkbox" value={subject.id} data-name={subject.name} /><span>{subject.name}</span></label>)}
+          </div>
+        </details>
+        <p id="extra-names" class="field-help" hidden></p>
+      </fieldset>
+      <div class="form-grid">
+        <div class="city-filter"><label for="selection-city">Город</label><select id="selection-city" name="city"><option value="">Все города</option>{cities.map(city => <option value={city}>{city}</option>)}</select></div>
+        <div class="city-filter"><label for="selection-basis">Тип конкурса</label><select id="selection-basis" name="basis"><option value="">Любой</option><option value="budget">Бюджет</option><option value="paid">Платное</option></select></div>
+      </div>
+      <div class="city-filter catalog-search"><label for="selection-search">Вуз или программа</label><input id="selection-search" name="q" type="search" placeholder="Например, МИРЭА или 09.03.04" /></div>
+      <label class="dvi-toggle"><input name="dvi" type="checkbox" aria-describedby="dvi-help" /> Показать программы с ДВИ</label>
+      <p id="dvi-help" class="field-help">ДВИ — дополнительный экзамен в вузе.</p>
+      <div class="selection-actions">
+        <button class="button primary" type="submit">К результатам</button>
+        <button class="text-button" type="reset">Сбросить</button>
+      </div>
+      <noscript><p class="field-help">Для подбора нужен JavaScript. Каталог доступен ниже.</p></noscript>
+    </form>
+  </section>
+  <section class="catalog" id="catalog" aria-labelledby="catalog-title">
+    <div class="section-heading">
+      <div><h2 id="catalog-title" tabindex="-1">Программы</h2><p id="result-status" class="meta" role="status">{programs.length} программ в каталоге.</p></div>
+      <p class="section-note">Совпадение по предметам не учитывает баллы и конкурс.</p>
+    </div>
+    <div class="panel empty" id="empty-state" hidden>
+      <h3>Программ по этим условиям не найдено</h3>
+      <p id="empty-description">Попробуй изменить предметы, город или тип конкурса.</p>
+      <div class="selection-actions">
+        <a href="#selection">Изменить параметры</a>
+        <button class="text-button" form="selection" type="reset">Сбросить фильтры</button>
+      </div>
+    </div>
+    <section id="exact-group" aria-labelledby="exact-title">
+      <h3 id="exact-title" class="result-group-title" hidden>Подходят по предметам</h3>
+      <ProgramList filterable />
+      <div class="more-results"><button class="button secondary" id="show-more" type="button" hidden>Показать ещё программы</button></div>
+    </section>
+    <section id="possible-group" aria-labelledby="possible-title" hidden>
+      <h3 id="possible-title" class="result-group-title">Понадобятся дополнительные ЕГЭ</h3>
+      <p class="possible-description">В карточках указано, какие предметы нужно добавить.</p>
+      <div class="result-grid"></div>
+      <div class="more-results"><button class="button secondary" id="show-more-possible" type="button" hidden>Показать ещё варианты</button></div>
+    </section>
+    <section id="alternative-group" aria-labelledby="alternative-title" hidden>
+      <h3 id="alternative-title" class="result-group-title">Варианты с частью выбранных предметов</h3>
+      <p class="possible-description">В эти наборы входят только некоторые из выбранных тобой предметов.</p>
+      <div class="result-grid"></div>
+      <div class="more-results"><button class="button secondary" type="button" hidden>Показать ещё альтернативы</button></div>
+    </section>
+  </section>
+  <details class="topic-picker">
+    <summary>Подборки по городам и предметам</summary>
+    <div class="topic-columns">
+      {cities.map(city => <div><h3>{city}</h3><ul class="link-list">{landings.filter(page => page.filter.city === city).map(page => <li><a href={page.route}>{page.h1}</a></li>)}</ul></div>)}
+    </div>
+  </details>
+</Layout>
+
+<script>
+  import { compareMatches, matchChoice, searchTerms, type Choice, type SubjectMatch } from '../data/selection';
+
+  const form = document.querySelector<HTMLFormElement>('#selection')!;
+  const subjectFields = [...form.querySelectorAll<HTMLInputElement>('[name="exam"]')];
+  const subjectNames = new Map(subjectFields.map(input => [input.value, input.dataset.name!]));
+  const city = form.querySelector<HTMLSelectElement>('[name="city"]')!;
+  const basis = form.querySelector<HTMLSelectElement>('[name="basis"]')!;
+  const query = form.querySelector<HTMLInputElement>('[name="q"]')!;
+  const dvi = form.querySelector<HTMLInputElement>('[name="dvi"]')!;
+  const extraCount = document.getElementById('extra-count')!;
+  const extraNames = document.getElementById('extra-names')!;
+  const status = document.getElementById('result-status')!;
+  const empty = document.getElementById('empty-state')!;
+  const emptyDescription = document.getElementById('empty-description')!;
+  const exactTitle = document.getElementById('exact-title')!;
+  const catalogTitle = document.getElementById('catalog-title')!;
+  const batchSize = 12;
+
+  function group(id: string) {
+    const section = document.getElementById(id)!;
+    return {
+      section,
+      grid: section.querySelector<HTMLElement>('.result-grid')!,
+      more: section.querySelector<HTMLButtonElement>('.more-results button')!,
+      matches: [] as HTMLElement[],
+      limit: batchSize,
+    };
+  }
+
+  const exact = group('exact-group');
+  const possible = group('possible-group');
+  const alternative = group('alternative-group');
+  const cards = [...exact.grid.querySelectorAll<HTMLElement>('[data-program]')].map(element => ({
+    element,
+    choices: JSON.parse(element.dataset.program!) as Choice[],
+    searchable: searchTerms(element.dataset.search ?? '').join(' '),
+    tags: [...element.querySelectorAll<HTMLElement>('[data-basis-tag]')],
+    note: element.querySelector<HTMLElement>('[data-match-note]')!,
+    examPreview: element.querySelector<HTMLElement>('[data-exam-preview]'),
+  }));
+  const filterKeys = ['exam', 'city', 'basis', 'q', 'dvi'];
+
+  function readUrl() {
+    const params = new URLSearchParams(location.search);
+    const exams = new Set(params.getAll('exam'));
+    for (const field of subjectFields) field.checked = exams.has(field.value);
+    city.value = [...city.options].some(option => option.value === params.get('city')) ? params.get('city')! : '';
+    basis.value = ['budget', 'paid'].includes(params.get('basis') ?? '') ? params.get('basis')! : '';
+    query.value = params.get('q') ?? '';
+    dvi.checked = params.get('dvi') === '1';
+  }
+
+  function writeUrl(chosen: Set<string>) {
+    const url = new URL(location.href);
+    for (const key of filterKeys) url.searchParams.delete(key);
+    for (const subject of chosen) url.searchParams.append('exam', subject);
+    if (city.value) url.searchParams.set('city', city.value);
+    if (basis.value) url.searchParams.set('basis', basis.value);
+    if (query.value.trim()) url.searchParams.set('q', query.value.trim());
+    if (dvi.checked) url.searchParams.set('dvi', '1');
+    if (url.href !== location.href) history.replaceState(history.state, '', url.href);
+  }
+
+  function showGroup(target: ReturnType<typeof group>) {
+    for (const [index, card] of target.matches.entries()) card.hidden = index >= target.limit;
+    target.section.hidden = target.matches.length === 0;
+    target.more.hidden = target.matches.length <= target.limit;
+  }
+
+  function setGroup(target: ReturnType<typeof group>, matches: HTMLElement[]) {
+    target.limit = batchSize;
+    target.matches = matches;
+    const fragment = document.createDocumentFragment();
+    for (const card of matches) fragment.append(card);
+    target.grid.append(fragment);
+    showGroup(target);
+  }
+
+  function formatSubjects(subjects: string[]) {
+    return subjects.map(subject => subjectNames.get(subject) ?? subject).join(', ');
+  }
+
+  function updateResults(updateAddress = true) {
+    const chosen = new Set(subjectFields.filter(input => input.checked).map(input => input.value));
+    const selectedExtras = subjectFields.filter(input => input.checked && input.closest('.other-subjects'));
+    const terms = searchTerms(query.value);
+    extraCount.hidden = extraNames.hidden = selectedExtras.length === 0;
+    extraCount.textContent = String(selectedExtras.length);
+    extraNames.textContent = 'Также выбраны: ' + selectedExtras.map(input => input.dataset.name).join(', ');
+
+    const exactCards: HTMLElement[] = [];
+    const incomplete: { element: HTMLElement; match: SubjectMatch }[] = [];
+    const alternatives: typeof incomplete = [];
+    let hasDviSuggestions = false;
+
+    for (const card of cards) {
+      card.element.hidden = true;
+      if ((city.value && city.value !== card.element.dataset.city)
+        || !terms.every(term => card.searchable.includes(term))) continue;
+
+      const options = card.choices.flatMap(choice => {
+        const match = matchChoice(choice, chosen, basis.value);
+        if (!match) return [];
+        if (choice.dvi === true && !dvi.checked) {
+          hasDviSuggestions ||= match.kind !== 'alternative';
+          return [];
+        }
+        return [{ basis: choice.basis, ...match }];
+      }).sort(compareMatches);
+
+      const best = options[0];
+      if (!best) continue;
+      for (const tag of card.tags) {
+        tag.hidden = !options.some(option => option.kind === best.kind && option.basis === tag.dataset.basisTag
+          && (best.kind === 'exact' || (option.missing.length === best.missing.length
+            && option.missing.every(subject => best.missing.includes(subject)))));
+      }
+
+      card.note.hidden = best.kind === 'exact';
+      card.note.textContent = best.anotherMissing
+        ? 'Можно добавить: ' + formatSubjects(best.missing) + ' или ' + formatSubjects(best.anotherMissing)
+        : 'Нужно добавить: ' + formatSubjects(best.missing);
+      if (card.examPreview) {
+        card.examPreview.hidden = best.required.length === 0;
+        card.examPreview.textContent = 'ЕГЭ · ' + formatSubjects(best.required);
+      }
+      if (best.kind === 'exact') exactCards.push(card.element);
+      else if (best.kind === 'incomplete') incomplete.push({ element: card.element, match: best });
+      else alternatives.push({ element: card.element, match: best });
+    }
+
+    const rankedCards = (items: typeof incomplete) => items.sort((a, b) => compareMatches(a.match, b.match)).map(item => item.element);
+    const possibleCards = rankedCards(incomplete);
+    const alternativeCards = exactCards.length === 0 ? rankedCards(alternatives) : [];
+    setGroup(exact, exactCards);
+    setGroup(possible, possibleCards);
+    setGroup(alternative, alternativeCards);
+    exactTitle.hidden = chosen.size === 0;
+    const total = exactCards.length + possibleCards.length + alternativeCards.length;
+    empty.hidden = total > 0;
+    emptyDescription.textContent = hasDviSuggestions
+      ? 'Есть варианты с дополнительным экзаменом в вузе. Включи «Показать программы с ДВИ» или измени фильтры.'
+      : 'Попробуй изменить предметы, название, город или тип конкурса.';
+
+    status.textContent = total === 0 ? 'Проверь свой набор предметов и фильтры.'
+      : chosen.size === 0 ? 'Программ по выбранным фильтрам: ' + total + '.'
+      : 'Совпадений по ЕГЭ: ' + exactCards.length + '.'
+        + (possibleCards.length ? ' Вариантов с недостающими ЕГЭ: ' + possibleCards.length + '.' : '')
+        + (alternativeCards.length ? ' Вариантов с частью предметов: ' + alternativeCards.length + '.' : '');
+
+    if (updateAddress) writeUrl(chosen);
+  }
+
+  form.addEventListener('change', () => updateResults());
+  query.addEventListener('input', () => updateResults());
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    updateResults();
+    catalogTitle.focus();
+    catalogTitle.scrollIntoView({ block: 'start' });
+  });
+  form.addEventListener('reset', event => {
+    event.preventDefault();
+    for (const field of subjectFields) field.checked = false;
+    dvi.checked = false;
+    city.value = basis.value = query.value = '';
+    updateResults();
+  });
+  window.addEventListener('pageshow', event => {
+    if (!event.persisted) {
+      readUrl();
+      updateResults(false);
+    }
+  });
+  window.addEventListener('popstate', () => {
+    readUrl();
+    updateResults(false);
+  });
+
+  for (const target of [exact, possible, alternative]) {
+    target.more.addEventListener('click', () => {
+      const firstNewCard = target.matches[target.limit];
+      target.limit += batchSize;
+      showGroup(target);
+      firstNewCard?.querySelector('h3 a')?.focus();
+    });
+  }
+
+  readUrl();
+  updateResults(false);
+</script>

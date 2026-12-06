@@ -1,0 +1,47 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import ProgramList from '../../../components/ProgramList.astro';
+import { confirmed, programs, publicUrl, referenceYear, targetYear, universities, unitCount } from '../../../data/catalog';
+
+export function getStaticPaths() {
+  return universities.map(university => ({ params: { university: university.slug }, props: { university } }));
+}
+const { university }: { university: typeof universities[number] } = Astro.props;
+const items = programs.filter(program => program.university.id === university.id);
+const cities = [...new Set(items.map(item => item.city))];
+const links = [...new Map(items.flatMap(item => {
+  const url = publicUrl(confirmed(item.campus?.admissions_contacts)?.url);
+  return url ? [[url, item.city] as const] : [];
+})).entries()];
+---
+<Layout title={university.short_name + ' — Приём 2.0'} description={'ИТ-программы, требования по ЕГЭ и проходные баллы. ' + university.full_name + '.'}>
+  <Breadcrumbs items={[{ label: "Вузы", href: "/vuz/" }]} current={university.short_name} />
+  <section class="page-heading">
+    <p class="eyebrow">{cities.join(' · ')}</p>
+    <h1>{university.short_name}</h1>
+    {university.full_name !== university.short_name && <p>{university.full_name}</p>}
+    {links.length > 0 && <div class="university-links">{links.map(([url, city]) =>
+      <a class="button secondary" href={url}>{links.length > 1 ? 'Приёмная комиссия · ' + city : 'Приёмная комиссия'}</a>
+    )}</div>}
+  </section>
+  <section class="catalog" aria-labelledby="university-programs">
+    <div class="section-heading">
+      <div>
+        <h2 id="university-programs">ИТ-программы в каталоге</h2>
+        <p class="meta">Программ — {items.length}{unitCount(items) !== items.length && ' · вариантов поступления — ' + unitCount(items)}</p>
+      </div>
+      <p class="section-note">Данные за {referenceYear} год. Условия {targetYear} года уточняй в вузе.</p>
+    </div>
+    <ProgramList items={items} />
+  </section>
+</Layout>
+
+<style>
+  .university-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin-top: .8rem;
+  }
+</style>

@@ -1,0 +1,51 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import ProgramList from '../../components/ProgramList.astro';
+import { landings, referenceYear, subjectName, targetYear, unitCount } from '../../data/catalog';
+
+export function getStaticPaths() {
+  return landings.map(page => {
+    const [, city, topic] = page.route.split('/');
+    return { params: { city, topic }, props: { page } };
+  });
+}
+const { page }: { page: typeof landings[number] } = Astro.props;
+const related = page.related_routes.flatMap(route => {
+  const match = landings.find(item => item.route === route);
+  return match ? [match] : [];
+});
+const filters = new URLSearchParams({ city: page.filter.city });
+for (const subject of page.filter.subjects ?? []) filters.append('exam', subject);
+const customSelectionUrl = '/?' + filters + '#selection';
+const contestCount = unitCount(page.programs);
+---
+<Layout title={page.title} description={page.description}>
+  <Breadcrumbs current={page.h1} />
+  <section class="page-heading">
+    <h1>{page.h1}</h1>
+    {page.filter.subjects?.length
+      ? <p>Подборка по предметам ЕГЭ — <strong>{page.filter.subjects.map(subjectName).join(' + ')}</strong>. Здесь есть варианты поступления без дополнительных испытаний.</p>
+      : <p>Сравни требования по ЕГЭ, бюджетные места и стоимость в карточках программ.</p>}
+    <a class="button secondary topic-selection" href={customSelectionUrl}>{page.filter.subjects?.length ? 'Изменить предметы в подборе' : 'Подобрать по своим ЕГЭ'}</a>
+  </section>
+  <section class="catalog" aria-labelledby="topic-catalog">
+    <div class="section-heading">
+      <div>
+        <h2 id="topic-catalog">Программы</h2>
+        <p class="meta">Программ — {page.programs.length}{contestCount !== page.programs.length && ' · вариантов поступления — ' + contestCount}</p>
+      </div>
+      <p class="section-note">Данные за {referenceYear} год. Условия {targetYear} года уточняй в вузе.</p>
+    </div>
+    {page.programs.length > 0
+      ? <ProgramList items={page.programs} />
+      : <div class="panel empty"><p>В подборке пока нет программ.</p><a href={customSelectionUrl}>Посмотреть другие варианты</a></div>}
+  </section>
+  {related.length > 0 && <section class="panel data-panel related"><h2>Другие подборки</h2><ul class="link-list">{related.map(item => <li><a href={item.route}>{item.h1}</a></li>)}</ul></section>}
+</Layout>
+
+<style>
+  .topic-selection {
+    margin-top: .75rem;
+  }
+</style>

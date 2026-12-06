@@ -1,0 +1,150 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import AdmissionDetails from '../../../components/AdmissionDetails.astro';
+import ScoreHistory from '../../../components/ScoreHistory.astro';
+import {
+  basisNames, checkedAt, confirmed, copy, landings, number, priceText, programById, programs, publicUrl, referenceYear, scopeLabel, subjectName, targetYear, universityPath, type Program,
+} from '../../../data/catalog';
+
+export function getStaticPaths() {
+  return programs.map(program => ({ params: { university: program.university.slug, slug: program.slug }, props: { program } }));
+}
+const { program }: { program: Program } = Astro.props;
+const { record, university, campus } = program;
+const programUrl = publicUrl(confirmed(record.url));
+const admissionsUrl = publicUrl(confirmed(campus?.admissions_contacts)?.url);
+const duration = copy(record.duration_years);
+const disciplines = copy(record.disciplines) ?? [];
+const roles = copy(record.graduate_roles) ?? [];
+const summary = copy(record.short_description);
+const description = copy(record.long_description);
+const searchDescription = program.name + ' (' + program.code + '), ' + university.short_name + ', ' + program.city + '. ' + (summary ?? 'Условия поступления, баллы и места.');
+const profile = copy(record.profile_choice);
+const similar = [...new Set<string>(record.similar_option_ids ?? [])].flatMap(id => {
+  const match = programById.get(id);
+  return match && match.unit !== program.unit ? [match] : [];
+});
+const topics = landings.filter(page => page.programs.some(item => item.id === program.id));
+const budget = program.admissions.find(item => item.basis === 'budget');
+const paid = program.admissions.find(item => item.basis === 'paid');
+const budgetScore = confirmed(budget?.score);
+const budgetPlaces = confirmed(budget?.places);
+const cost = priceText(paid?.price);
+const scoreHistory = program.admissions.filter(item => item.history.some(entry => {
+  const score = entry.results?.pass_score;
+  return confirmed(score) !== null || score?.status === 'not_applicable' || score?.status === 'conflict';
+}));
+const examSets = program.admissions.map(item => item.combinations);
+const examKey = (sets: string[][]) => sets.map(combo => [...combo].sort().join(',')).sort().join('|');
+const firstExamSet = examSets[0];
+const sharedExamSets = examSets.length > 1 && firstExamSet?.length
+  && examSets.every(set => set?.length && examKey(set) === examKey(firstExamSet)) ? firstExamSet : null;
+const studyDescription = description !== summary ? description : null;
+const durationFormat = new Intl.NumberFormat('ru-RU', { style: 'unit', unit: 'year', unitDisplay: 'long' });
+---
+<Layout title={program.name + ' (' + program.code + ') · ' + university.short_name + ' — Приём 2.0'} description={searchDescription}>
+  <Breadcrumbs items={[{ label: 'Вузы', href: '/vuz/' }, { label: university.short_name, href: universityPath(university.slug) }]} current={program.name} />
+  <section class="page-heading program-heading">
+    <p class="eyebrow">{university.short_name} · {program.city}</p>
+    <h1>{program.name}</h1>
+    <p>{program.code} · {program.level} · Очная форма{duration ? ' · ' + durationFormat.format(duration) : ''}</p>
+    {summary && <p class="program-summary">{summary}</p>}
+    {(programUrl || admissionsUrl) && <div class="program-actions">
+      {programUrl && <a class="button secondary" href={programUrl}>Программа на сайте вуза</a>}
+      {admissionsUrl && admissionsUrl !== programUrl && <a class={programUrl ? 'admissions-link' : 'button secondary'} href={admissionsUrl}>Приёмная комиссия</a>}
+    </div>}
+  </section>
+  <p class="meta program-year">Данные за {referenceYear} год. Условия {targetYear} года уточняй в вузе.</p>
+  {(budgetScore !== null || budgetPlaces !== null || cost) && <dl class="program-key-facts">
+    {budgetScore !== null && <div><dt>Проходной на бюджет</dt><dd>{budgetScore}{budget?.score?.scale_max && <small> / {budget.score.scale_max}</small>}</dd>{budget && budget.current.scope !== 'program' && <dd class="meta">{scopeLabel(budget.current.scope)}</dd>}</div>}
+    {budgetPlaces !== null && <div><dt>Бюджетные места</dt><dd>{number.format(budgetPlaces)}</dd><dd class="meta">{budget && ['direction', 'enlarged_group'].includes(budget.current.scope) ? 'На весь конкурс, включая квоты' : 'Всего, включая квоты'}</dd></div>}
+    {cost && <div><dt>Стоимость обучения</dt><dd>{cost}</dd></div>}
+  </dl>}
+  <section id="conditions" class="program-section" aria-labelledby="conditions-title">
+    <h2 id="conditions-title">Условия поступления</h2>
+    {sharedExamSets && <div class="exam-summary shared-exams">
+      <p class="meta">{sharedExamSets.length > 1 ? 'Для бюджета и платного подойдёт любой из этих наборов ЕГЭ' : 'ЕГЭ для бюджета и платного'}</p>
+      <ul>{sharedExamSets.map(combo => <li>{combo.map(subjectName).join(' + ')}</li>)}</ul>
+    </div>}
+    {program.admissions.length > 0
+      ? <div class="admission-options">
+        {program.admissions.map(item => <article class="panel admission-card" id={'admission-' + item.basis}>
+          <div class="admission-card-intro">
+            <h3>{basisNames[item.basis]}</h3>
+            {!sharedExamSets && (item.combinations?.length
+              ? <div class="exam-summary">
+                <p class="meta">{item.combinations.length > 1 ? 'Подойдёт любой из этих наборов ЕГЭ' : 'Что сдавать'}</p>
+                <ul>{item.combinations.map(combo => <li>{combo.map(subjectName).join(' + ')}</li>)}</ul>
+              </div>
+              : <p class="meta exam-summary">Уточни набор ЕГЭ в приёмной комиссии.</p>)}
+            {item.dvi?.required && <p class="admission-exam-note"><strong>Нужно дополнительное вступительное испытание (ДВИ).</strong>{item.dvi.name && ' ' + item.dvi.name}</p>}
+            {!item.dvi && <p class="meta admission-exam-note">Необходимость ДВИ уточни в приёмной комиссии.</p>}
+          </div>
+          <details class="admission-option">
+            <summary>{item.basis === 'paid' ? 'Минимальные баллы, места и стоимость' : 'Минимальные баллы и места'}</summary>
+            <AdmissionDetails item={item} />
+          </details>
+        </article>)}
+      </div>
+      : <p class="meta section-intro">Уточни условия поступления в приёмной комиссии.</p>}
+  </section>
+  {scoreHistory.length > 0 && <section id="scores" class="program-section" aria-labelledby="scores-title">
+    <div class="section-heading"><h2 id="scores-title">Проходные баллы</h2></div>
+    <p class="score-explainer meta">Это результаты прошлых приёмных кампаний. Минимальные баллы для участия в конкурсе указаны в <a href="#conditions">условиях поступления</a>.</p>
+    <div class:list={['detail-grid', { 'single-detail': scoreHistory.length === 1 }]}>{scoreHistory.map(item => <ScoreHistory item={item} />)}</div>
+  </section>}
+  {(studyDescription || profile || disciplines.length > 0 || roles.length > 0) && (
+    <section id="study" class="program-section study-section">
+      <h2>Что изучают</h2>
+      {studyDescription && <p>{studyDescription}</p>}
+      {profile && <p>{profile}</p>}
+      <div class="description-grid">
+        {disciplines.length > 0 && <div><h3>Дисциплины</h3><ul class="plain-list">{disciplines.map(item => <li>{item}</li>)}</ul></div>}
+        {roles.length > 0 && <div><h3>Кем можно работать</h3><ul class="plain-list">{roles.map(item => <li>{item}</li>)}</ul></div>}
+      </div>
+    </section>
+  )}
+  {similar.length > 0 && <section class="program-section"><h2>Похожие программы</h2><ul class="link-list">{similar.map(item => <li><a href={item.route}>{item.university.short_name} · {item.name}</a></li>)}</ul></section>}
+  {topics.length > 0 && <section class="program-section"><h2>Подборки с этой программой</h2><ul class="link-list">{topics.map(page => <li><a href={page.route}>{page.h1}</a></li>)}</ul></section>}
+  <p class="source-note">Дата сверки выпуска данных: {checkedAt}</p>
+</Layout>
+
+<style>
+  .program-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .25rem 1rem;
+    margin-top: .85rem;
+  }
+  .admissions-link {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+  }
+  .shared-exams {
+    padding: .8rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: .75rem;
+    background: var(--white);
+  }
+  .admission-card {
+    scroll-margin-top: 1rem;
+  }
+  .admission-card-intro {
+    padding: .85rem 1rem;
+  }
+  .admission-card h3 {
+    font-size: 1.15rem;
+  }
+  .admission-exam-note {
+    margin-top: .55rem;
+  }
+  .admission-card .admission-option {
+    border-top: 1px solid var(--line);
+  }
+  .score-explainer {
+    margin-bottom: .75rem;
+  }
+</style>
