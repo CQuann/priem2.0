@@ -13,8 +13,10 @@ npm run dev
 
 Команда `npm run build` собирает сайт в папку `dist`. Команда `npm run preview` открывает результат сборки для проверки. Для публичной сборки задайте переменную `PUBLIC_SITE_URL=https://edu-traektoria.online`. Без неё сборка предназначена для просмотра и закрыта от индексации. Если основной домен меняется, обновите адрес в CI и правила в `public/.htaccess`.
 
-## Сборка для SprintHost
+## Сборка и публикация на SprintHost
 
-GitHub Actions проверяет сборку на каждом pull request и после изменений в `main`. Успешная сборка `main` сохраняет `dist` в ZIP-артефакт `priem2.0-sprinthost`. Откройте **Actions → Build Astro site → успешный запуск ветки main → Artifacts** и скачайте ZIP.
+GitHub Actions проверяет сборку на каждом pull request и после изменений в `main`. Успешная сборка `main` сохраняет `dist` в ZIP-артефакт `priem2.0-sprinthost`. Его можно скачать в **Actions → Build Astro site → успешный запуск ветки main → Artifacts**.
 
-Распакуйте содержимое архива в `domains/<домен>/public_html/`. Файлы `index.html` и `.htaccess` должны лежать непосредственно в `public_html`. Загрузка на хостинг выполняется вручную.
+Этап **Deploy to SprintHost** отправляет ZIP на сервер и обновляет файлы в `domains/edu-traektoria.online/public_html/`. Перед копированием он сохраняет предыдущую версию в `~/.priem2-edu-traektoria.online.previous.tar.gz`. Файлы, отсутствующие в новом ZIP, остаются на сервере.
+
+Для ручного запуска выберите **Run workflow** и ветку `main`. Переменная репозитория `SPRINTHOST_AUTO_DEPLOY=true` включает публикацию после каждого обновления `main`. Доступ к SprintHost хранится в настройках среды `production` в GitHub.
