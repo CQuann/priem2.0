@@ -58,14 +58,14 @@ const programSchema = summary || description ? {
 ---
 <Layout title={program.name + ' (' + program.code + ') · ' + university.short_name + ' — Приём 2.0'} description={searchDescription} structuredData={programSchema}>
   <Breadcrumbs items={[{ label: 'Вузы', href: '/vuz/' }, { label: university.short_name, href: universityPath(university.slug) }]} current={program.name} />
-  <section class="page-heading program-heading">
+  <section class="page-heading program-heading" data-program-page>
     <p class="eyebrow">{university.short_name} · {program.city}</p>
     <h1>{program.name}</h1>
     <p>{program.code} · {program.level} · Очная форма{duration ? ' · ' + durationFormat.format(duration) : ''}</p>
     {summary && <p class="program-summary">{summary}</p>}
     {(programUrl || admissionsUrl) && <div class="program-actions">
-      {programUrl && <a class="button secondary" href={programUrl}>Программа на сайте вуза</a>}
-      {admissionsUrl && admissionsUrl !== programUrl && <a class={programUrl ? 'admissions-link' : 'button secondary'} href={admissionsUrl}>Приёмная комиссия</a>}
+      {programUrl && <a class="button secondary" href={programUrl} data-analytics-goal="university_click">Программа на сайте вуза</a>}
+      {admissionsUrl && admissionsUrl !== programUrl && <a class={programUrl ? 'admissions-link' : 'button secondary'} href={admissionsUrl} data-analytics-goal="university_click">Приёмная комиссия</a>}
     </div>}
   </section>
   <p class="meta program-year">Данные за {referenceYear} год. Условия {targetYear} года уточняй в вузе.</p>

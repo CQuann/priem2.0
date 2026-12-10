@@ -29,7 +29,7 @@ const priceSources = sourceLinks([price]);
       <strong>Баллы за ДВИ</strong>{dvi.min != null && ' · минимум ' + dvi.min}{dvi.max != null && ' · максимум ' + dvi.max}
     </p>}
     {examSources.length > 0 && <div class="fact-sources">
-      {examSources.map(source => <a class="source" href={source.href}>{source.name}</a>)}
+      {examSources.map(source => <a class="source" href={source.href} data-analytics-goal="source_click">{source.name}</a>)}
     </div>}
   </div>
   <div class="detail-block">
@@ -39,12 +39,12 @@ const priceSources = sourceLinks([price]);
     ) : <p class="meta">{places?.status === 'conflict' ? 'В официальных источниках указаны разные значения.' : 'Подтверждённое число мест отсутствует.'}</p>}
     {seats !== null && current.scope !== 'program' && <p class="meta">Места указаны на весь конкурс.</p>}
     {openSeats !== null && <p class="meta">Мест основного конкурса: {number.format(openSeats)}.</p>}
-    {seatSources.length > 0 && <div class="fact-sources">{seatSources.map(source => <a class="source" href={source.href}>{source.name}</a>)}</div>}
+    {seatSources.length > 0 && <div class="fact-sources">{seatSources.map(source => <a class="source" href={source.href} data-analytics-goal="source_click">{source.name}</a>)}</div>}
   </div>
   {basis === 'paid' && <div class="detail-block">
     <h4>Стоимость обучения</h4>
     {cost ? <p><strong class="metric">{cost}</strong></p> : <p class="meta">{price?.status === 'conflict' ? 'В официальных источниках указана разная стоимость.' : 'Уточни стоимость в приёмной комиссии.'}</p>}
-    {priceSources.length > 0 && <div class="fact-sources">{priceSources.map(source => <a class="source" href={source.href}>{source.name}</a>)}</div>}
+    {priceSources.length > 0 && <div class="fact-sources">{priceSources.map(source => <a class="source" href={source.href} data-analytics-goal="source_click">{source.name}</a>)}</div>}
   </div>}
 </div>
 

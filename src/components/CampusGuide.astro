@@ -30,17 +30,17 @@ const admissionsUrl = publicUrl(confirmed(campus?.admissions_contacts)?.url);
           <summary>Примеры достижений и баллы</summary>
           <ul class="plain-list">{examples.map(example => <li>{example.name} · <strong>{example.points}</strong></li>)}</ul>
         </details>}
-        {achievementSources.length > 0 && <ul class="link-list">{achievementSources.map(source => <li><a href={source.href}>{source.name}</a></li>)}</ul>}
+        {achievementSources.length > 0 && <ul class="link-list">{achievementSources.map(source => <li><a href={source.href} data-analytics-goal="source_click">{source.name}</a></li>)}</ul>}
       </>
     ) : <p class="meta">Подтверждённые баллы для этого кампуса пока не добавлены.</p>}
   </article>
   <article class="panel campus-fact">
     <h3>Общежитие{city ? ' · ' + city : ''}</h3>
     <p>{dormitory ?? 'Уточни наличие мест и правила заселения в приёмной комиссии.'}</p>
-    {dormitorySources.length > 0 && <ul class="link-list">{dormitorySources.map(source => <li><a href={source.href}>{source.name}</a></li>)}</ul>}
+    {dormitorySources.length > 0 && <ul class="link-list">{dormitorySources.map(source => <li><a href={source.href} data-analytics-goal="source_click">{source.name}</a></li>)}</ul>}
   </article>
 </div>
-<p class="campus-links"><a href={campus ? calendarPath(campus.id, targetYear) : '/calendar/'}>Календарь приёма</a>{admissionsUrl && <> · <a href={admissionsUrl}>Актуальные условия на сайте вуза</a></>}</p>
+<p class="campus-links"><a href={campus ? calendarPath(campus.id, targetYear) : '/calendar/'}>Календарь приёма</a>{admissionsUrl && <> · <a href={admissionsUrl} data-analytics-goal="university_click">Актуальные условия на сайте вуза</a></>}</p>
 
 <style>
   .campus-guide { margin-top: .75rem; }

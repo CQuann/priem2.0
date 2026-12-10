@@ -1,0 +1,37 @@
+<aside class="analytics-settings panel" id="analytics-settings" aria-labelledby="analytics-title" data-metrika-counter="114973459" hidden>
+  <h2 id="analytics-title">Статистика использования сайта</h2>
+  <p>Яндекс Метрика помогает понять, как пользуются каталогом. Разрешить сбор статистики с использованием файлов cookie?</p>
+  <a href="/privacy/#analytics">Об обработке данных</a>
+  <div class="analytics-actions">
+    <button class="button secondary" type="button" data-analytics-choice="denied">Отказаться</button>
+    <button class="button secondary" type="button" data-analytics-choice="granted">Разрешить</button>
+  </div>
+</aside>
+
+<script>
+  import { initMetrika } from '../data/metrika';
+
+  const panel = document.querySelector<HTMLElement>('[data-metrika-counter]');
+  if (panel) {
+    if (document.readyState !== 'complete') {
+      document.addEventListener('DOMContentLoaded', () => initMetrika(panel), { once: true });
+    } else {
+      initMetrika(panel);
+    }
+  }
+</script>
+
+<style>
+  .analytics-settings {
+    position: fixed;
+    inset-inline-end: max(1rem, env(safe-area-inset-right));
+    inset-block-end: max(1rem, env(safe-area-inset-bottom));
+    z-index: 4;
+    width: min(29rem, calc(100% - 2rem));
+    padding: 1rem;
+    box-shadow: 0 6px 24px rgb(22 46 81 / 16%);
+  }
+  .analytics-settings h2 { font-size: 1.15rem; }
+  .analytics-settings p { margin-block: .4rem; }
+  .analytics-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .75rem; }
+</style>
