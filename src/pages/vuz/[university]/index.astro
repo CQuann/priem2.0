@@ -24,7 +24,7 @@ const links = [...new Map(items.flatMap(item => {
     <h1>{university.short_name}</h1>
     {university.full_name !== university.short_name && <p>{university.full_name}</p>}
     {links.length > 0 && <div class="university-links">{links.map(([url, city]) =>
-      <a class="button secondary" href={url}>{links.length > 1 ? 'Приёмная комиссия · ' + city : 'Приёмная комиссия'}</a>
+      <a class="button secondary" href={url} data-analytics-goal="university_click">{links.length > 1 ? 'Приёмная комиссия · ' + city : 'Приёмная комиссия'}</a>
     )}</div>}
   </section>
   {campuses.length > 0 && <section class="program-section" aria-labelledby="university-guide">

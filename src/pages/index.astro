@@ -125,6 +125,7 @@ const otherSubjects = subjects.filter(subject => !mainSubjectIds.includes(subjec
     examPreview: element.querySelector<HTMLElement>('[data-exam-preview]'),
   }));
   const filterKeys = ['exam', 'city', 'basis', 'q', 'dvi'];
+  const isDirectionCode = (value: string) => /^\d{2}\.\d{2}\.\d{2}$/u.test(value);
 
   function readUrl() {
     const params = new URLSearchParams(location.search);
@@ -132,7 +133,13 @@ const otherSubjects = subjects.filter(subject => !mainSubjectIds.includes(subjec
     for (const field of subjectFields) field.checked = exams.has(field.value);
     city.value = [...city.options].some(option => option.value === params.get('city')) ? params.get('city')! : '';
     basis.value = ['budget', 'paid'].includes(params.get('basis') ?? '') ? params.get('basis')! : '';
-    query.value = params.get('q') ?? '';
+    const sharedSearch = params.get('q');
+    query.value = sharedSearch ?? history.state?.catalogSearch ?? '';
+    if (sharedSearch !== null && !isDirectionCode(sharedSearch)) {
+      const url = new URL(location.href);
+      url.searchParams.delete('q');
+      history.replaceState({ ...history.state, catalogSearch: sharedSearch }, '', url.href);
+    }
     dvi.checked = params.get('dvi') === '1';
   }
 
@@ -142,9 +149,14 @@ const otherSubjects = subjects.filter(subject => !mainSubjectIds.includes(subjec
     for (const subject of chosen) url.searchParams.append('exam', subject);
     if (city.value) url.searchParams.set('city', city.value);
     if (basis.value) url.searchParams.set('basis', basis.value);
-    if (query.value.trim()) url.searchParams.set('q', query.value.trim());
+    const search = query.value.trim();
+    const shareSearch = isDirectionCode(search);
+    if (shareSearch) url.searchParams.set('q', search);
     if (dvi.checked) url.searchParams.set('dvi', '1');
-    if (url.href !== location.href) history.replaceState(history.state, '', url.href);
+    const catalogSearch = shareSearch ? '' : search;
+    if (url.href !== location.href || catalogSearch !== (history.state?.catalogSearch ?? '')) {
+      history.replaceState({ ...history.state, catalogSearch }, '', url.href);
+    }
   }
 
   function showGroup(target: ReturnType<typeof group>) {

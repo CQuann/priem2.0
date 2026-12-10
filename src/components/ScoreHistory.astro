@@ -60,7 +60,7 @@ const chartCaption = [axisCaption, rows.some(row => row.value === null) ? 'Пр�
               : <><strong>{scoreText(row.value, row.scale)}</strong>{row.scope !== 'program' && row.scope !== 'unknown' && <small class="metric-label">{scopeLabel(row.scope)}</small>}{row.fact?.status === 'derived' && <small class="metric-label">Расчёт по документам вуза</small>}</>}
           </td>
           <td>{row.sources.length
-            ? <div class="score-sources">{row.sources.map(source => <a href={source.href}>{source.name}</a>)}</div>
+            ? <div class="score-sources">{row.sources.map(source => <a href={source.href} data-analytics-goal="source_click">{source.name}</a>)}</div>
             : <span aria-label="Источник отсутствует">—</span>}</td>
         </tr>)}
       </tbody>

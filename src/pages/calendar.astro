@@ -30,7 +30,7 @@ const groups = [
         <article class="panel calendar-item" id={item.campus}>
           <h3>{item.name} · {item.year}</h3>
           <p>{item.message}</p>
-          <a href={item.contacts}>Приёмная комиссия МИЭТ</a>
+          <a href={item.contacts} data-analytics-goal="university_click">Приёмная комиссия МИЭТ</a>
         </article>
       ))}
     </div>
@@ -45,7 +45,7 @@ const groups = [
             <dt><time datetime={entry.date}>{dates.format(new Date(entry.date))}</time>{entry.time && ' · ' + entry.time + ' мск'}</dt>
             <dd>{entry.label}</dd>
           </div>)}</dl>
-          <a href={item.source}>{item.document}</a>
+          <a href={item.source} data-analytics-goal="source_click">{item.document}</a>
         </article>
       ))}
     </div>
@@ -62,7 +62,7 @@ const groups = [
   </section>
   <section class="program-section study-section">
     <h2>Где уточнить сроки {targetYear} года</h2>
-    <ul class="list-columns link-list">{contacts.map(contact => <li><a href={contact.url}>{contact.name}</a></li>)}</ul>
+    <ul class="list-columns link-list">{contacts.map(contact => <li><a href={contact.url} data-analytics-goal="university_click">{contact.name}</a></li>)}</ul>
   </section>
 </Layout>
 

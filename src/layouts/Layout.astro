@@ -1,9 +1,11 @@
 ---
 import '../styles/global.css';
+import Metrika from '../components/Metrika.astro';
 import { feedbackUrl, projectEmail, siteUrl, structuredJson } from '../data/site';
 
 const { title, description, indexable = true, structuredData } = Astro.props;
 const pathname = Astro.url.pathname;
+const metrikaEnabled = siteUrl?.hostname === 'edu-traektoria.online';
 const canonical = siteUrl && indexable ? new URL(pathname, siteUrl).href : null;
 const socialImage = siteUrl ? new URL('/preview-card.png', siteUrl).href : null;
 const website = canonical && pathname === '/' ? {
@@ -63,9 +65,15 @@ const website = canonical && pathname === '/' ? {
       <nav aria-label="О проекте">
         <a href="/about/">О данных</a>
         <a href="/privacy/">Обработка данных</a>
+        {metrikaEnabled && <button class="text-button analytics-link" type="button" data-analytics-settings aria-controls="analytics-settings" aria-expanded="false" hidden>Настройки аналитики</button>}
         <a href={feedbackUrl}>Сообщить об ошибке</a>
         <a href={'mailto:' + projectEmail}>{projectEmail}</a>
       </nav>
     </footer>
+    {metrikaEnabled && <Metrika />}
   </body>
 </html>
+
+<style>
+  .analytics-link { min-height: 28px; padding: 0; font-size: inherit; }
+</style>
