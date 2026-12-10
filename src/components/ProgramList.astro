@@ -1,35 +1,41 @@
 ---
-import { basisNames, confirmed, copy, priceText, programs, referenceYear, subjectName, type Program } from '../data/catalog';
-import type { Choice } from '../data/selection';
+import { basisNames, confirmed, copy, missingScore, number, priceText, programChoices, programs, referenceYear, scoreScale, scoreText, subjectName, type Program } from '../data/catalog';
+import { examPreview } from '../data/selection';
 
-const { items = programs, filterable = false }: { items?: Program[]; filterable?: boolean } = Astro.props;
+const { items = programs, filterable = false, selectedSubjects }: { items?: Program[]; filterable?: boolean; selectedSubjects?: string[] } = Astro.props;
 ---
 <div class="result-grid">
   {items.map(program => {
-    const budget = program.admissions.find(item => item.basis === 'budget');
-    const paid = program.admissions.find(item => item.basis === 'paid');
+    const choices = programChoices(program, selectedSubjects);
+    const admissions = program.admissions.filter(item => choices.some(choice => choice.basis === item.basis));
+    const budget = admissions.find(item => item.basis === 'budget');
+    const paid = admissions.find(item => item.basis === 'paid');
     const score = confirmed(budget?.score);
+    const scale = scoreScale(budget?.score);
+    const seats = confirmed(budget?.places);
+    const openSeats = confirmed(budget?.current.places?.open_competition);
+    const shared = budget && ['direction', 'enlarged_group'].includes(budget.current.scope);
     const price = priceText(paid?.price);
     const description = copy(program.record.short_description);
-    const filters: Choice[] = program.admissions.map(item => ({
-      basis: item.basis, dvi: item.dvi?.required ?? null, combos: item.combinations ?? [],
-    }));
-    const firstCombo = filters.find(item => item.combos.length)?.combos[0];
-    const searchText = [program.name, program.code, program.university.full_name, program.university.short_name, program.city].join(' ');
+    const preview = examPreview(choices, subjectName);
+    const searchText = [program.name, confirmed(program.record.official_name), program.code, program.university.full_name, program.university.short_name, program.university.source_short_name, program.city].join(' ');
     return (
-      <article class="result panel" data-program={filterable ? JSON.stringify(filters) : undefined}
+      <article class="result panel" data-program={filterable ? JSON.stringify(choices) : undefined}
         data-city={filterable ? program.city : undefined} data-search={filterable ? searchText : undefined}>
         <p class="meta result-university">{program.university.short_name} · {program.city}</p>
         <h3 class="result-title"><a href={program.route}>{program.name}</a></h3>
         <p class="meta">{program.code} · {program.level}</p>
         {description && <p class="result-description">{description}</p>}
         {filterable && <p class="match-note" data-match-note hidden></p>}
-        {firstCombo && <p class="result-exams" data-exam-preview={filterable || undefined}>Один из наборов ЕГЭ · {firstCombo.map(subjectName).join(', ')}</p>}
+        {(preview || filterable) && <p class="result-exams" data-exam-preview={filterable || undefined} hidden={!preview}>{preview}</p>}
         <ul class="result-bases" aria-label="Варианты поступления">
-          {program.admissions.map(item => <li data-basis-tag={filterable ? item.basis : undefined}>{basisNames[item.basis]}{item.dvi?.required ? ' · ДВИ' : !item.dvi ? ' · ДВИ уточняется' : ''}</li>)}
+          {admissions.map(item => <li data-basis-tag={filterable ? item.basis : undefined}>{basisNames[item.basis]}{item.dvi?.required ? ' · ДВИ' : !item.dvi ? ' · ДВИ уточняется' : ''}</li>)}
         </ul>
-        {(score !== null || price) && <dl class="result-facts">
-          {score !== null && <div data-basis-tag={filterable ? 'budget' : undefined}><dt>Проходной на бюджет, {referenceYear}</dt><dd>{score}{budget?.score?.scale_max ? ' / ' + budget.score.scale_max : ''}{budget?.current.scope !== 'program' && <span> · общий конкурс</span>}</dd></div>}
+        {(budget || price) && <dl class="result-facts">
+          {budget && <div data-basis-tag={filterable ? 'budget' : undefined}><dt>Проходной на бюджет, {referenceYear}</dt><dd>{score === null ? missingScore(budget.score) : scoreText(score, scale)}{shared && <span> · общий конкурс</span>}</dd></div>}
+          {seats !== null
+            ? <div data-basis-tag={filterable ? 'budget' : undefined}><dt>Бюджетные места, {referenceYear}</dt><dd>{number.format(seats)} <span>· {shared ? 'на весь конкурс, с квотами' : 'включая квоты'}</span></dd></div>
+            : openSeats !== null && <div data-basis-tag={filterable ? 'budget' : undefined}><dt>Места основного конкурса, {referenceYear}</dt><dd>{number.format(openSeats)}{shared && <span> · на весь конкурс</span>}</dd></div>}
           {price && <div data-basis-tag={filterable ? 'paid' : undefined}><dt>Стоимость, {referenceYear}</dt><dd>{price}</dd></div>}
         </dl>}
       </article>

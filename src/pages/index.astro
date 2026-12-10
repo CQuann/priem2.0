@@ -76,7 +76,7 @@ const otherSubjects = subjects.filter(subject => !mainSubjectIds.includes(subjec
     </section>
   </section>
   <details class="topic-picker">
-    <summary>Подборки по городам и предметам</summary>
+    <summary>Подборки по городам, предметам и направлениям</summary>
     <div class="topic-columns">
       {cities.map(city => <div><h3>{city}</h3><ul class="link-list">{landings.filter(page => page.filter.city === city).map(page => <li><a href={page.route}>{page.h1}</a></li>)}</ul></div>)}
     </div>
@@ -84,7 +84,7 @@ const otherSubjects = subjects.filter(subject => !mainSubjectIds.includes(subjec
 </Layout>
 
 <script>
-  import { compareMatches, matchChoice, searchTerms, type Choice, type SubjectMatch } from '../data/selection';
+  import { compareMatches, examPreview, matchChoice, searchTerms, type Choice, type SubjectMatch } from '../data/selection';
 
   const form = document.querySelector<HTMLFormElement>('#selection')!;
   const subjectFields = [...form.querySelectorAll<HTMLInputElement>('[name="exam"]')];
@@ -191,13 +191,13 @@ const otherSubjects = subjects.filter(subject => !mainSubjectIds.includes(subjec
           hasDviSuggestions ||= match.kind !== 'alternative';
           return [];
         }
-        return [{ basis: choice.basis, ...match }];
+        return [{ choice, ...match }];
       }).sort(compareMatches);
 
       const best = options[0];
       if (!best) continue;
       for (const tag of card.tags) {
-        tag.hidden = !options.some(option => option.kind === best.kind && option.basis === tag.dataset.basisTag
+        tag.hidden = !options.some(option => option.kind === best.kind && option.choice.basis === tag.dataset.basisTag
           && (best.kind === 'exact' || (option.missing.length === best.missing.length
             && option.missing.every(subject => best.missing.includes(subject)))));
       }
@@ -207,8 +207,16 @@ const otherSubjects = subjects.filter(subject => !mainSubjectIds.includes(subjec
         ? 'Можно добавить: ' + formatSubjects(best.missing) + ' или ' + formatSubjects(best.anotherMissing)
         : 'Нужно добавить: ' + formatSubjects(best.missing);
       if (card.examPreview) {
-        card.examPreview.hidden = best.required.length === 0;
-        card.examPreview.textContent = 'ЕГЭ · ' + formatSubjects(best.required);
+        const applicable = options.filter(option => compareMatches(best, option) === 0).map(option => ({
+          ...option.choice,
+          combos: chosen.size ? option.choice.combos.filter(combo => {
+            const candidate = matchChoice({ ...option.choice, combos: [combo] }, chosen, basis.value);
+            return candidate && compareMatches(best, candidate) === 0;
+          }) : option.choice.combos,
+        }));
+        const preview = examPreview(applicable, id => subjectNames.get(id) ?? id);
+        card.examPreview.hidden = !preview;
+        card.examPreview.textContent = preview;
       }
       if (best.kind === 'exact') exactCards.push(card.element);
       else if (best.kind === 'incomplete') incomplete.push({ element: card.element, match: best });
@@ -237,7 +245,10 @@ const otherSubjects = subjects.filter(subject => !mainSubjectIds.includes(subjec
     if (updateAddress) writeUrl(chosen);
   }
 
-  form.addEventListener('change', () => updateResults());
+  form.addEventListener('change', event => {
+    // The search input is already handled live. Its blur must not move cards before a link click.
+    if (event.target !== query) updateResults();
+  });
   query.addEventListener('input', () => updateResults());
   form.addEventListener('submit', event => {
     event.preventDefault();
@@ -268,7 +279,7 @@ const otherSubjects = subjects.filter(subject => !mainSubjectIds.includes(subjec
       const firstNewCard = target.matches[target.limit];
       target.limit += batchSize;
       showGroup(target);
-      firstNewCard?.querySelector('h3 a')?.focus();
+      firstNewCard?.querySelector<HTMLAnchorElement>('h3 a')?.focus();
     });
   }
 

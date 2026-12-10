@@ -1,16 +1,18 @@
 ---
-import { siteUrl } from '../data/site';
+import { siteUrl, structuredJson } from '../data/site';
 
-const { items = [], current }: { items?: { label: string; href: string }[]; current: string } = Astro.props;
+interface Props { items?: { label: string; href: string }[]; current: string }
+const { items = [], current } = Astro.props;
 const crumbs = [{ label: 'Главная', href: '/' }, ...items];
-const breadcrumbData = siteUrl ? {
+const origin = siteUrl;
+const breadcrumbData = origin ? {
   '@context': 'https://schema.org',
   '@type': 'BreadcrumbList',
   itemListElement: [...crumbs, { label: current, href: Astro.url.pathname }].map((item, index) => ({
     '@type': 'ListItem',
     position: index + 1,
     name: item.label,
-    item: new URL(item.href, siteUrl).href,
+    item: new URL(item.href, origin).href,
   })),
 } : null;
 ---
@@ -22,4 +24,4 @@ const breadcrumbData = siteUrl ? {
     <li class="breadcrumb-current" aria-current="page"><span class="breadcrumb-separator" aria-hidden="true">/</span><span>{current}</span></li>
   </ol>
 </nav>
-{breadcrumbData && <script type="application/ld+json" set:html={JSON.stringify(breadcrumbData).replaceAll('<', '\\u003c')} />}
+{breadcrumbData && <script type="application/ld+json" set:html={structuredJson(breadcrumbData)} />}

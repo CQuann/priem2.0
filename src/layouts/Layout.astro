@@ -1,8 +1,8 @@
 ---
 import '../styles/global.css';
-import { siteUrl } from '../data/site';
+import { feedbackUrl, projectEmail, siteUrl, structuredJson } from '../data/site';
 
-const { title, description, indexable = true } = Astro.props;
+const { title, description, indexable = true, structuredData } = Astro.props;
 const pathname = Astro.url.pathname;
 const canonical = siteUrl && indexable ? new URL(pathname, siteUrl).href : null;
 const socialImage = siteUrl ? new URL('/preview-card.png', siteUrl).href : null;
@@ -35,9 +35,11 @@ const website = canonical && pathname === '/' ? {
         <meta property="og:image:alt" content="Приём 2.0. Подбор ИТ-программ по ЕГЭ." />
       </>
     ) : <meta name="robots" content={siteUrl ? 'noindex, follow' : 'noindex, nofollow'} />}
-    {website && <script type="application/ld+json" set:html={JSON.stringify(website)} />}
+    {website && <script type="application/ld+json" set:html={structuredJson(website)} />}
+    {canonical && structuredData && <script type="application/ld+json" set:html={structuredJson(structuredData)} />}
     <meta name="theme-color" content="#f5f7fa" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" type="image/x-icon" sizes="16x16 32x32 120x120" />
     <title>{title}</title>
   </head>
   <body>
@@ -48,12 +50,22 @@ const website = canonical && pathname === '/' ? {
         <nav aria-label="Главная навигация">
           <a href="/#selection" aria-current={pathname === '/' ? 'page' : undefined}>Подбор по ЕГЭ</a>
           <a href="/vuz/" aria-current={pathname.startsWith('/vuz/') ? 'true' : undefined}>Вузы</a>
+          <a href="/calendar/" aria-current={pathname === '/calendar/' ? 'page' : undefined}>Календарь</a>
         </nav>
       </div>
     </header>
     <main id="main-content" tabindex="-1" class="shell"><slot /></main>
     <footer class="shell site-footer">
-      <a href="/" class="footer-brand">Приём 2.0</a><p>Каталог ИТ-программ Москвы и Санкт-Петербурга</p><a href="/about/">О данных</a>
+      <div>
+        <p><a href="/" class="footer-brand">Приём 2.0</a> · проект команды Geekz</p>
+        <p>Сервис не связан с вузами и Госуслугами.</p>
+      </div>
+      <nav aria-label="О проекте">
+        <a href="/about/">О данных</a>
+        <a href="/privacy/">Обработка данных</a>
+        <a href={feedbackUrl}>Сообщить об ошибке</a>
+        <a href={'mailto:' + projectEmail}>{projectEmail}</a>
+      </nav>
     </footer>
   </body>
 </html>

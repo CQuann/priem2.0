@@ -3,7 +3,8 @@ import {
   confirmed, number, priceText, referenceYear, scopeLabel, sourceLinks, subjectName, type Program,
 } from '../data/catalog';
 
-const { item }: { item: Program['admissions'][number] } = Astro.props;
+interface Props { item: Program['admissions'][number] }
+const { item } = Astro.props;
 const { basis, current, dvi, places, price } = item;
 const requirements = current.requirements;
 const minima = Object.entries(confirmed(requirements?.min_scores) ?? {}).filter(([id]) => id !== 'dvi');
@@ -28,9 +29,7 @@ const priceSources = sourceLinks([price]);
       <strong>Баллы за ДВИ</strong>{dvi.min != null && ' · минимум ' + dvi.min}{dvi.max != null && ' · максимум ' + dvi.max}
     </p>}
     {examSources.length > 0 && <div class="fact-sources">
-      {examSources.map((source, index) => <a class="source" href={source.href} title={source.name}>
-        {examSources.length === 1 ? 'Источник условий' : 'Источник условий ' + (index + 1)}
-      </a>)}
+      {examSources.map(source => <a class="source" href={source.href}>{source.name}</a>)}
     </div>}
   </div>
   <div class="detail-block">
@@ -40,12 +39,12 @@ const priceSources = sourceLinks([price]);
     ) : <p class="meta">{places?.status === 'conflict' ? 'В официальных источниках указаны разные значения.' : 'Подтверждённое число мест отсутствует.'}</p>}
     {seats !== null && current.scope !== 'program' && <p class="meta">Места указаны на весь конкурс.</p>}
     {openSeats !== null && <p class="meta">Мест основного конкурса: {number.format(openSeats)}.</p>}
-    {seatSources[0] && <a class="source" href={seatSources[0].href}>Источник по местам</a>}
+    {seatSources.length > 0 && <div class="fact-sources">{seatSources.map(source => <a class="source" href={source.href}>{source.name}</a>)}</div>}
   </div>
   {basis === 'paid' && <div class="detail-block">
     <h4>Стоимость обучения</h4>
     {cost ? <p><strong class="metric">{cost}</strong></p> : <p class="meta">{price?.status === 'conflict' ? 'В официальных источниках указана разная стоимость.' : 'Уточни стоимость в приёмной комиссии.'}</p>}
-    {priceSources[0] && <a class="source" href={priceSources[0].href}>Источник по стоимости</a>}
+    {priceSources.length > 0 && <div class="fact-sources">{priceSources.map(source => <a class="source" href={source.href}>{source.name}</a>)}</div>}
   </div>}
 </div>
 
