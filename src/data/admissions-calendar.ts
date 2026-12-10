@@ -8,19 +8,15 @@ type Calendar = {
   entries: { date: string; label: string; time?: string }[];
 };
 
-export const publishedCalendars: Calendar[] = [
+export const publishedCalendars: Calendar[] = [];
+
+export const pendingCalendars = [
   {
-    campus: 'campus-miet-moscow', name: 'НИУ МИЭТ · бюджет', year: 2027,
-    source: 'https://miet.ru/page/188679', document: 'НИУ МИЭТ · сроки основного приёма на бюджет, пункт 12.2',
-    entries: [
-      { date: '2027-06-20', label: 'Начало подачи документов' },
-      { date: '2027-07-10', label: 'Последний день подачи для тех, кто сдаёт экзамены в вузе' },
-      { date: '2027-07-25', time: '17:00', label: 'Последний день подачи без сдачи экзаменов в вузе' },
-      { date: '2027-07-27', label: 'Публикация конкурсных списков' },
-      { date: '2027-08-01', time: '12:00', label: 'Последний срок подачи согласия на приоритетном этапе' },
-      { date: '2027-08-05', time: '12:00', label: 'Последний срок подачи согласия на основном этапе' },
-      { date: '2027-08-07', label: 'Приказ о зачислении на основном этапе' },
-    ],
+    campus: 'campus-miet-moscow',
+    name: 'НИУ МИЭТ · бюджет',
+    year: 2027,
+    message: 'Сроки приёма МИЭТ на 2027 год пока не подтверждены.',
+    contacts: 'https://miet.ru/contacts/?contacts=%D0%9F%D1%80%D0%B8%D1%91%D0%BC%D0%BD%D0%B0%D1%8F+%D0%BA%D0%BE%D0%BC%D0%B8%D1%81%D1%81%D0%B8%D1%8F',
   },
 ];
 
@@ -56,5 +52,7 @@ export const archivedCalendars: Calendar[] = [
 
 export function calendarPath(campusId: string, year: number) {
   const published = publishedCalendars.find(item => item.campus === campusId && item.year === year);
-  return published ? '/calendar/#' + published.campus : '/calendar/';
+  const pending = pendingCalendars.find(item => item.campus === campusId && item.year === year);
+  const calendar = published ?? pending;
+  return calendar ? '/calendar/#' + calendar.campus : '/calendar/';
 }

@@ -1,7 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
-import { archivedCalendars, publishedCalendars } from '../data/admissions-calendar';
+import { archivedCalendars, pendingCalendars, publishedCalendars } from '../data/admissions-calendar';
 import { confirmed, programs, publicUrl, targetYear, universities } from '../data/catalog';
 
 const dates = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'long', timeZone: 'Europe/Moscow' });
@@ -10,6 +10,8 @@ const contacts = universities.flatMap(university => {
   const url = publicUrl(confirmed(campus?.admissions_contacts)?.url);
   return url ? [{ name: university.short_name, url }] : [];
 });
+const pending = pendingCalendars.filter(item => item.year === targetYear &&
+  !publishedCalendars.some(published => published.campus === item.campus && published.year === item.year));
 const groups = [
   { heading: 'Подтверждённые сроки на ' + targetYear + ' год', calendars: publishedCalendars.filter(item => item.year === targetYear) },
   { heading: 'Архив кампании ' + archivedCalendars[0].year + ' года', calendars: archivedCalendars },
@@ -21,6 +23,18 @@ const groups = [
     <h1>Календарь приёма</h1>
     <p>Проверь сроки {targetYear} года для своей программы, типа конкурса и способа поступления. Точные даты и время публикуют приёмные комиссии.</p>
   </section>
+  {pending.length > 0 && <section class="program-section study-section">
+    <h2>Сроки на {targetYear} год уточняются</h2>
+    <div class="calendar-grid">
+      {pending.map(item => (
+        <article class="panel calendar-item" id={item.campus}>
+          <h3>{item.name} · {item.year}</h3>
+          <p>{item.message}</p>
+          <a href={item.contacts} data-analytics-goal="university_click">Приёмная комиссия МИЭТ</a>
+        </article>
+      ))}
+    </div>
+  </section>}
   {groups.map(({ heading, calendars }) => calendars.length > 0 && <section class="program-section study-section">
     <h2>{heading}</h2>
     <div class="calendar-grid">
