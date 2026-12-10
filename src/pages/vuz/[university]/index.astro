@@ -2,7 +2,8 @@
 import Layout from '../../../layouts/Layout.astro';
 import Breadcrumbs from '../../../components/Breadcrumbs.astro';
 import ProgramList from '../../../components/ProgramList.astro';
-import { confirmed, programs, publicUrl, referenceYear, targetYear, universities, unitCount } from '../../../data/catalog';
+import CampusGuide from '../../../components/CampusGuide.astro';
+import { confirmed, contestCountHelp, programs, publicUrl, referenceYear, targetYear, universities, unitCount } from '../../../data/catalog';
 
 export function getStaticPaths() {
   return universities.map(university => ({ params: { university: university.slug }, props: { university } }));
@@ -10,6 +11,7 @@ export function getStaticPaths() {
 const { university }: { university: typeof universities[number] } = Astro.props;
 const items = programs.filter(program => program.university.id === university.id);
 const cities = [...new Set(items.map(item => item.city))];
+const campuses = [...new Map(items.flatMap(item => item.campus ? [[item.campus.id, { campus: item.campus, city: item.city }] as const] : [])).values()];
 const links = [...new Map(items.flatMap(item => {
   const url = publicUrl(confirmed(item.campus?.admissions_contacts)?.url);
   return url ? [[url, item.city] as const] : [];
@@ -25,11 +27,16 @@ const links = [...new Map(items.flatMap(item => {
       <a class="button secondary" href={url}>{links.length > 1 ? 'Приёмная комиссия · ' + city : 'Приёмная комиссия'}</a>
     )}</div>}
   </section>
+  {campuses.length > 0 && <section class="program-section" aria-labelledby="university-guide">
+    <h2 id="university-guide">Подготовка к поступлению</h2>
+    {campuses.map(item => <CampusGuide campus={item.campus} city={campuses.length > 1 ? item.city : undefined} />)}
+  </section>}
   <section class="catalog" aria-labelledby="university-programs">
     <div class="section-heading">
       <div>
         <h2 id="university-programs">ИТ-программы в каталоге</h2>
         <p class="meta">Программ — {items.length}{unitCount(items) !== items.length && ' · вариантов поступления — ' + unitCount(items)}</p>
+        {unitCount(items) !== items.length && <p class="meta">{contestCountHelp}</p>}
       </div>
       <p class="section-note">Данные за {referenceYear} год. Условия {targetYear} года уточняй в вузе.</p>
     </div>

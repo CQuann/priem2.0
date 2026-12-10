@@ -4,6 +4,45 @@ export type Choice = {
   combos: string[][];
 };
 
+export function examCombinations(choices: Choice[]) {
+  const combinations = new Map<string, string[]>();
+  const order = ['rus', 'math'];
+  for (const { combos } of choices) {
+    for (const combo of combos) {
+      if (!combo.length) continue;
+      const required = [...new Set(combo)].sort((a, b) =>
+        (order.indexOf(a) + 1 || 3) - (order.indexOf(b) + 1 || 3) || a.localeCompare(b));
+      combinations.set(required.join(','), required);
+    }
+  }
+  return [...combinations.values()];
+}
+
+export function examPreview(choices: Choice[], subjectName: (id: string) => string) {
+  const budget = examCombinations(choices.filter(choice => choice.basis === 'budget'));
+  const paid = examCombinations(choices.filter(choice => choice.basis === 'paid'));
+  if (budget.length && paid.length) {
+    const key = (combos: string[][]) => combos.map(combo => combo.join(',')).sort().join('|');
+    if (key(budget) !== key(paid)) {
+      return 'Бюджет · ' + formatCombinations(budget, subjectName) + ' · Платное · ' + formatCombinations(paid, subjectName);
+    }
+  }
+  return formatCombinations(budget.length ? budget : paid, subjectName);
+}
+
+function formatCombinations(combos: string[][], subjectName: (id: string) => string) {
+  if (!combos.length) return '';
+  const [first, ...others] = combos;
+  const names = (ids: string[]) => ids.map(subjectName).join(' + ');
+  if (!others.length) return 'ЕГЭ · ' + names(first);
+  const common = first.filter(id => others.every(combo => combo.includes(id)));
+  if (common.length > 0 && combos.every(combo => combo.length === common.length + 1)) {
+    const alternatives = combos.map(combo => subjectName(combo.find(id => !common.includes(id))!));
+    return 'ЕГЭ · ' + names(common) + ' + (' + alternatives.join(' или ') + ')';
+  }
+  return 'Наборы ЕГЭ · ' + combos.map(names).join(' / ');
+}
+
 export type SubjectMatch = {
   kind: 'exact' | 'incomplete' | 'alternative';
   required: string[];

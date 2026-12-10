@@ -2,10 +2,14 @@
 import Layout from '../../../layouts/Layout.astro';
 import Breadcrumbs from '../../../components/Breadcrumbs.astro';
 import AdmissionDetails from '../../../components/AdmissionDetails.astro';
+import CampusGuide from '../../../components/CampusGuide.astro';
+import ScoreComparison from '../../../components/ScoreComparison.astro';
 import ScoreHistory from '../../../components/ScoreHistory.astro';
 import {
-  basisNames, checkedAt, confirmed, copy, landings, number, priceText, programById, programs, publicUrl, referenceYear, scopeLabel, subjectName, targetYear, universityPath, type Program,
+  basisNames, checkedAt, confirmed, copy, landings, missingScore, number, priceText, programById, programs,
+  publicUrl, referenceYear, scopeLabel, scoreScale, scoreText, subjectName, targetYear, universityPath, type Program,
 } from '../../../data/catalog';
+import { siteUrl } from '../../../data/site';
 
 export function getStaticPaths() {
   return programs.map(program => ({ params: { university: program.university.slug, slug: program.slug }, props: { program } }));
@@ -20,7 +24,6 @@ const roles = copy(record.graduate_roles) ?? [];
 const summary = copy(record.short_description);
 const description = copy(record.long_description);
 const searchDescription = program.name + ' (' + program.code + '), ' + university.short_name + ', ' + program.city + '. ' + (summary ?? 'Условия поступления, баллы и места.');
-const profile = copy(record.profile_choice);
 const similar = [...new Set<string>(record.similar_option_ids ?? [])].flatMap(id => {
   const match = programById.get(id);
   return match && match.unit !== program.unit ? [match] : [];
@@ -29,11 +32,12 @@ const topics = landings.filter(page => page.programs.some(item => item.id === pr
 const budget = program.admissions.find(item => item.basis === 'budget');
 const paid = program.admissions.find(item => item.basis === 'paid');
 const budgetScore = confirmed(budget?.score);
+const budgetScale = scoreScale(budget?.score);
 const budgetPlaces = confirmed(budget?.places);
 const cost = priceText(paid?.price);
 const scoreHistory = program.admissions.filter(item => item.history.some(entry => {
   const score = entry.results?.pass_score;
-  return confirmed(score) !== null || score?.status === 'not_applicable' || score?.status === 'conflict';
+  return score != null;
 }));
 const examSets = program.admissions.map(item => item.combinations);
 const examKey = (sets: string[][]) => sets.map(combo => [...combo].sort().join(',')).sort().join('|');
@@ -42,8 +46,17 @@ const sharedExamSets = examSets.length > 1 && firstExamSet?.length
   && examSets.every(set => set?.length && examKey(set) === examKey(firstExamSet)) ? firstExamSet : null;
 const studyDescription = description !== summary ? description : null;
 const durationFormat = new Intl.NumberFormat('ru-RU', { style: 'unit', unit: 'year', unitDisplay: 'long' });
+const programSchema = summary || description ? {
+  '@context': 'https://schema.org',
+  '@type': 'EducationalOccupationalProgram',
+  name: program.name,
+  description: summary ?? description,
+  url: siteUrl ? new URL(program.route, siteUrl).href : undefined,
+  educationalCredentialAwarded: program.level,
+  provider: { '@type': 'CollegeOrUniversity', name: university.full_name },
+} : undefined;
 ---
-<Layout title={program.name + ' (' + program.code + ') · ' + university.short_name + ' — Приём 2.0'} description={searchDescription}>
+<Layout title={program.name + ' (' + program.code + ') · ' + university.short_name + ' — Приём 2.0'} description={searchDescription} structuredData={programSchema}>
   <Breadcrumbs items={[{ label: 'Вузы', href: '/vuz/' }, { label: university.short_name, href: universityPath(university.slug) }]} current={program.name} />
   <section class="page-heading program-heading">
     <p class="eyebrow">{university.short_name} · {program.city}</p>
@@ -56,8 +69,11 @@ const durationFormat = new Intl.NumberFormat('ru-RU', { style: 'unit', unit: 'ye
     </div>}
   </section>
   <p class="meta program-year">Данные за {referenceYear} год. Условия {targetYear} года уточняй в вузе.</p>
-  {(budgetScore !== null || budgetPlaces !== null || cost) && <dl class="program-key-facts">
-    {budgetScore !== null && <div><dt>Проходной на бюджет</dt><dd>{budgetScore}{budget?.score?.scale_max && <small> / {budget.score.scale_max}</small>}</dd>{budget && budget.current.scope !== 'program' && <dd class="meta">{scopeLabel(budget.current.scope)}</dd>}</div>}
+  {(budget || cost) && <dl class="program-key-facts">
+    {budget && <div><dt>Проходной на бюджет</dt>
+      {budgetScore === null ? <dd class="meta">{missingScore(budget.score)}</dd> : <dd>{scoreText(budgetScore, budgetScale)}</dd>}
+      {['direction', 'enlarged_group'].includes(budget.current.scope) && <dd class="meta">{scopeLabel(budget.current.scope)}</dd>}
+    </div>}
     {budgetPlaces !== null && <div><dt>Бюджетные места</dt><dd>{number.format(budgetPlaces)}</dd><dd class="meta">{budget && ['direction', 'enlarged_group'].includes(budget.current.scope) ? 'На весь конкурс, включая квоты' : 'Всего, включая квоты'}</dd></div>}
     {cost && <div><dt>Стоимость обучения</dt><dd>{cost}</dd></div>}
   </dl>}
@@ -89,22 +105,27 @@ const durationFormat = new Intl.NumberFormat('ru-RU', { style: 'unit', unit: 'ye
       </div>
       : <p class="meta section-intro">Уточни условия поступления в приёмной комиссии.</p>}
   </section>
+  <ScoreComparison program={program} />
   {scoreHistory.length > 0 && <section id="scores" class="program-section" aria-labelledby="scores-title">
     <div class="section-heading"><h2 id="scores-title">Проходные баллы</h2></div>
     <p class="score-explainer meta">Это результаты прошлых приёмных кампаний. Минимальные баллы для участия в конкурсе указаны в <a href="#conditions">условиях поступления</a>.</p>
     <div class:list={['detail-grid', { 'single-detail': scoreHistory.length === 1 }]}>{scoreHistory.map(item => <ScoreHistory item={item} />)}</div>
   </section>}
-  {(studyDescription || profile || disciplines.length > 0 || roles.length > 0) && (
+  {(studyDescription || program.profileAfterAdmission || disciplines.length > 0 || roles.length > 0) && (
     <section id="study" class="program-section study-section">
       <h2>Что изучают</h2>
       {studyDescription && <p>{studyDescription}</p>}
-      {profile && <p>{profile}</p>}
+      {program.profileAfterAdmission && <p>Профиль выбирают после зачисления.</p>}
       <div class="description-grid">
         {disciplines.length > 0 && <div><h3>Дисциплины</h3><ul class="plain-list">{disciplines.map(item => <li>{item}</li>)}</ul></div>}
         {roles.length > 0 && <div><h3>Кем можно работать</h3><ul class="plain-list">{roles.map(item => <li>{item}</li>)}</ul></div>}
       </div>
     </section>
   )}
+  <section class="program-section" aria-labelledby="campus-title">
+    <h2 id="campus-title">Подготовка к поступлению</h2>
+    <CampusGuide campus={campus} />
+  </section>
   {similar.length > 0 && <section class="program-section"><h2>Похожие программы</h2><ul class="link-list">{similar.map(item => <li><a href={item.route}>{item.university.short_name} · {item.name}</a></li>)}</ul></section>}
   {topics.length > 0 && <section class="program-section"><h2>Подборки с этой программой</h2><ul class="link-list">{topics.map(page => <li><a href={page.route}>{page.h1}</a></li>)}</ul></section>}
   <p class="source-note">Дата сверки выпуска данных: {checkedAt}</p>

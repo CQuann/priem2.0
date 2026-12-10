@@ -1,0 +1,52 @@
+---
+import { confirmed, publicUrl, referenceYear, sourceLinks, targetYear, type Campus } from '../data/catalog';
+import { calendarPath } from '../data/admissions-calendar';
+
+const { campus, city }: { campus?: Campus; city?: string } = Astro.props;
+const achievements = campus?.individual_achievements;
+const years = [targetYear, referenceYear];
+const year = years.find(candidate =>
+  (achievements?.max_total?.year === candidate && confirmed(achievements?.max_total) !== null)
+  || (achievements?.examples?.year === candidate && confirmed(achievements?.examples)?.length));
+const max = year && achievements?.max_total?.year === year ? confirmed(achievements?.max_total) : null;
+const examples = year && achievements?.examples?.year === year ? confirmed(achievements?.examples) ?? [] : [];
+const achievementSources = year ? sourceLinks([
+  max === null ? undefined : achievements?.max_total,
+  examples.length ? achievements?.examples : undefined,
+  achievements?.document?.year === year ? achievements.document : undefined,
+]) : [];
+const dormitory = confirmed(campus?.dormitory);
+const dormitorySources = dormitory ? sourceLinks([campus?.dormitory]) : [];
+const admissionsUrl = publicUrl(confirmed(campus?.admissions_contacts)?.url);
+---
+<div class="detail-grid campus-guide">
+  <article class="panel campus-fact">
+    <h3>Индивидуальные достижения{city ? ' · ' + city : ''}</h3>
+    {year ? (
+      <>
+        <p class="meta">Условия {year} года.</p>
+        {max !== null && <p><strong>До {max} баллов</strong> за индивидуальные достижения.</p>}
+        {examples.length > 0 && <details>
+          <summary>Примеры достижений и баллы</summary>
+          <ul class="plain-list">{examples.map(example => <li>{example.name} · <strong>{example.points}</strong></li>)}</ul>
+        </details>}
+        {achievementSources.length > 0 && <ul class="link-list">{achievementSources.map(source => <li><a href={source.href}>{source.name}</a></li>)}</ul>}
+      </>
+    ) : <p class="meta">Подтверждённые баллы для этого кампуса пока не добавлены.</p>}
+  </article>
+  <article class="panel campus-fact">
+    <h3>Общежитие{city ? ' · ' + city : ''}</h3>
+    <p>{dormitory ?? 'Уточни наличие мест и правила заселения в приёмной комиссии.'}</p>
+    {dormitorySources.length > 0 && <ul class="link-list">{dormitorySources.map(source => <li><a href={source.href}>{source.name}</a></li>)}</ul>}
+  </article>
+</div>
+<p class="campus-links"><a href={campus ? calendarPath(campus.id, targetYear) : '/calendar/'}>Календарь приёма</a>{admissionsUrl && <> · <a href={admissionsUrl}>Актуальные условия на сайте вуза</a></>}</p>
+
+<style>
+  .campus-guide { margin-top: .75rem; }
+  .campus-fact { padding: clamp(.85rem, 3vw, 1.25rem); min-width: 0; overflow-wrap: anywhere; }
+  .campus-fact h3 { font-size: 1.1rem; }
+  .campus-fact p, .campus-fact details { margin-top: .45rem; }
+  .campus-fact summary { min-height: 34px; align-content: center; }
+  .campus-links { margin-block: .6rem 1rem; }
+</style>

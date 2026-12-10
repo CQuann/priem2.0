@@ -111,7 +111,9 @@ summary { color: var(--blue-dark); font-weight: 680; }
 .related { margin-top: 16px; }
 .related > p { margin-top: 9px; }
 .source-note { margin-top: 17px; color: var(--muted); font-size: .875rem; }
-.site-footer { margin-top: 40px; padding-block: 17px 24px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 5px 14px; color: var(--muted); font-size: .875rem; }
+.site-footer { margin-top: 40px; padding-block: 17px 24px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px 24px; color: var(--muted); font-size: .875rem; }
+.site-footer nav { display: flex; flex-wrap: wrap; align-content: start; gap: 4px 14px; }
+.site-footer a { display: inline-flex; min-height: 28px; align-items: center; }
 .footer-brand { font-weight: 720; }
 @media (max-width: 860px) {
   .hero { grid-template-columns: 1fr; gap: 22px; }
@@ -121,6 +123,7 @@ summary { color: var(--blue-dark); font-weight: 680; }
   .header-inner { min-height: 62px; gap: 8px; }
   .brand { font-size: 1.12rem; }
   .brand-mark { width: 30px; height: 30px; }
+  .header-inner nav { justify-content: flex-end; flex-wrap: wrap; row-gap: 3px; }
   .header-inner nav a { font-size: .875rem; }
   .hero { margin-top: 16px; padding: 17px 12px 12px; border-radius: 18px; }
   .hero-copy { padding-inline: 5px; }
@@ -168,7 +171,8 @@ summary { color: var(--blue-dark); font-weight: 680; }
 .score-table table { width: 100%; border-collapse: collapse; text-align: left; font-size: .9rem; }
 .score-table th, .score-table td { border-top: 1px solid var(--line); padding: 8px 4px; vertical-align: top; }
 .score-table td:nth-child(2) { overflow-wrap: anywhere; }
-.score-table td a { display: inline-flex; min-height: 26px; align-items: center; }
+.score-table td a { display: inline-flex; min-height: 26px; align-items: center; overflow-wrap: anywhere; }
+.score-table td:last-child { width: 43%; overflow-wrap: anywhere; }
 @media (max-width: 640px) {
   .hero { display: block; padding: 0; }
   .hero-copy { padding: 3px 0 15px; }

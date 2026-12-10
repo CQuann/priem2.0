@@ -1,0 +1,63 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import { archivedCalendars, publishedCalendars } from '../data/admissions-calendar';
+import { confirmed, programs, publicUrl, targetYear, universities } from '../data/catalog';
+
+const dates = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'long', timeZone: 'Europe/Moscow' });
+const contacts = universities.flatMap(university => {
+  const campus = programs.find(program => program.university.id === university.id && publicUrl(confirmed(program.campus?.admissions_contacts)?.url))?.campus;
+  const url = publicUrl(confirmed(campus?.admissions_contacts)?.url);
+  return url ? [{ name: university.short_name, url }] : [];
+});
+const groups = [
+  { heading: 'Подтверждённые сроки на ' + targetYear + ' год', calendars: publishedCalendars.filter(item => item.year === targetYear) },
+  { heading: 'Архив кампании ' + archivedCalendars[0].year + ' года', calendars: archivedCalendars },
+];
+---
+<Layout title="Календарь поступления в вуз — Приём 2.0" description="Что проверить в календаре приёма, сроки прошедшей кампании и ссылки на приёмные комиссии вузов.">
+  <Breadcrumbs current="Календарь приёма" />
+  <section class="page-heading">
+    <h1>Календарь приёма</h1>
+    <p>Проверь сроки {targetYear} года для своей программы, типа конкурса и способа поступления. Точные даты и время публикуют приёмные комиссии.</p>
+  </section>
+  {groups.map(({ heading, calendars }) => calendars.length > 0 && <section class="program-section study-section">
+    <h2>{heading}</h2>
+    <div class="calendar-grid">
+      {calendars.map(item => (
+        <article class="panel calendar-item" id={item.campus}>
+          <h3>{item.name} · {item.year}</h3>
+          <dl>{item.entries.map(entry => <div>
+            <dt><time datetime={entry.date}>{dates.format(new Date(entry.date))}</time>{entry.time && ' · ' + entry.time + ' мск'}</dt>
+            <dd>{entry.label}</dd>
+          </div>)}</dl>
+          <a href={item.source}>{item.document}</a>
+        </article>
+      ))}
+    </div>
+  </section>)}
+  <section class="program-section study-section">
+    <h2>Что добавить в свой календарь</h2>
+    <ol class="plain-list">
+      <li>Начало подачи заявления и отдельные дедлайны для поступления по ЕГЭ, с ДВИ или по олимпиаде.</li>
+      <li>Запись на вступительные испытания и даты экзаменов, если их проводит вуз.</li>
+      <li>Публикацию конкурсных списков и крайний срок подачи согласия на зачисление.</li>
+      <li>Для платного обучения — срок заключения договора и оплаты по правилам вуза.</li>
+    </ol>
+    <p class="meta">Сроки для бюджета, платного обучения и приоритетного зачисления могут различаться даже в одном вузе.</p>
+  </section>
+  <section class="program-section study-section">
+    <h2>Где уточнить сроки {targetYear} года</h2>
+    <ul class="list-columns link-list">{contacts.map(contact => <li><a href={contact.url}>{contact.name}</a></li>)}</ul>
+  </section>
+</Layout>
+
+<style>
+  .list-columns { columns: 12rem; }
+  .calendar-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .75rem; margin-top: .75rem; }
+  .calendar-item { padding: .9rem; scroll-margin-top: 1rem; min-width: 0; }
+  .calendar-item h3 { font-size: 1.12rem; }
+  .calendar-item dl { margin: .65rem 0; }
+  .calendar-item dt { font-weight: 700; }
+  .calendar-item dd { margin: 0 0 .45rem; }
+</style>
