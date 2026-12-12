@@ -1,6 +1,6 @@
 {
  "schema_version": "0.2.0",
- "as_of": "2026-12-02",
+ "as_of": "2026-12-12",
  "target_year": 2027,
  "release_note": "Выпуск 0.2.0: импорт карты Geekz + сверка с официальными сайтами вузов (см. README.md, audit.csv). Каждый подтверждённый числовой факт хранит дословную выдержку из источника в поле evidence.",
  "subjects": [
@@ -104,6 +104,14 @@
    "id": "dolgoprudny",
    "name": "Долгопрудный",
    "note": "Дополнительная подборка, вне московского порога"
+  },
+  {
+   "id": "nizhny-novgorod",
+   "name": "Нижний Новгород"
+  },
+  {
+   "id": "perm",
+   "name": "Пермь"
   }
  ],
  "universities": [
@@ -379,6 +387,20 @@
    "short_name": "Финансовый университет",
    "full_name": "Финансовый университет при Правительстве Российской Федерации",
    "city_id": "moscow"
+  },
+  {
+   "id": "uni-hse-nn",
+   "slug": "hse-nn",
+   "short_name": "НИУ ВШЭ — Нижний Новгород",
+   "full_name": "Нижегородский филиал Национального исследовательского университета «Высшая школа экономики»",
+   "city_id": "nizhny-novgorod"
+  },
+  {
+   "id": "uni-hse-perm",
+   "slug": "hse-perm",
+   "short_name": "НИУ ВШЭ — Пермь",
+   "full_name": "НИУ ВШЭ — Пермь: филиал федерального государственного автономного образовательного учреждения высшего образования «Национальный исследовательский университет «Высшая школа экономики» (в Правилах приёма филиал именуется «НИУ ВШЭ – Пермь»)",
+   "city_id": "perm"
   }
  ],
  "campuses": [
@@ -4786,6 +4808,40 @@
     ],
     "checked_at": "2026-12-02",
     "note": "На дату проверки раздел бакалавриата целиком про «Приемную кампанию 2026» (правила 2026/2027, стоимость на 2026/2027, КЦП на 2026/2027); упоминаний приёма 2027/2028 на страницах раздела и в списке нормативных документов нет."
+   }
+  },
+  {
+   "id": "campus-hse-nn-nizhny-novgorod",
+   "university_id": "uni-hse-nn",
+   "city_id": "nizhny-novgorod",
+   "location_note": "филиал НИУ ВШЭ",
+   "admissions_contacts": {
+    "value": {
+     "url": "https://nnov.hse.ru/bacnn/"
+    },
+    "status": "verified",
+    "source_ids": [
+     "src-hsenn-catalog-pilot"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Раздел бакалавриата кампуса"
+   }
+  },
+  {
+   "id": "campus-hse-perm-perm",
+   "university_id": "uni-hse-perm",
+   "city_id": "perm",
+   "location_note": "филиал НИУ ВШЭ",
+   "admissions_contacts": {
+    "value": {
+     "url": "https://perm.hse.ru/bacalavr/"
+    },
+    "status": "verified",
+    "source_ids": [
+     "src-hseperm-catalog-pilot"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Раздел бакалавриата кампуса"
    }
   }
  ],
@@ -37786,6 +37842,226 @@
     "checked_at": "2026-12-02"
    },
    "similar_reason": "Тот же код направления 09.03.02 в том же городе у другого вуза"
+  },
+  {
+   "id": "prog-hse-nn-fundamentalnaya-matematika",
+   "slug": "fundamentalnaya-matematika",
+   "university_id": "uni-hse-nn",
+   "campus_id": "campus-hse-nn-nizhny-novgorod",
+   "direction_code": "01.03.04",
+   "official_name": {
+    "value": "Фундаментальная и прикладная математика",
+    "status": "verified",
+    "source_ids": [
+     "src-hsenn-places-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Очная форма, строка «Фундаментальная и прикладная математика», код 01.03.04"
+   },
+   "level": "bachelor",
+   "form": "full_time",
+   "url": {
+    "value": "https://nnov.hse.ru/ba/math/",
+    "status": "verified",
+    "source_ids": [
+     "src-hsenn-places-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Очная форма, строка «Фундаментальная и прикладная математика», код 01.03.04"
+   },
+   "topic_ids": [
+    "applied-math-cs"
+   ],
+   "short_description": {
+    "value": "Вуз указал один конкурс для кодов 01.03.01 и 01.03.04.",
+    "status": "verified",
+    "source_ids": [
+     "src-hsenn-places-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Очная форма, строка «Фундаментальная и прикладная математика», код 01.03.04",
+    "year": 2026
+   }
+  },
+  {
+   "id": "prog-hse-nn-kompyuternye-nauki-01-03-02",
+   "slug": "kompyuternye-nauki-01-03-02",
+   "university_id": "uni-hse-nn",
+   "campus_id": "campus-hse-nn-nizhny-novgorod",
+   "direction_code": "01.03.02",
+   "official_name": {
+    "value": "Компьютерные науки и технологии",
+    "status": "verified",
+    "source_ids": [
+     "src-hsenn-places-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Очная форма, строка «Компьютерные науки и технологии», код 01.03.02"
+   },
+   "level": "bachelor",
+   "form": "full_time",
+   "url": {
+    "value": "https://nnov.hse.ru/ba/cst/",
+    "status": "verified",
+    "source_ids": [
+     "src-hsenn-places-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Очная форма, строка «Компьютерные науки и технологии», код 01.03.02"
+   },
+   "topic_ids": [
+    "applied-math-cs"
+   ]
+  },
+  {
+   "id": "prog-hse-nn-kompyuternye-nauki-09-03-04",
+   "slug": "kompyuternye-nauki-09-03-04",
+   "university_id": "uni-hse-nn",
+   "campus_id": "campus-hse-nn-nizhny-novgorod",
+   "direction_code": "09.03.04",
+   "official_name": {
+    "value": "Компьютерные науки и технологии",
+    "status": "verified",
+    "source_ids": [
+     "src-hsenn-places-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Очная форма, строка «Компьютерные науки и технологии», код 09.03.04"
+   },
+   "level": "bachelor",
+   "form": "full_time",
+   "url": {
+    "value": "https://nnov.hse.ru/ba/cst/",
+    "status": "verified",
+    "source_ids": [
+     "src-hsenn-places-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Очная форма, строка «Компьютерные науки и технологии», код 09.03.04"
+   },
+   "topic_ids": [
+    "software"
+   ]
+  },
+  {
+   "id": "prog-hse-nn-tekhnologii-iskusstvennogo-intellekta",
+   "slug": "tekhnologii-iskusstvennogo-intellekta",
+   "university_id": "uni-hse-nn",
+   "campus_id": "campus-hse-nn-nizhny-novgorod",
+   "direction_code": "09.03.04",
+   "official_name": {
+    "value": "Технологии искусственного и дополненного интеллекта",
+    "status": "verified",
+    "source_ids": [
+     "src-hsenn-places-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Очная форма, строка «Технологии искусственного и дополненного интеллекта», код 09.03.04"
+   },
+   "level": "bachelor",
+   "form": "full_time",
+   "url": {
+    "value": "https://nnov.hse.ru/ba/ait/",
+    "status": "verified",
+    "source_ids": [
+     "src-hsenn-places-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Очная форма, строка «Технологии искусственного и дополненного интеллекта», код 09.03.04"
+   },
+   "topic_ids": [
+    "software"
+   ]
+  },
+  {
+   "id": "prog-hse-nn-kompyuternye-nauki-38-03-05",
+   "slug": "kompyuternye-nauki-38-03-05",
+   "university_id": "uni-hse-nn",
+   "campus_id": "campus-hse-nn-nizhny-novgorod",
+   "direction_code": "38.03.05",
+   "official_name": {
+    "value": "Компьютерные науки и технологии",
+    "status": "verified",
+    "source_ids": [
+     "src-hsenn-places-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Очная форма, строка «Компьютерные науки и технологии», код 38.03.05"
+   },
+   "level": "bachelor",
+   "form": "full_time",
+   "url": {
+    "value": "https://nnov.hse.ru/ba/cst/",
+    "status": "verified",
+    "source_ids": [
+     "src-hsenn-places-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Очная форма, строка «Компьютерные науки и технологии», код 38.03.05"
+   },
+   "topic_ids": [
+    "business-it"
+   ]
+  },
+  {
+   "id": "prog-hse-perm-razrabotka-informatsionnyh-sistem-09-03-04",
+   "slug": "razrabotka-informatsionnyh-sistem-09-03-04",
+   "university_id": "uni-hse-perm",
+   "campus_id": "campus-hse-perm-perm",
+   "direction_code": "09.03.04",
+   "official_name": {
+    "value": "Разработка информационных систем для бизнеса",
+    "status": "verified",
+    "source_ids": [
+     "src-hseperm-places-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Очная форма, строка «Разработка информационных систем для бизнеса», код 09.03.04"
+   },
+   "level": "bachelor",
+   "form": "full_time",
+   "url": {
+    "value": "https://perm.hse.ru/ba/isystems/",
+    "status": "verified",
+    "source_ids": [
+     "src-hseperm-places-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Очная форма, строка «Разработка информационных систем для бизнеса», код 09.03.04"
+   },
+   "topic_ids": [
+    "software"
+   ]
+  },
+  {
+   "id": "prog-hse-perm-razrabotka-informatsionnyh-sistem-38-03-05",
+   "slug": "razrabotka-informatsionnyh-sistem-38-03-05",
+   "university_id": "uni-hse-perm",
+   "campus_id": "campus-hse-perm-perm",
+   "direction_code": "38.03.05",
+   "official_name": {
+    "value": "Разработка информационных систем для бизнеса",
+    "status": "verified",
+    "source_ids": [
+     "src-hseperm-places-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Очная форма, строка «Разработка информационных систем для бизнеса», код 38.03.05"
+   },
+   "level": "bachelor",
+   "form": "full_time",
+   "url": {
+    "value": "https://perm.hse.ru/ba/isystems/",
+    "status": "verified",
+    "source_ids": [
+     "src-hseperm-places-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Очная форма, строка «Разработка информационных систем для бизнеса», код 38.03.05"
+   },
+   "topic_ids": [
+    "business-it"
+   ]
   }
  ],
  "admission_options": [
@@ -53455,6 +53731,261 @@
    "research_notes": "Программы нет в брифе. profile_after_admission = null: источники не позволяют однозначно сказать, выбирается ли профиль при подаче. Проходные 2025/2026 в таблице записаны в строке первого профиля («Дизайн...») и по вёрстке относятся ко всему направлению (объединённые ячейки) — стоит перепроверить визуально.",
    "selection_unit_id": "unit-sut-09-03-02-informatsionnye-sistemy-i-tehnologii-3-profilya-dizayn-graficheskih-i-polzovatelskih-interfeysov-informatsionnyh-sistem-intellektualnye-informatsionnye-sistemy-i-tehnologii-tehnologii-proektirovaniya-sistem-obrabotki-dannyh",
    "has_budget_2026": true
+  },
+  {
+   "id": "opt-hse-nn-fundamentalnaya-matematika",
+   "program_ids": [
+    "prog-hse-nn-fundamentalnaya-matematika"
+   ],
+   "university_id": "uni-hse-nn",
+   "city_id": "nizhny-novgorod",
+   "route": "/vuz/hse-nn/fundamentalnaya-matematika/",
+   "legacy_paths": [],
+   "competition_ids": [
+    "comp-hse-nn-fundamentalnaya-matematika-2026-budget"
+   ],
+   "selection_unit_id": "unit-hse-nn-fundamentalnaya-matematika",
+   "readiness": {
+    "card": "ready",
+    "publishable": true,
+    "filter_2027": false,
+    "blockers": [],
+    "filter_2027_reason": "В партии независимо сверены условия кампании 2026 года"
+   },
+   "data_quality": "verified_primary",
+   "counting_unit": "program",
+   "has_budget_2026": true,
+   "exists_2026": {
+    "value": true,
+    "status": "verified",
+    "source_ids": [
+     "src-hsenn-places-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Очная форма, строка «Фундаментальная и прикладная математика», код 01.03.04",
+    "year": 2026
+   },
+   "profile_after_admission": true
+  },
+  {
+   "id": "opt-hse-nn-kompyuternye-nauki-01-03-02",
+   "program_ids": [
+    "prog-hse-nn-kompyuternye-nauki-01-03-02"
+   ],
+   "university_id": "uni-hse-nn",
+   "city_id": "nizhny-novgorod",
+   "route": "/vuz/hse-nn/kompyuternye-nauki-01-03-02/",
+   "legacy_paths": [],
+   "competition_ids": [
+    "comp-hse-nn-kompyuternye-nauki-01-03-02-2026-budget",
+    "comp-hse-nn-kompyuternye-nauki-01-03-02-2026-paid",
+    "comp-hse-nn-kompyuternye-nauki-01-03-02-2025-paid"
+   ],
+   "selection_unit_id": "unit-hse-nn-kompyuternye-nauki-01-03-02",
+   "readiness": {
+    "card": "ready",
+    "publishable": true,
+    "filter_2027": false,
+    "blockers": [],
+    "filter_2027_reason": "В партии независимо сверены условия кампании 2026 года"
+   },
+   "data_quality": "verified_primary",
+   "counting_unit": "program",
+   "has_budget_2026": true,
+   "exists_2026": {
+    "value": true,
+    "status": "verified",
+    "source_ids": [
+     "src-hsenn-places-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Очная форма, строка «Компьютерные науки и технологии», код 01.03.02",
+    "year": 2026
+   },
+   "profile_after_admission": true
+  },
+  {
+   "id": "opt-hse-nn-kompyuternye-nauki-09-03-04",
+   "program_ids": [
+    "prog-hse-nn-kompyuternye-nauki-09-03-04"
+   ],
+   "university_id": "uni-hse-nn",
+   "city_id": "nizhny-novgorod",
+   "route": "/vuz/hse-nn/kompyuternye-nauki-09-03-04/",
+   "legacy_paths": [],
+   "competition_ids": [
+    "comp-hse-nn-kompyuternye-nauki-09-03-04-2026-budget",
+    "comp-hse-nn-kompyuternye-nauki-09-03-04-2026-paid",
+    "comp-hse-nn-kompyuternye-nauki-09-03-04-2025-paid"
+   ],
+   "selection_unit_id": "unit-hse-nn-kompyuternye-nauki-09-03-04",
+   "readiness": {
+    "card": "ready",
+    "publishable": true,
+    "filter_2027": false,
+    "blockers": [],
+    "filter_2027_reason": "В партии независимо сверены условия кампании 2026 года"
+   },
+   "data_quality": "verified_primary",
+   "counting_unit": "program",
+   "has_budget_2026": true,
+   "exists_2026": {
+    "value": true,
+    "status": "verified",
+    "source_ids": [
+     "src-hsenn-places-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Очная форма, строка «Компьютерные науки и технологии», код 09.03.04",
+    "year": 2026
+   },
+   "profile_after_admission": true
+  },
+  {
+   "id": "opt-hse-nn-tekhnologii-iskusstvennogo-intellekta",
+   "program_ids": [
+    "prog-hse-nn-tekhnologii-iskusstvennogo-intellekta"
+   ],
+   "university_id": "uni-hse-nn",
+   "city_id": "nizhny-novgorod",
+   "route": "/vuz/hse-nn/tekhnologii-iskusstvennogo-intellekta/",
+   "legacy_paths": [],
+   "competition_ids": [
+    "comp-hse-nn-tekhnologii-iskusstvennogo-intellekta-2026-budget",
+    "comp-hse-nn-tekhnologii-iskusstvennogo-intellekta-2026-paid",
+    "comp-hse-nn-tekhnologii-iskusstvennogo-intellekta-2025-paid"
+   ],
+   "selection_unit_id": "unit-hse-nn-tekhnologii-iskusstvennogo-intellekta",
+   "readiness": {
+    "card": "ready",
+    "publishable": true,
+    "filter_2027": false,
+    "blockers": [],
+    "filter_2027_reason": "В партии независимо сверены условия кампании 2026 года"
+   },
+   "data_quality": "verified_primary",
+   "counting_unit": "program",
+   "has_budget_2026": true,
+   "exists_2026": {
+    "value": true,
+    "status": "verified",
+    "source_ids": [
+     "src-hsenn-places-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Очная форма, строка «Технологии искусственного и дополненного интеллекта», код 09.03.04",
+    "year": 2026
+   },
+   "profile_after_admission": false
+  },
+  {
+   "id": "opt-hse-nn-kompyuternye-nauki-38-03-05",
+   "program_ids": [
+    "prog-hse-nn-kompyuternye-nauki-38-03-05"
+   ],
+   "university_id": "uni-hse-nn",
+   "city_id": "nizhny-novgorod",
+   "route": "/vuz/hse-nn/kompyuternye-nauki-38-03-05/",
+   "legacy_paths": [],
+   "competition_ids": [
+    "comp-hse-nn-kompyuternye-nauki-38-03-05-2026-budget",
+    "comp-hse-nn-kompyuternye-nauki-38-03-05-2026-paid",
+    "comp-hse-nn-kompyuternye-nauki-38-03-05-2025-paid"
+   ],
+   "selection_unit_id": "unit-hse-nn-kompyuternye-nauki-38-03-05",
+   "readiness": {
+    "card": "ready",
+    "publishable": true,
+    "filter_2027": false,
+    "blockers": [],
+    "filter_2027_reason": "В партии независимо сверены условия кампании 2026 года"
+   },
+   "data_quality": "verified_primary",
+   "counting_unit": "program",
+   "has_budget_2026": true,
+   "exists_2026": {
+    "value": true,
+    "status": "verified",
+    "source_ids": [
+     "src-hsenn-places-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Очная форма, строка «Компьютерные науки и технологии», код 38.03.05",
+    "year": 2026
+   },
+   "profile_after_admission": true
+  },
+  {
+   "id": "opt-hse-perm-razrabotka-informatsionnyh-sistem-09-03-04",
+   "program_ids": [
+    "prog-hse-perm-razrabotka-informatsionnyh-sistem-09-03-04"
+   ],
+   "university_id": "uni-hse-perm",
+   "city_id": "perm",
+   "route": "/vuz/hse-perm/razrabotka-informatsionnyh-sistem-09-03-04/",
+   "legacy_paths": [],
+   "competition_ids": [
+    "comp-hse-perm-razrabotka-informatsionnyh-sistem-09-03-04-2026-budget",
+    "comp-hse-perm-razrabotka-informatsionnyh-sistem-09-03-04-2026-paid"
+   ],
+   "selection_unit_id": "unit-hse-perm-razrabotka-informatsionnyh-sistem-09-03-04",
+   "readiness": {
+    "card": "ready",
+    "publishable": true,
+    "filter_2027": false,
+    "blockers": [],
+    "filter_2027_reason": "В партии независимо сверены условия кампании 2026 года"
+   },
+   "data_quality": "verified_primary",
+   "counting_unit": "program",
+   "has_budget_2026": true,
+   "exists_2026": {
+    "value": true,
+    "status": "verified",
+    "source_ids": [
+     "src-hseperm-places-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Очная форма, строка «Разработка информационных систем для бизнеса», код 09.03.04",
+    "year": 2026
+   },
+   "profile_after_admission": true
+  },
+  {
+   "id": "opt-hse-perm-razrabotka-informatsionnyh-sistem-38-03-05",
+   "program_ids": [
+    "prog-hse-perm-razrabotka-informatsionnyh-sistem-38-03-05"
+   ],
+   "university_id": "uni-hse-perm",
+   "city_id": "perm",
+   "route": "/vuz/hse-perm/razrabotka-informatsionnyh-sistem-38-03-05/",
+   "legacy_paths": [],
+   "competition_ids": [
+    "comp-hse-perm-razrabotka-informatsionnyh-sistem-38-03-05-2026-budget",
+    "comp-hse-perm-razrabotka-informatsionnyh-sistem-38-03-05-2026-paid"
+   ],
+   "selection_unit_id": "unit-hse-perm-razrabotka-informatsionnyh-sistem-38-03-05",
+   "readiness": {
+    "card": "ready",
+    "publishable": true,
+    "filter_2027": false,
+    "blockers": [],
+    "filter_2027_reason": "В партии независимо сверены условия кампании 2026 года"
+   },
+   "data_quality": "verified_primary",
+   "counting_unit": "program",
+   "has_budget_2026": true,
+   "exists_2026": {
+    "value": true,
+    "status": "verified",
+    "source_ids": [
+     "src-hseperm-places-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Очная форма, строка «Разработка информационных систем для бизнеса», код 38.03.05",
+    "year": 2026
+   },
+   "profile_after_admission": true
   }
  ],
  "competitions": [
@@ -151123,6 +151654,1325 @@
     "opt-sut-11-03-02-infokommunikatsionnye-sistemy-i-tehnologii",
     "opt-sut-11-03-02-sistemy-besprovodnyh-kommunikatsiy"
    ]
+  },
+  {
+   "id": "comp-hse-nn-fundamentalnaya-matematika-2026-budget",
+   "year": 2026,
+   "basis": "budget",
+   "scope": "program",
+   "cohort": "general_ege",
+   "campus_id": "campus-hse-nn-nizhny-novgorod",
+   "requirements": {
+    "exam_combinations": {
+     "value": [
+      [
+       "rus",
+       "math",
+       "inf"
+      ],
+      [
+       "rus",
+       "math",
+       "phys"
+      ]
+     ],
+     "status": "verified",
+     "source_ids": [
+      "src-hsenn-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Очная форма, строка «Фундаментальная и прикладная математика», код 01.03.04",
+     "year": 2026
+    },
+    "min_scores": {
+     "value": {
+      "math": 65,
+      "rus": 55,
+      "inf": 50,
+      "phys": 50
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-hsenn-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Очная форма, строка «Фундаментальная и прикладная математика», код 01.03.04",
+     "year": 2026
+    },
+    "dvi": {
+     "value": {
+      "required": false
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-hsenn-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Очная форма, строка «Фундаментальная и прикладная математика», код 01.03.04",
+     "year": 2026
+    }
+   },
+   "places": {
+    "kcp_total": {
+     "value": 45,
+     "status": "verified",
+     "source_ids": [
+      "src-hsenn-places-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Очная форма, строка «Фундаментальная и прикладная математика», код 01.03.04",
+     "kind": "planned",
+     "year": 2026
+    },
+    "special_quota": {
+     "value": 5,
+     "status": "verified",
+     "source_ids": [
+      "src-hsenn-places-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Очная форма, строка «Фундаментальная и прикладная математика», код 01.03.04",
+     "kind": "planned",
+     "year": 2026
+    },
+    "separate_quota": {
+     "value": 5,
+     "status": "verified",
+     "source_ids": [
+      "src-hsenn-places-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Очная форма, строка «Фундаментальная и прикладная математика», код 01.03.04",
+     "kind": "planned",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "id": "comp-hse-nn-kompyuternye-nauki-01-03-02-2026-budget",
+   "year": 2026,
+   "basis": "budget",
+   "scope": "program",
+   "cohort": "general_ege",
+   "campus_id": "campus-hse-nn-nizhny-novgorod",
+   "requirements": {
+    "exam_combinations": {
+     "value": [
+      [
+       "rus",
+       "math",
+       "inf"
+      ],
+      [
+       "rus",
+       "math",
+       "phys"
+      ]
+     ],
+     "status": "verified",
+     "source_ids": [
+      "src-hsenn-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Очная форма, строка «Компьютерные науки и технологии», код 01.03.02",
+     "year": 2026
+    },
+    "min_scores": {
+     "value": {
+      "math": 65,
+      "rus": 55,
+      "inf": 55,
+      "phys": 55
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-hsenn-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Очная форма, строка «Компьютерные науки и технологии», код 01.03.02",
+     "year": 2026
+    },
+    "dvi": {
+     "value": {
+      "required": false
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-hsenn-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Очная форма, строка «Компьютерные науки и технологии», код 01.03.02",
+     "year": 2026
+    }
+   },
+   "places": {
+    "kcp_total": {
+     "value": 50,
+     "status": "verified",
+     "source_ids": [
+      "src-hsenn-places-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Очная форма, строка «Компьютерные науки и технологии», код 01.03.02",
+     "kind": "planned",
+     "year": 2026
+    },
+    "special_quota": {
+     "value": 5,
+     "status": "verified",
+     "source_ids": [
+      "src-hsenn-places-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Очная форма, строка «Компьютерные науки и технологии», код 01.03.02",
+     "kind": "planned",
+     "year": 2026
+    },
+    "separate_quota": {
+     "value": 5,
+     "status": "verified",
+     "source_ids": [
+      "src-hsenn-places-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Очная форма, строка «Компьютерные науки и технологии», код 01.03.02",
+     "kind": "planned",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "id": "comp-hse-nn-kompyuternye-nauki-01-03-02-2025-paid",
+   "year": 2025,
+   "basis": "paid",
+   "scope": "program",
+   "cohort": "general_ege",
+   "campus_id": "campus-hse-nn-nizhny-novgorod",
+   "results": {
+    "pass_score": {
+     "value": 192,
+     "status": "verified",
+     "source_ids": [
+      "src-hsenn-pass"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Очная форма, строка «Компьютерные науки и технологии», код 01.03.02, платный набор 2025",
+     "metric": "Проходной балл на платные места по таблице вуза",
+     "year": 2025
+    }
+   }
+  },
+  {
+   "id": "comp-hse-nn-kompyuternye-nauki-01-03-02-2026-paid",
+   "year": 2026,
+   "basis": "paid",
+   "scope": "program",
+   "cohort": "general_ege",
+   "campus_id": "campus-hse-nn-nizhny-novgorod",
+   "requirements": {
+    "exam_combinations": {
+     "value": [
+      [
+       "rus",
+       "math",
+       "inf"
+      ],
+      [
+       "rus",
+       "math",
+       "phys"
+      ]
+     ],
+     "status": "verified",
+     "source_ids": [
+      "src-hsenn-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Очная форма, строка «Компьютерные науки и технологии», код 01.03.02",
+     "year": 2026
+    },
+    "min_scores": {
+     "value": {
+      "math": 65,
+      "rus": 55,
+      "inf": 55,
+      "phys": 55
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-hsenn-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Очная форма, строка «Компьютерные науки и технологии», код 01.03.02",
+     "year": 2026
+    },
+    "dvi": {
+     "value": {
+      "required": false
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-hsenn-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Очная форма, строка «Компьютерные науки и технологии», код 01.03.02",
+     "year": 2026
+    }
+   },
+   "places": {
+    "planned": {
+     "value": 30,
+     "status": "verified",
+     "source_ids": [
+      "src-hsenn-places-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Очная форма, строка «Компьютерные науки и технологии», код 01.03.02",
+     "kind": "planned",
+     "year": 2026
+    }
+   },
+   "cost": {
+    "price": {
+     "value": 440000,
+     "status": "verified",
+     "source_ids": [
+      "src-hsenn-price-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Очная форма, строка «Компьютерные науки и технологии», код 01.03.02",
+     "unit": "RUB/год",
+     "period": "2026/2027",
+     "year": 2026
+    }
+   },
+   "results": {
+    "pass_score": {
+     "value": 195,
+     "status": "verified",
+     "source_ids": [
+      "src-hsenn-pass"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Очная форма, строка «Компьютерные науки и технологии», код 01.03.02, платный набор 2026",
+     "metric": "Проходной балл на платные места по таблице вуза",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "id": "comp-hse-nn-kompyuternye-nauki-09-03-04-2026-budget",
+   "year": 2026,
+   "basis": "budget",
+   "scope": "program",
+   "cohort": "general_ege",
+   "campus_id": "campus-hse-nn-nizhny-novgorod",
+   "requirements": {
+    "exam_combinations": {
+     "value": [
+      [
+       "rus",
+       "math",
+       "inf"
+      ],
+      [
+       "rus",
+       "math",
+       "phys"
+      ]
+     ],
+     "status": "verified",
+     "source_ids": [
+      "src-hsenn-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Очная форма, строка «Компьютерные науки и технологии», код 09.03.04",
+     "year": 2026
+    },
+    "min_scores": {
+     "value": {
+      "math": 65,
+      "rus": 55,
+      "inf": 55,
+      "phys": 55
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-hsenn-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Очная форма, строка «Компьютерные науки и технологии», код 09.03.04",
+     "year": 2026
+    },
+    "dvi": {
+     "value": {
+      "required": false
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-hsenn-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Очная форма, строка «Компьютерные науки и технологии», код 09.03.04",
+     "year": 2026
+    }
+   },
+   "places": {
+    "kcp_total": {
+     "value": 50,
+     "status": "verified",
+     "source_ids": [
+      "src-hsenn-places-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Очная форма, строка «Компьютерные науки и технологии», код 09.03.04",
+     "kind": "planned",
+     "year": 2026
+    },
+    "special_quota": {
+     "value": 5,
+     "status": "verified",
+     "source_ids": [
+      "src-hsenn-places-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Очная форма, строка «Компьютерные науки и технологии», код 09.03.04",
+     "kind": "planned",
+     "year": 2026
+    },
+    "separate_quota": {
+     "value": 5,
+     "status": "verified",
+     "source_ids": [
+      "src-hsenn-places-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Очная форма, строка «Компьютерные науки и технологии», код 09.03.04",
+     "kind": "planned",
+     "year": 2026
+    },
+    "target_quota": {
+     "value": 2,
+     "status": "verified",
+     "source_ids": [
+      "src-hsenn-places-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Очная форма, строка «Компьютерные науки и технологии», код 09.03.04",
+     "kind": "planned",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "id": "comp-hse-nn-kompyuternye-nauki-09-03-04-2025-paid",
+   "year": 2025,
+   "basis": "paid",
+   "scope": "program",
+   "cohort": "general_ege",
+   "campus_id": "campus-hse-nn-nizhny-novgorod",
+   "results": {
+    "pass_score": {
+     "value": 220,
+     "status": "verified",
+     "source_ids": [
+      "src-hsenn-pass"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Очная форма, строка «Компьютерные науки и технологии», код 09.03.04, платный набор 2025",
+     "metric": "Проходной балл на платные места по таблице вуза",
+     "year": 2025
+    }
+   }
+  },
+  {
+   "id": "comp-hse-nn-kompyuternye-nauki-09-03-04-2026-paid",
+   "year": 2026,
+   "basis": "paid",
+   "scope": "program",
+   "cohort": "general_ege",
+   "campus_id": "campus-hse-nn-nizhny-novgorod",
+   "requirements": {
+    "exam_combinations": {
+     "value": [
+      [
+       "rus",
+       "math",
+       "inf"
+      ],
+      [
+       "rus",
+       "math",
+       "phys"
+      ]
+     ],
+     "status": "verified",
+     "source_ids": [
+      "src-hsenn-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Очная форма, строка «Компьютерные науки и технологии», код 09.03.04",
+     "year": 2026
+    },
+    "min_scores": {
+     "value": {
+      "math": 65,
+      "rus": 55,
+      "inf": 55,
+      "phys": 55
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-hsenn-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Очная форма, строка «Компьютерные науки и технологии», код 09.03.04",
+     "year": 2026
+    },
+    "dvi": {
+     "value": {
+      "required": false
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-hsenn-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Очная форма, строка «Компьютерные науки и технологии», код 09.03.04",
+     "year": 2026
+    }
+   },
+   "places": {
+    "planned": {
+     "value": 50,
+     "status": "verified",
+     "source_ids": [
+      "src-hsenn-places-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Очная форма, строка «Компьютерные науки и технологии», код 09.03.04",
+     "kind": "planned",
+     "year": 2026
+    }
+   },
+   "cost": {
+    "price": {
+     "value": 440000,
+     "status": "verified",
+     "source_ids": [
+      "src-hsenn-price-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Очная форма, строка «Компьютерные науки и технологии», код 09.03.04",
+     "unit": "RUB/год",
+     "period": "2026/2027",
+     "year": 2026
+    }
+   },
+   "results": {
+    "pass_score": {
+     "value": 202,
+     "status": "verified",
+     "source_ids": [
+      "src-hsenn-pass"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Очная форма, строка «Компьютерные науки и технологии», код 09.03.04, платный набор 2026",
+     "metric": "Проходной балл на платные места по таблице вуза",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "id": "comp-hse-nn-tekhnologii-iskusstvennogo-intellekta-2026-budget",
+   "year": 2026,
+   "basis": "budget",
+   "scope": "program",
+   "cohort": "general_ege",
+   "campus_id": "campus-hse-nn-nizhny-novgorod",
+   "requirements": {
+    "exam_combinations": {
+     "value": [
+      [
+       "rus",
+       "math",
+       "inf"
+      ]
+     ],
+     "status": "verified",
+     "source_ids": [
+      "src-hsenn-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Очная форма, строка «Технологии искусственного и дополненного интеллекта», код 09.03.04",
+     "year": 2026
+    },
+    "min_scores": {
+     "value": {
+      "math": 70,
+      "rus": 55,
+      "inf": 70
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-hsenn-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Очная форма, строка «Технологии искусственного и дополненного интеллекта», код 09.03.04",
+     "year": 2026
+    },
+    "dvi": {
+     "value": {
+      "required": false
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-hsenn-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Очная форма, строка «Технологии искусственного и дополненного интеллекта», код 09.03.04",
+     "year": 2026
+    }
+   },
+   "places": {
+    "kcp_total": {
+     "value": 10,
+     "status": "verified",
+     "source_ids": [
+      "src-hsenn-places-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Очная форма, строка «Технологии искусственного и дополненного интеллекта», код 09.03.04",
+     "kind": "planned",
+     "year": 2026
+    },
+    "special_quota": {
+     "value": 1,
+     "status": "verified",
+     "source_ids": [
+      "src-hsenn-places-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Очная форма, строка «Технологии искусственного и дополненного интеллекта», код 09.03.04",
+     "kind": "planned",
+     "year": 2026
+    },
+    "separate_quota": {
+     "value": 1,
+     "status": "verified",
+     "source_ids": [
+      "src-hsenn-places-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Очная форма, строка «Технологии искусственного и дополненного интеллекта», код 09.03.04",
+     "kind": "planned",
+     "year": 2026
+    }
+   },
+   "results": {
+    "pass_score": {
+     "value": null,
+     "status": "not_applicable",
+     "source_ids": [
+      "src-hsenn-pass"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Строка программы и сноска к показателю за 2026 год",
+     "special": "Все бюджетные места заняты при приоритетном порядке зачисления.",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "id": "comp-hse-nn-tekhnologii-iskusstvennogo-intellekta-2025-paid",
+   "year": 2025,
+   "basis": "paid",
+   "scope": "program",
+   "cohort": "general_ege",
+   "campus_id": "campus-hse-nn-nizhny-novgorod",
+   "results": {
+    "pass_score": {
+     "value": 229,
+     "status": "verified",
+     "source_ids": [
+      "src-hsenn-pass"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Очная форма, строка «Технологии искусственного и дополненного интеллекта», код 09.03.04, платный набор 2025",
+     "metric": "Проходной балл на платные места по таблице вуза",
+     "year": 2025
+    }
+   }
+  },
+  {
+   "id": "comp-hse-nn-tekhnologii-iskusstvennogo-intellekta-2026-paid",
+   "year": 2026,
+   "basis": "paid",
+   "scope": "program",
+   "cohort": "general_ege",
+   "campus_id": "campus-hse-nn-nizhny-novgorod",
+   "requirements": {
+    "exam_combinations": {
+     "value": [
+      [
+       "rus",
+       "math",
+       "inf"
+      ]
+     ],
+     "status": "verified",
+     "source_ids": [
+      "src-hsenn-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Очная форма, строка «Технологии искусственного и дополненного интеллекта», код 09.03.04",
+     "year": 2026
+    },
+    "min_scores": {
+     "value": {
+      "math": 70,
+      "rus": 55,
+      "inf": 70
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-hsenn-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Очная форма, строка «Технологии искусственного и дополненного интеллекта», код 09.03.04",
+     "year": 2026
+    },
+    "dvi": {
+     "value": {
+      "required": false
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-hsenn-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Очная форма, строка «Технологии искусственного и дополненного интеллекта», код 09.03.04",
+     "year": 2026
+    }
+   },
+   "places": {
+    "planned": {
+     "value": 50,
+     "status": "verified",
+     "source_ids": [
+      "src-hsenn-places-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Очная форма, строка «Технологии искусственного и дополненного интеллекта», код 09.03.04",
+     "kind": "planned",
+     "year": 2026
+    }
+   },
+   "cost": {
+    "price": {
+     "value": 590000,
+     "status": "verified",
+     "source_ids": [
+      "src-hsenn-price-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Очная форма, строка «Технологии искусственного и дополненного интеллекта», код 09.03.04",
+     "unit": "RUB/год",
+     "period": "2026/2027",
+     "year": 2026
+    }
+   },
+   "results": {
+    "pass_score": {
+     "value": 238,
+     "status": "verified",
+     "source_ids": [
+      "src-hsenn-pass"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Очная форма, строка «Технологии искусственного и дополненного интеллекта», код 09.03.04, платный набор 2026",
+     "metric": "Проходной балл на платные места по таблице вуза",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "id": "comp-hse-nn-kompyuternye-nauki-38-03-05-2026-budget",
+   "year": 2026,
+   "basis": "budget",
+   "scope": "program",
+   "cohort": "general_ege",
+   "campus_id": "campus-hse-nn-nizhny-novgorod",
+   "requirements": {
+    "exam_combinations": {
+     "value": [
+      [
+       "rus",
+       "math",
+       "inf"
+      ],
+      [
+       "rus",
+       "math",
+       "soc"
+      ]
+     ],
+     "status": "verified",
+     "source_ids": [
+      "src-hsenn-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Очная форма, строка «Компьютерные науки и технологии», код 38.03.05",
+     "year": 2026
+    },
+    "min_scores": {
+     "value": {
+      "math": 65,
+      "rus": 55,
+      "inf": 55,
+      "soc": 55
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-hsenn-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Очная форма, строка «Компьютерные науки и технологии», код 38.03.05",
+     "year": 2026
+    },
+    "dvi": {
+     "value": {
+      "required": false
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-hsenn-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Очная форма, строка «Компьютерные науки и технологии», код 38.03.05",
+     "year": 2026
+    }
+   },
+   "places": {
+    "kcp_total": {
+     "value": 65,
+     "status": "verified",
+     "source_ids": [
+      "src-hsenn-places-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Очная форма, строка «Компьютерные науки и технологии», код 38.03.05",
+     "kind": "planned",
+     "year": 2026
+    },
+    "special_quota": {
+     "value": 7,
+     "status": "verified",
+     "source_ids": [
+      "src-hsenn-places-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Очная форма, строка «Компьютерные науки и технологии», код 38.03.05",
+     "kind": "planned",
+     "year": 2026
+    },
+    "separate_quota": {
+     "value": 7,
+     "status": "verified",
+     "source_ids": [
+      "src-hsenn-places-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Очная форма, строка «Компьютерные науки и технологии», код 38.03.05",
+     "kind": "planned",
+     "year": 2026
+    },
+    "target_quota": {
+     "value": 1,
+     "status": "verified",
+     "source_ids": [
+      "src-hsenn-places-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Очная форма, строка «Компьютерные науки и технологии», код 38.03.05",
+     "kind": "planned",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "id": "comp-hse-nn-kompyuternye-nauki-38-03-05-2025-paid",
+   "year": 2025,
+   "basis": "paid",
+   "scope": "program",
+   "cohort": "general_ege",
+   "campus_id": "campus-hse-nn-nizhny-novgorod",
+   "results": {
+    "pass_score": {
+     "value": 188,
+     "status": "verified",
+     "source_ids": [
+      "src-hsenn-pass"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Очная форма, строка «Компьютерные науки и технологии», код 38.03.05, платный набор 2025",
+     "metric": "Проходной балл на платные места по таблице вуза",
+     "year": 2025
+    }
+   }
+  },
+  {
+   "id": "comp-hse-nn-kompyuternye-nauki-38-03-05-2026-paid",
+   "year": 2026,
+   "basis": "paid",
+   "scope": "program",
+   "cohort": "general_ege",
+   "campus_id": "campus-hse-nn-nizhny-novgorod",
+   "requirements": {
+    "exam_combinations": {
+     "value": [
+      [
+       "rus",
+       "math",
+       "inf"
+      ],
+      [
+       "rus",
+       "math",
+       "soc"
+      ]
+     ],
+     "status": "verified",
+     "source_ids": [
+      "src-hsenn-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Очная форма, строка «Компьютерные науки и технологии», код 38.03.05",
+     "year": 2026
+    },
+    "min_scores": {
+     "value": {
+      "math": 65,
+      "rus": 55,
+      "inf": 55,
+      "soc": 55
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-hsenn-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Очная форма, строка «Компьютерные науки и технологии», код 38.03.05",
+     "year": 2026
+    },
+    "dvi": {
+     "value": {
+      "required": false
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-hsenn-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Очная форма, строка «Компьютерные науки и технологии», код 38.03.05",
+     "year": 2026
+    }
+   },
+   "places": {
+    "planned": {
+     "value": 20,
+     "status": "verified",
+     "source_ids": [
+      "src-hsenn-places-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Очная форма, строка «Компьютерные науки и технологии», код 38.03.05",
+     "kind": "planned",
+     "year": 2026
+    }
+   },
+   "cost": {
+    "price": {
+     "value": 440000,
+     "status": "verified",
+     "source_ids": [
+      "src-hsenn-price-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Очная форма, строка «Компьютерные науки и технологии», код 38.03.05",
+     "unit": "RUB/год",
+     "period": "2026/2027",
+     "year": 2026
+    }
+   },
+   "results": {
+    "pass_score": {
+     "value": 200,
+     "status": "verified",
+     "source_ids": [
+      "src-hsenn-pass"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Очная форма, строка «Компьютерные науки и технологии», код 38.03.05, платный набор 2026",
+     "metric": "Проходной балл на платные места по таблице вуза",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "id": "comp-hse-perm-razrabotka-informatsionnyh-sistem-09-03-04-2026-budget",
+   "year": 2026,
+   "basis": "budget",
+   "scope": "program",
+   "cohort": "general_ege",
+   "campus_id": "campus-hse-perm-perm",
+   "requirements": {
+    "exam_combinations": {
+     "value": [
+      [
+       "rus",
+       "math",
+       "inf"
+      ],
+      [
+       "rus",
+       "math",
+       "phys"
+      ]
+     ],
+     "status": "verified",
+     "source_ids": [
+      "src-hseperm-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Очная форма, строка «Разработка информационных систем для бизнеса», код 09.03.04",
+     "year": 2026
+    },
+    "min_scores": {
+     "value": {
+      "math": 50,
+      "rus": 50,
+      "inf": 55,
+      "phys": 55
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-hseperm-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Очная форма, строка «Разработка информационных систем для бизнеса», код 09.03.04",
+     "year": 2026
+    },
+    "dvi": {
+     "value": {
+      "required": false
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-hseperm-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Очная форма, строка «Разработка информационных систем для бизнеса», код 09.03.04",
+     "year": 2026
+    }
+   },
+   "places": {
+    "kcp_total": {
+     "value": 60,
+     "status": "verified",
+     "source_ids": [
+      "src-hseperm-places-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Очная форма, строка «Разработка информационных систем для бизнеса», код 09.03.04",
+     "kind": "planned",
+     "year": 2026
+    },
+    "special_quota": {
+     "value": 6,
+     "status": "verified",
+     "source_ids": [
+      "src-hseperm-places-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Очная форма, строка «Разработка информационных систем для бизнеса», код 09.03.04",
+     "kind": "planned",
+     "year": 2026
+    },
+    "separate_quota": {
+     "value": 6,
+     "status": "verified",
+     "source_ids": [
+      "src-hseperm-places-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Очная форма, строка «Разработка информационных систем для бизнеса», код 09.03.04",
+     "kind": "planned",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "id": "comp-hse-perm-razrabotka-informatsionnyh-sistem-09-03-04-2026-paid",
+   "year": 2026,
+   "basis": "paid",
+   "scope": "program",
+   "cohort": "general_ege",
+   "campus_id": "campus-hse-perm-perm",
+   "requirements": {
+    "exam_combinations": {
+     "value": [
+      [
+       "rus",
+       "math",
+       "inf"
+      ],
+      [
+       "rus",
+       "math",
+       "phys"
+      ]
+     ],
+     "status": "verified",
+     "source_ids": [
+      "src-hseperm-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Очная форма, строка «Разработка информационных систем для бизнеса», код 09.03.04",
+     "year": 2026
+    },
+    "min_scores": {
+     "value": {
+      "math": 50,
+      "rus": 50,
+      "inf": 55,
+      "phys": 55
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-hseperm-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Очная форма, строка «Разработка информационных систем для бизнеса», код 09.03.04",
+     "year": 2026
+    },
+    "dvi": {
+     "value": {
+      "required": false
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-hseperm-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Очная форма, строка «Разработка информационных систем для бизнеса», код 09.03.04",
+     "year": 2026
+    }
+   },
+   "places": {
+    "planned": {
+     "value": 40,
+     "status": "verified",
+     "source_ids": [
+      "src-hseperm-places-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Очная форма, строка «Разработка информационных систем для бизнеса», код 09.03.04",
+     "kind": "planned",
+     "year": 2026
+    }
+   },
+   "cost": {
+    "price": {
+     "value": 240000,
+     "status": "verified",
+     "source_ids": [
+      "src-hseperm-price-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Очная форма, строка «Разработка информационных систем для бизнеса», код 09.03.04",
+     "unit": "RUB/год",
+     "period": "2026/2027",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "id": "comp-hse-perm-razrabotka-informatsionnyh-sistem-38-03-05-2026-budget",
+   "year": 2026,
+   "basis": "budget",
+   "scope": "program",
+   "cohort": "general_ege",
+   "campus_id": "campus-hse-perm-perm",
+   "requirements": {
+    "exam_combinations": {
+     "value": [
+      [
+       "rus",
+       "math",
+       "inf"
+      ]
+     ],
+     "status": "verified",
+     "source_ids": [
+      "src-hseperm-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Очная форма, строка «Разработка информационных систем для бизнеса», код 38.03.05",
+     "year": 2026
+    },
+    "min_scores": {
+     "value": {
+      "math": 50,
+      "rus": 50,
+      "inf": 55
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-hseperm-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Очная форма, строка «Разработка информационных систем для бизнеса», код 38.03.05",
+     "year": 2026
+    },
+    "dvi": {
+     "value": {
+      "required": false
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-hseperm-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Очная форма, строка «Разработка информационных систем для бизнеса», код 38.03.05",
+     "year": 2026
+    }
+   },
+   "places": {
+    "kcp_total": {
+     "value": 45,
+     "status": "verified",
+     "source_ids": [
+      "src-hseperm-places-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Очная форма, строка «Разработка информационных систем для бизнеса», код 38.03.05",
+     "kind": "planned",
+     "year": 2026
+    },
+    "special_quota": {
+     "value": 5,
+     "status": "verified",
+     "source_ids": [
+      "src-hseperm-places-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Очная форма, строка «Разработка информационных систем для бизнеса», код 38.03.05",
+     "kind": "planned",
+     "year": 2026
+    },
+    "separate_quota": {
+     "value": 5,
+     "status": "verified",
+     "source_ids": [
+      "src-hseperm-places-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Очная форма, строка «Разработка информационных систем для бизнеса», код 38.03.05",
+     "kind": "planned",
+     "year": 2026
+    },
+    "target_quota": {
+     "value": 1,
+     "status": "verified",
+     "source_ids": [
+      "src-hseperm-places-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Очная форма, строка «Разработка информационных систем для бизнеса», код 38.03.05",
+     "kind": "planned",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "id": "comp-hse-perm-razrabotka-informatsionnyh-sistem-38-03-05-2026-paid",
+   "year": 2026,
+   "basis": "paid",
+   "scope": "program",
+   "cohort": "general_ege",
+   "campus_id": "campus-hse-perm-perm",
+   "requirements": {
+    "exam_combinations": {
+     "value": [
+      [
+       "rus",
+       "math",
+       "inf"
+      ]
+     ],
+     "status": "verified",
+     "source_ids": [
+      "src-hseperm-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Очная форма, строка «Разработка информационных систем для бизнеса», код 38.03.05",
+     "year": 2026
+    },
+    "min_scores": {
+     "value": {
+      "math": 50,
+      "rus": 50,
+      "inf": 55
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-hseperm-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Очная форма, строка «Разработка информационных систем для бизнеса», код 38.03.05",
+     "year": 2026
+    },
+    "dvi": {
+     "value": {
+      "required": false
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-hseperm-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Очная форма, строка «Разработка информационных систем для бизнеса», код 38.03.05",
+     "year": 2026
+    }
+   },
+   "places": {
+    "planned": {
+     "value": 9,
+     "status": "verified",
+     "source_ids": [
+      "src-hseperm-places-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Очная форма, строка «Разработка информационных систем для бизнеса», код 38.03.05",
+     "kind": "planned",
+     "year": 2026
+    }
+   },
+   "cost": {
+    "price": {
+     "value": 240000,
+     "status": "verified",
+     "source_ids": [
+      "src-hseperm-price-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Очная форма, строка «Разработка информационных систем для бизнеса», код 38.03.05",
+     "unit": "RUB/год",
+     "period": "2026/2027",
+     "year": 2026
+    }
+   }
   }
  ],
  "sources": [
@@ -156707,6 +158557,110 @@
    "period": "2026",
    "checked_at": "2026-12-02",
    "published_at": null
+  },
+  {
+   "id": "src-hsenn-catalog-pilot",
+   "title": "Сайт приёмной комиссии",
+   "type": "official_web_page",
+   "url": "https://nnov.hse.ru/bacnn/",
+   "publisher": "НИУ ВШЭ — Нижний Новгород",
+   "checked_at": "2026-12-12"
+  },
+  {
+   "id": "src-hsenn-places-2026",
+   "title": "Количество бюджетных и платных мест в 2026 году",
+   "type": "official_web_page",
+   "url": "https://nnov.hse.ru/bacnn/numbs",
+   "publisher": "НИУ ВШЭ — Нижний Новгород, приёмная комиссия",
+   "section": "таблица, раздел «ОЧНАЯ ФОРМА ОБУЧЕНИЯ»",
+   "period": "2026",
+   "published_at": null,
+   "checked_at": "2026-12-12"
+  },
+  {
+   "id": "src-hsenn-exams-2026",
+   "title": "Вступительные испытания и минимальное количество баллов для поступления в 2026 году. НИУ ВШЭ - Нижний Новгород",
+   "type": "official_web_page",
+   "url": "https://nnov.hse.ru/bacnn/minpoints",
+   "publisher": "НИУ ВШЭ — Нижний Новгород, приёмная комиссия",
+   "section": "таблица, раздел «ОЧНАЯ ФОРМА ОБУЧЕНИЯ»; столбцы «Состав вступительных испытаний», «Приоритетность», «Минимальные баллы»",
+   "period": "2026",
+   "published_at": null,
+   "checked_at": "2026-12-12"
+  },
+  {
+   "id": "src-hsenn-price-2026",
+   "title": "Стоимость обучения для поступающих на программы бакалавриата НИУ ВШЭ — Нижний Новгород в 2026 году",
+   "type": "official_web_page",
+   "url": "https://nnov.hse.ru/bacnn/commbak",
+   "publisher": "НИУ ВШЭ — Нижний Новгород, приёмная комиссия",
+   "section": "таблица, «Очная форма обучения», столбец «Стоимость обучения за год»",
+   "period": "2026/2027",
+   "published_at": null,
+   "checked_at": "2026-12-12"
+  },
+  {
+   "id": "src-hsenn-pass",
+   "title": "Проходные баллы на бюджетные/платные места 2020-2026 гг.",
+   "type": "official_web_page",
+   "url": "https://nnov.hse.ru/bacnn/statist",
+   "publisher": "НИУ ВШЭ — Нижний Новгород, приёмная комиссия",
+   "section": "таблица; столбцы «Проходной балл 2026 (бюджет/платное)», «Проходной балл 2025 (бюджет/платное)», «Проходной балл 2024»",
+   "period": "2024-2026",
+   "published_at": null,
+   "checked_at": "2026-12-12"
+  },
+  {
+   "id": "src-hseperm-catalog-pilot",
+   "title": "Сайт приёмной комиссии",
+   "type": "official_web_page",
+   "url": "https://perm.hse.ru/bacalavr/",
+   "publisher": "НИУ ВШЭ — Пермь",
+   "checked_at": "2026-12-12"
+  },
+  {
+   "id": "src-hseperm-places-2026",
+   "title": "Количество мест для приема на обучение для поступающих на образовательные программы высшего образования - программы бакалавриата НИУ ВШЭ — Пермь на очную форму обучения НИУ ВШЭ – Пермь в 2026 году",
+   "type": "official_web_page",
+   "url": "https://perm.hse.ru/bacalavr/br",
+   "publisher": "НИУ ВШЭ — Пермь, приёмная комиссия",
+   "section": "таблица «Очная форма обучения»: КЦП всего, особая/отдельная/целевая квота, места по договорам, места для иностранных граждан",
+   "period": "2026",
+   "published_at": null,
+   "checked_at": "2026-12-12"
+  },
+  {
+   "id": "src-hseperm-exams-2026",
+   "title": "Перечень вступительных испытаний, информация о приоритетности вступительных испытаний, минимальное количество баллов […] для поступающих в бакалавриат НИУ ВШЭ – Пермь в 2026 году",
+   "type": "official_web_page",
+   "url": "https://perm.hse.ru/bacalavr/minball",
+   "publisher": "НИУ ВШЭ — Пермь, приёмная комиссия",
+   "section": "таблица по направлениям и образовательным программам",
+   "period": "2026",
+   "published_at": null,
+   "checked_at": "2026-12-12"
+  },
+  {
+   "id": "src-hseperm-price-2026",
+   "title": "Стоимость обучения для поступающих на […] программы бакалавриата НИУ ВШЭ — Пермь на очную форму обучения на места по договорам об оказании платных образовательных услуг в 2026 году",
+   "type": "official_web_page",
+   "url": "https://perm.hse.ru/bacalavr/forms_of_contracts",
+   "publisher": "НИУ ВШЭ — Пермь, приёмная комиссия",
+   "section": "таблица «Перечень платных образовательных услуг», колонка «Стоимость обучения в год, руб.»",
+   "period": "2026/2027",
+   "published_at": null,
+   "checked_at": "2026-12-12"
+  },
+  {
+   "id": "src-hseperm-pass-2026",
+   "title": "\"Проходные баллы\" на места, финансируемые за счёт бюджетных ассигнований из федерального бюджета на образовательные программы бакалавриата 2026",
+   "type": "official_web_page",
+   "url": "https://perm.hse.ru/bacalavr/oldballs",
+   "publisher": "НИУ ВШЭ — Пермь, приёмная комиссия",
+   "section": "таблица «Проходной балл* из 310 баллов» и сноска с определением",
+   "period": "2026",
+   "published_at": null,
+   "checked_at": "2026-12-12"
   }
  ]
 }
