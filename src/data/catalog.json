@@ -112,6 +112,10 @@
   {
    "id": "perm",
    "name": "Пермь"
+  },
+  {
+   "id": "chelyabinsk",
+   "name": "Челябинск"
   }
  ],
  "universities": [
@@ -422,6 +426,13 @@
    "city_id": "nizhny-novgorod",
    "short_name": "ННГУ им. Н. И. Лобачевского",
    "full_name": "федеральное государственное автономное образовательное учреждение высшего образования «Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского»"
+  },
+  {
+   "id": "uni-susu",
+   "slug": "susu",
+   "city_id": "chelyabinsk",
+   "short_name": "ЮУрГУ",
+   "full_name": "Федеральное государственное автономное образовательное учреждение высшего образования «Южно-Уральский государственный университет (национальный исследовательский университет)»"
   }
  ],
  "campuses": [
@@ -4915,6 +4926,23 @@
     "checked_at": "2026-12-12",
     "evidence": "Раздел приёмной комиссии"
    }
+  },
+  {
+   "id": "campus-susu-chelyabinsk",
+   "university_id": "uni-susu",
+   "city_id": "chelyabinsk",
+   "location_note": null,
+   "admissions_contacts": {
+    "value": {
+     "url": "https://abit.susu.ru/"
+    },
+    "status": "verified",
+    "source_ids": [
+     "src-susu-regional-2026-admissions"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Раздел приёмной комиссии"
+   }
   }
  ],
  "directions": [
@@ -5190,6 +5218,44 @@
    "code": "27.03.05",
    "name": "Инноватика",
    "level": "bachelor",
+   "topic_ids": []
+  },
+  {
+   "code": "03.03.01",
+   "name": "Прикладные математика и физика",
+   "level": "bachelor",
+   "topic_ids": [
+    "applied-math-cs"
+   ]
+  },
+  {
+   "code": "12.03.01",
+   "name": "Приборостроение",
+   "level": "bachelor",
+   "topic_ids": []
+  },
+  {
+   "code": "24.03.01",
+   "name": "Ракетные комплексы и космонавтика",
+   "level": "bachelor",
+   "topic_ids": []
+  },
+  {
+   "code": "24.03.04",
+   "name": "Авиастроение",
+   "level": "bachelor",
+   "topic_ids": []
+  },
+  {
+   "code": "24.05.01",
+   "name": "Проектирование, производство и эксплуатация ракет и ракетно-космических комплексов",
+   "level": "specialist",
+   "topic_ids": []
+  },
+  {
+   "code": "24.05.06",
+   "name": "Системы управления летательными аппаратами",
+   "level": "specialist",
    "topic_ids": []
   }
  ],
@@ -39646,6 +39712,764 @@
     "checked_at": "2026-12-12",
     "evidence": "Кампания 2026, очная форма, головной вуз, 11.03.04, Физический факультет."
    }
+  },
+  {
+   "id": "prog-susu-01-03-02-main",
+   "slug": "01-03-02-main",
+   "university_id": "uni-susu",
+   "campus_id": "campus-susu-chelyabinsk",
+   "direction_code": "01.03.02",
+   "official_name": {
+    "value": "Прикладная математика и информатика (Искусственный интеллект, глубокое обучение и анализ данных)",
+    "status": "verified",
+    "source_ids": [
+     "src-susu-kcp-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Кампания 2026, очная форма, головной вуз, 01.03.02, конкурс main."
+   },
+   "level": "bachelor",
+   "form": "full_time",
+   "topic_ids": [
+    "applied-math-cs"
+   ],
+   "url": {
+    "value": "https://abit.susu.ru/education-program/01-03-02-prikladnaya-matematika-i-informatika-profil/",
+    "status": "verified",
+    "source_ids": [
+     "src-susu-kcp-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Кампания 2026, очная форма, головной вуз, 01.03.02, конкурс main."
+   }
+  },
+  {
+   "id": "prog-susu-02-03-02-c02",
+   "slug": "02-03-02-c02",
+   "university_id": "uni-susu",
+   "campus_id": "campus-susu-chelyabinsk",
+   "direction_code": "02.03.02",
+   "official_name": {
+    "value": "Фундаментальная информатика и информационные технологии (Искусственный интеллект, глубокое обучение и анализ данных)",
+    "status": "verified",
+    "source_ids": [
+     "src-susu-kcp-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Кампания 2026, очная форма, головной вуз, 02.03.02, конкурс c02."
+   },
+   "level": "bachelor",
+   "form": "full_time",
+   "topic_ids": [
+    "applied-math-cs"
+   ],
+   "url": {
+    "value": "https://abit.susu.ru/education-program/02-03-02-fundamentalnaya-informatika-i-informaczionnye-tehnologii-profil-intellektualnye-sistemy/",
+    "status": "verified",
+    "source_ids": [
+     "src-susu-kcp-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Кампания 2026, очная форма, головной вуз, 02.03.02, конкурс c02."
+   }
+  },
+  {
+   "id": "prog-susu-02-03-02-c03",
+   "slug": "02-03-02-c03",
+   "university_id": "uni-susu",
+   "campus_id": "campus-susu-chelyabinsk",
+   "direction_code": "02.03.02",
+   "official_name": {
+    "value": "Фундаментальная информатика и информационные технологии (Информатика и компьютерные науки)",
+    "status": "verified",
+    "source_ids": [
+     "src-susu-kcp-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Кампания 2026, очная форма, головной вуз, 02.03.02, конкурс c03."
+   },
+   "level": "bachelor",
+   "form": "full_time",
+   "topic_ids": [
+    "applied-math-cs"
+   ],
+   "url": {
+    "value": "https://abit.susu.ru/education-program/02-03-02-fundamentalnaya-informatika-i-informaczionnye-tehnologii-profil-informatika-i-kompyuternye-nauki-ochnaya/",
+    "status": "verified",
+    "source_ids": [
+     "src-susu-kcp-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Кампания 2026, очная форма, головной вуз, 02.03.02, конкурс c03."
+   }
+  },
+  {
+   "id": "prog-susu-09-03-01-main",
+   "slug": "09-03-01-main",
+   "university_id": "uni-susu",
+   "campus_id": "campus-susu-chelyabinsk",
+   "direction_code": "09.03.01",
+   "official_name": {
+    "value": "Информатика и вычислительная техника",
+    "status": "verified",
+    "source_ids": [
+     "src-susu-kcp-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Кампания 2026, очная форма, головной вуз, 09.03.01, конкурс main."
+   },
+   "level": "bachelor",
+   "form": "full_time",
+   "topic_ids": [
+    "computing"
+   ],
+   "url": {
+    "value": "https://abit.susu.ru/education-program/09-03-01-informatika-i-vychislitelnaya-tehnika-profil-it-inzheneriya-ochnaya/",
+    "status": "verified",
+    "source_ids": [
+     "src-susu-kcp-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Кампания 2026, очная форма, головной вуз, 09.03.01, конкурс main."
+   }
+  },
+  {
+   "id": "prog-susu-09-03-02-c05",
+   "slug": "09-03-02-c05",
+   "university_id": "uni-susu",
+   "campus_id": "campus-susu-chelyabinsk",
+   "direction_code": "09.03.02",
+   "official_name": {
+    "value": "Информационные системы и технологии",
+    "status": "verified",
+    "source_ids": [
+     "src-susu-kcp-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Кампания 2026, очная форма, головной вуз, 09.03.02, конкурс c05."
+   },
+   "level": "bachelor",
+   "form": "full_time",
+   "topic_ids": [
+    "info-systems"
+   ],
+   "url": {
+    "value": "https://abit.susu.ru/education-program/09-03-02-informaczionnye-sistemy-i-tehnologii-ochnaya/",
+    "status": "verified",
+    "source_ids": [
+     "src-susu-kcp-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Кампания 2026, очная форма, головной вуз, 09.03.02, конкурс c05."
+   },
+   "short_description": {
+    "value": "Места указаны на весь конкурс c05, объединяющий несколько профилей.",
+    "status": "verified",
+    "source_ids": [
+     "src-susu-kcp-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Кампания 2026, очная форма, головной вуз, 09.03.02, конкурс c05.",
+    "year": 2026
+   }
+  },
+  {
+   "id": "prog-susu-09-03-02-c06",
+   "slug": "09-03-02-c06",
+   "university_id": "uni-susu",
+   "campus_id": "campus-susu-chelyabinsk",
+   "direction_code": "09.03.02",
+   "official_name": {
+    "value": "Информационные системы и технологии (Программирование и информационные технологии)",
+    "status": "verified",
+    "source_ids": [
+     "src-susu-kcp-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Кампания 2026, очная форма, головной вуз, 09.03.02, конкурс c06."
+   },
+   "level": "bachelor",
+   "form": "full_time",
+   "topic_ids": [
+    "info-systems"
+   ],
+   "url": {
+    "value": "https://abit.susu.ru/education-program/09-03-02-informaczionnye-sistemy-i-tehnologii-profil-programmirovanie-i-informaczionnye-tehnologii-ochnaya/",
+    "status": "verified",
+    "source_ids": [
+     "src-susu-kcp-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Кампания 2026, очная форма, головной вуз, 09.03.02, конкурс c06."
+   }
+  },
+  {
+   "id": "prog-susu-09-03-03-main",
+   "slug": "09-03-03-main",
+   "university_id": "uni-susu",
+   "campus_id": "campus-susu-chelyabinsk",
+   "direction_code": "09.03.03",
+   "official_name": {
+    "value": "Прикладная информатика (Искусственный интеллект, глубокое обучение и анализ данных)",
+    "status": "verified",
+    "source_ids": [
+     "src-susu-kcp-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Кампания 2026, очная форма, головной вуз, 09.03.03, конкурс main."
+   },
+   "level": "bachelor",
+   "form": "full_time",
+   "topic_ids": [
+    "info-systems"
+   ],
+   "url": {
+    "value": "https://abit.susu.ru/education-program/09-03-03-prikladnaya-informatika-profil-iskusstvennyj-intellekt-glubokoe-obuchenie-i-analiz-dannyh-ochnaya/",
+    "status": "verified",
+    "source_ids": [
+     "src-susu-kcp-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Кампания 2026, очная форма, головной вуз, 09.03.03, конкурс main."
+   }
+  },
+  {
+   "id": "prog-susu-09-03-04-main",
+   "slug": "09-03-04-main",
+   "university_id": "uni-susu",
+   "campus_id": "campus-susu-chelyabinsk",
+   "direction_code": "09.03.04",
+   "official_name": {
+    "value": "Программная инженерия (Искусственный интеллект, глубокое обучение и анализ данных)",
+    "status": "verified",
+    "source_ids": [
+     "src-susu-kcp-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Кампания 2026, очная форма, головной вуз, 09.03.04, конкурс main."
+   },
+   "level": "bachelor",
+   "form": "full_time",
+   "topic_ids": [
+    "software"
+   ],
+   "url": {
+    "value": "https://abit.susu.ru/education-program/09-03-04-programmnaya-inzheneriya-profil-iskusstvennyj-intellekt-glubokoe-obuchenie-i-analiz-dannyh-ochnaya/",
+    "status": "verified",
+    "source_ids": [
+     "src-susu-kcp-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Кампания 2026, очная форма, головной вуз, 09.03.04, конкурс main."
+   }
+  },
+  {
+   "id": "prog-susu-10-03-01-main",
+   "slug": "10-03-01-main",
+   "university_id": "uni-susu",
+   "campus_id": "campus-susu-chelyabinsk",
+   "direction_code": "10.03.01",
+   "official_name": {
+    "value": "Информационная безопасность (Безопасность автоматизированных систем)",
+    "status": "verified",
+    "source_ids": [
+     "src-susu-kcp-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Кампания 2026, очная форма, головной вуз, 10.03.01, конкурс main."
+   },
+   "level": "bachelor",
+   "form": "full_time",
+   "topic_ids": [
+    "infosec"
+   ],
+   "url": {
+    "value": "https://abit.susu.ru/education-program/10-03-01-informaczionnaya-bezopasnost-profil-bezopasnost-avtomatizirovannyh-sistem-ochnaya/",
+    "status": "verified",
+    "source_ids": [
+     "src-susu-kcp-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Кампания 2026, очная форма, головной вуз, 10.03.01, конкурс main."
+   }
+  },
+  {
+   "id": "prog-susu-10-05-03-main",
+   "slug": "10-05-03-main",
+   "university_id": "uni-susu",
+   "campus_id": "campus-susu-chelyabinsk",
+   "direction_code": "10.05.03",
+   "official_name": {
+    "value": "Информационная безопасность автоматизированных систем (Безопасность значимых объектов критической информационной инфраструктуры)",
+    "status": "verified",
+    "source_ids": [
+     "src-susu-kcp-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Кампания 2026, очная форма, головной вуз, 10.05.03, конкурс main."
+   },
+   "level": "specialist",
+   "form": "full_time",
+   "topic_ids": [
+    "infosec"
+   ],
+   "url": {
+    "value": "https://abit.susu.ru/education-program/10-05-03-informaczionnaya-bezopasnost-avtomatizirovannyh-sistem-speczializacziya-bezopasnost-znachimyh-obektov-kriticheskoj-informaczionnoj-infrastruktury/",
+    "status": "verified",
+    "source_ids": [
+     "src-susu-kcp-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Кампания 2026, очная форма, головной вуз, 10.05.03, конкурс main."
+   }
+  },
+  {
+   "id": "prog-susu-38-03-05-main",
+   "slug": "38-03-05-main",
+   "university_id": "uni-susu",
+   "campus_id": "campus-susu-chelyabinsk",
+   "direction_code": "38.03.05",
+   "official_name": {
+    "value": "Бизнес-информатика",
+    "status": "verified",
+    "source_ids": [
+     "src-susu-kcp-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Кампания 2026, очная форма, головной вуз, 38.03.05, конкурс main."
+   },
+   "level": "bachelor",
+   "form": "full_time",
+   "topic_ids": [
+    "business-it"
+   ],
+   "url": {
+    "value": "https://abit.susu.ru/education-program/38-03-05-biznes-informatika-ochnaya/",
+    "status": "verified",
+    "source_ids": [
+     "src-susu-kcp-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Кампания 2026, очная форма, головной вуз, 38.03.05, конкурс main."
+   }
+  },
+  {
+   "id": "prog-susu-03-03-01-main",
+   "slug": "03-03-01-main",
+   "university_id": "uni-susu",
+   "campus_id": "campus-susu-chelyabinsk",
+   "direction_code": "03.03.01",
+   "official_name": {
+    "value": "Прикладные математика и физика (Прикладные математика и физика)",
+    "status": "verified",
+    "source_ids": [
+     "src-susu-kcp-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Кампания 2026, очная форма, головной вуз, 03.03.01, конкурс main."
+   },
+   "level": "bachelor",
+   "form": "full_time",
+   "topic_ids": [
+    "applied-math-cs"
+   ],
+   "url": {
+    "value": "https://abit.susu.ru/education-program/03-03-01-prikladnye-matematika-i-fizika-profil-prikladnye-matematika-i-fizika/",
+    "status": "verified",
+    "source_ids": [
+     "src-susu-kcp-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Кампания 2026, очная форма, головной вуз, 03.03.01, конкурс main."
+   }
+  },
+  {
+   "id": "prog-susu-11-03-02-main",
+   "slug": "11-03-02-main",
+   "university_id": "uni-susu",
+   "campus_id": "campus-susu-chelyabinsk",
+   "direction_code": "11.03.02",
+   "official_name": {
+    "value": "Инфокоммуникационные технологии и системы связи",
+    "status": "verified",
+    "source_ids": [
+     "src-susu-kcp-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Кампания 2026, очная форма, головной вуз, 11.03.02, конкурс main."
+   },
+   "level": "bachelor",
+   "form": "full_time",
+   "topic_ids": [
+    "telecom"
+   ],
+   "url": {
+    "value": "https://abit.susu.ru/education-program/11-03-02-infokommunikaczionnye-tehnologii-i-sistemy-svyazi-profil-czifrovye-telekommunikaczionnye-sistemy/",
+    "status": "verified",
+    "source_ids": [
+     "src-susu-kcp-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Кампания 2026, очная форма, головной вуз, 11.03.02, конкурс main."
+   }
+  },
+  {
+   "id": "prog-susu-11-03-03-main",
+   "slug": "11-03-03-main",
+   "university_id": "uni-susu",
+   "campus_id": "campus-susu-chelyabinsk",
+   "direction_code": "11.03.03",
+   "official_name": {
+    "value": "Конструирование и технология электронных средств (Информационные технологии проектирования радиоэлектронных средств)",
+    "status": "verified",
+    "source_ids": [
+     "src-susu-kcp-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Кампания 2026, очная форма, головной вуз, 11.03.03, конкурс main."
+   },
+   "level": "bachelor",
+   "form": "full_time",
+   "topic_ids": [
+    "computing"
+   ],
+   "url": {
+    "value": "https://abit.susu.ru/education-program/11-03-03-konstruirovanie-i-tehnologiya-elektronnyh-sredstv-profil/",
+    "status": "verified",
+    "source_ids": [
+     "src-susu-kcp-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Кампания 2026, очная форма, головной вуз, 11.03.03, конкурс main."
+   }
+  },
+  {
+   "id": "prog-susu-11-03-04-main",
+   "slug": "11-03-04-main",
+   "university_id": "uni-susu",
+   "campus_id": "campus-susu-chelyabinsk",
+   "direction_code": "11.03.04",
+   "official_name": {
+    "value": "Электроника и наноэлектроника (Наноэлектроника: проектирование, технология, применение с присвоением второй квалификации бакалавр Прикладная информатика)",
+    "status": "verified",
+    "source_ids": [
+     "src-susu-kcp-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Кампания 2026, очная форма, головной вуз, 11.03.04, конкурс main."
+   },
+   "level": "bachelor",
+   "form": "full_time",
+   "topic_ids": [
+    "computing"
+   ],
+   "url": {
+    "value": "https://abit.susu.ru/education-program/11-03-04-elektronika-i-nanoelektronika-profil-nanoelektronika-proektirovanie-tehnologiya-primenenie/",
+    "status": "verified",
+    "source_ids": [
+     "src-susu-kcp-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Кампания 2026, очная форма, головной вуз, 11.03.04, конкурс main."
+   }
+  },
+  {
+   "id": "prog-susu-12-03-01-main",
+   "slug": "12-03-01-main",
+   "university_id": "uni-susu",
+   "campus_id": "campus-susu-chelyabinsk",
+   "direction_code": "12.03.01",
+   "official_name": {
+    "value": "Приборостроение",
+    "status": "verified",
+    "source_ids": [
+     "src-susu-kcp-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Кампания 2026, очная форма, головной вуз, 12.03.01, конкурс main."
+   },
+   "level": "bachelor",
+   "form": "full_time",
+   "topic_ids": [],
+   "url": {
+    "value": "https://abit.susu.ru/education-program/12-03-01-priborostroenie-ochnaya/",
+    "status": "verified",
+    "source_ids": [
+     "src-susu-kcp-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Кампания 2026, очная форма, головной вуз, 12.03.01, конкурс main."
+   }
+  },
+  {
+   "id": "prog-susu-15-03-04-main",
+   "slug": "15-03-04-main",
+   "university_id": "uni-susu",
+   "campus_id": "campus-susu-chelyabinsk",
+   "direction_code": "15.03.04",
+   "official_name": {
+    "value": "Автоматизация технологических процессов и производств",
+    "status": "verified",
+    "source_ids": [
+     "src-susu-kcp-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Кампания 2026, очная форма, головной вуз, 15.03.04, конкурс main."
+   },
+   "level": "bachelor",
+   "form": "full_time",
+   "topic_ids": [
+    "robotics"
+   ],
+   "url": {
+    "value": "https://abit.susu.ru/education-program/15-03-04-avtomatizacziya-tehnologicheskih-proczessov-i-proizvodstv-profil-avtomatizirovannye-sistemy-upravleniya-robotizirovannym-proizvodstvom-ochnaya-2/",
+    "status": "verified",
+    "source_ids": [
+     "src-susu-kcp-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Кампания 2026, очная форма, головной вуз, 15.03.04, конкурс main."
+   }
+  },
+  {
+   "id": "prog-susu-15-03-06-e07",
+   "slug": "15-03-06-e07",
+   "university_id": "uni-susu",
+   "campus_id": "campus-susu-chelyabinsk",
+   "direction_code": "15.03.06",
+   "official_name": {
+    "value": "Мехатроника и робототехника",
+    "status": "verified",
+    "source_ids": [
+     "src-susu-kcp-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Кампания 2026, очная форма, головной вуз, 15.03.06, конкурс e07."
+   },
+   "level": "bachelor",
+   "form": "full_time",
+   "topic_ids": [
+    "robotics"
+   ],
+   "url": {
+    "value": "https://abit.susu.ru/education-program/15-03-06-mehatronika-i-robototehnika-ochnaya/",
+    "status": "verified",
+    "source_ids": [
+     "src-susu-kcp-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Кампания 2026, очная форма, головной вуз, 15.03.06, конкурс e07."
+   },
+   "short_description": {
+    "value": "Места указаны на весь конкурс e07, объединяющий несколько профилей.",
+    "status": "verified",
+    "source_ids": [
+     "src-susu-kcp-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Кампания 2026, очная форма, головной вуз, 15.03.06, конкурс e07.",
+    "year": 2026
+   }
+  },
+  {
+   "id": "prog-susu-15-03-06-e08",
+   "slug": "15-03-06-e08",
+   "university_id": "uni-susu",
+   "campus_id": "campus-susu-chelyabinsk",
+   "direction_code": "15.03.06",
+   "official_name": {
+    "value": "Мехатроника и робототехника (английский язык обучения) (Мехатроника)",
+    "status": "verified",
+    "source_ids": [
+     "src-susu-kcp-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Кампания 2026, очная форма, головной вуз, 15.03.06, конкурс e08."
+   },
+   "level": "bachelor",
+   "form": "full_time",
+   "topic_ids": [
+    "robotics"
+   ],
+   "url": {
+    "value": "https://abit.susu.ru/education-program/15-03-06-mehatronika-i-robototehnika-profil-mehatronika-angl/",
+    "status": "verified",
+    "source_ids": [
+     "src-susu-kcp-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Кампания 2026, очная форма, головной вуз, 15.03.06, конкурс e08."
+   }
+  },
+  {
+   "id": "prog-susu-24-03-01-main",
+   "slug": "24-03-01-main",
+   "university_id": "uni-susu",
+   "campus_id": "campus-susu-chelyabinsk",
+   "direction_code": "24.03.01",
+   "official_name": {
+    "value": "Ракетные комплексы и космонавтика (Ракетостроение)",
+    "status": "verified",
+    "source_ids": [
+     "src-susu-kcp-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Кампания 2026, очная форма, головной вуз, 24.03.01, конкурс main."
+   },
+   "level": "bachelor",
+   "form": "full_time",
+   "topic_ids": [],
+   "url": {
+    "value": "https://abit.susu.ru/education-program/24-03-01-raketnye-kompleksy-i-kosmonavtika-profil-raketostroenie/",
+    "status": "verified",
+    "source_ids": [
+     "src-susu-kcp-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Кампания 2026, очная форма, головной вуз, 24.03.01, конкурс main."
+   }
+  },
+  {
+   "id": "prog-susu-24-03-04-main",
+   "slug": "24-03-04-main",
+   "university_id": "uni-susu",
+   "campus_id": "campus-susu-chelyabinsk",
+   "direction_code": "24.03.04",
+   "official_name": {
+    "value": "Авиастроение (Беспилотные летательные аппараты)",
+    "status": "verified",
+    "source_ids": [
+     "src-susu-kcp-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Кампания 2026, очная форма, головной вуз, 24.03.04, конкурс main."
+   },
+   "level": "bachelor",
+   "form": "full_time",
+   "topic_ids": [],
+   "url": {
+    "value": "https://abit.susu.ru/education-program/24-03-04-aviastroenie-profil-bespilotnye-letatelnye-apparaty/",
+    "status": "verified",
+    "source_ids": [
+     "src-susu-kcp-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Кампания 2026, очная форма, головной вуз, 24.03.04, конкурс main."
+   }
+  },
+  {
+   "id": "prog-susu-24-05-01-main",
+   "slug": "24-05-01-main",
+   "university_id": "uni-susu",
+   "campus_id": "campus-susu-chelyabinsk",
+   "direction_code": "24.05.01",
+   "official_name": {
+    "value": "Проектирование, производство и эксплуатация ракет и ракетно-космических комплексов (Ракетные транспортные системы)",
+    "status": "verified",
+    "source_ids": [
+     "src-susu-kcp-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Кампания 2026, очная форма, головной вуз, 24.05.01, конкурс main."
+   },
+   "level": "specialist",
+   "form": "full_time",
+   "topic_ids": [],
+   "url": {
+    "value": "https://abit.susu.ru/education-program/24-05-01-proektirovanie-proizvodstvo-i-ekspluatacziya-raket-i-raketno-kosmicheskih-kompleksov-speczializacziya-raketnye-transportnye-sistemy/",
+    "status": "verified",
+    "source_ids": [
+     "src-susu-kcp-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Кампания 2026, очная форма, головной вуз, 24.05.01, конкурс main."
+   }
+  },
+  {
+   "id": "prog-susu-24-05-02-main",
+   "slug": "24-05-02-main",
+   "university_id": "uni-susu",
+   "campus_id": "campus-susu-chelyabinsk",
+   "direction_code": "24.05.02",
+   "official_name": {
+    "value": "Проектирование авиационных и ракетных двигателей (Проектирование жидкостных ракетных двигателей)",
+    "status": "verified",
+    "source_ids": [
+     "src-susu-kcp-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Кампания 2026, очная форма, головной вуз, 24.05.02, конкурс main."
+   },
+   "level": "specialist",
+   "form": "full_time",
+   "topic_ids": [],
+   "url": {
+    "value": "https://abit.susu.ru/education-program/24-05-02-proektirovanie-aviaczionnyh-i-raketnyh-dvigatelej-speczializacziya-proektirovanie-zhidkostnyh-raketnyh-dvigatelej/",
+    "status": "verified",
+    "source_ids": [
+     "src-susu-kcp-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Кампания 2026, очная форма, головной вуз, 24.05.02, конкурс main."
+   }
+  },
+  {
+   "id": "prog-susu-24-05-06-main",
+   "slug": "24-05-06-main",
+   "university_id": "uni-susu",
+   "campus_id": "campus-susu-chelyabinsk",
+   "direction_code": "24.05.06",
+   "official_name": {
+    "value": "Системы управления летательными аппаратами (Системы управления движением летательных аппаратов)",
+    "status": "verified",
+    "source_ids": [
+     "src-susu-kcp-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Кампания 2026, очная форма, головной вуз, 24.05.06, конкурс main."
+   },
+   "level": "specialist",
+   "form": "full_time",
+   "topic_ids": [],
+   "url": {
+    "value": "https://abit.susu.ru/education-program/24-05-06-sistemy-upravleniya-letatelnymi-apparatami-speczializacziya-sistemy-upravleniya-dvizheniem-letatelnyh-apparatov/",
+    "status": "verified",
+    "source_ids": [
+     "src-susu-kcp-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Кампания 2026, очная форма, головной вуз, 24.05.06, конкурс main."
+   }
+  },
+  {
+   "id": "prog-susu-27-03-04-main",
+   "slug": "27-03-04-main",
+   "university_id": "uni-susu",
+   "campus_id": "campus-susu-chelyabinsk",
+   "direction_code": "27.03.04",
+   "official_name": {
+    "value": "Управление в технических системах (Интеллектуальные технологии управления в технических системах с присвоением второй квалификации бакалавр «Информатика и вычислительная техника»)",
+    "status": "verified",
+    "source_ids": [
+     "src-susu-kcp-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Кампания 2026, очная форма, головной вуз, 27.03.04, конкурс main."
+   },
+   "level": "bachelor",
+   "form": "full_time",
+   "topic_ids": [
+    "info-systems"
+   ],
+   "url": {
+    "value": "https://abit.susu.ru/education-program/27-03-04-upravlenie-v-tehnicheskih-sistemah-profil-intellektualnye-tehnologii-upravleniya-v-tehnicheskih-sistemah-ochnaya/",
+    "status": "verified",
+    "source_ids": [
+     "src-susu-kcp-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Кампания 2026, очная форма, головной вуз, 27.03.04, конкурс main."
+   }
   }
  ],
  "admission_options": [
@@ -57246,6 +58070,903 @@
     "year": 2026
    },
    "profile_after_admission": true,
+   "readiness": {
+    "card": "ready",
+    "publishable": true,
+    "filter_2027": false,
+    "blockers": [],
+    "filter_2027_reason": "Сверены условия кампании 2026 года"
+   }
+  },
+  {
+   "id": "opt-susu-01-03-02-main",
+   "route": "/vuz/susu/01-03-02-main/",
+   "legacy_paths": [],
+   "program_ids": [
+    "prog-susu-01-03-02-main"
+   ],
+   "university_id": "uni-susu",
+   "city_id": "chelyabinsk",
+   "competition_ids": [
+    "comp-susu-01-03-02-main-2026-budget",
+    "comp-susu-01-03-02-main-2026-paid"
+   ],
+   "selection_unit_id": "unit-susu-01-03-02-main",
+   "data_quality": "verified_primary",
+   "counting_unit": "direction",
+   "has_budget_2026": true,
+   "exists_2026": {
+    "value": true,
+    "status": "verified",
+    "source_ids": [
+     "src-susu-kcp-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Кампания 2026, очная форма, головной вуз, 01.03.02, конкурс main.",
+    "year": 2026
+   },
+   "profile_after_admission": false,
+   "readiness": {
+    "card": "ready",
+    "publishable": true,
+    "filter_2027": false,
+    "blockers": [],
+    "filter_2027_reason": "Сверены условия кампании 2026 года"
+   }
+  },
+  {
+   "id": "opt-susu-02-03-02-c02",
+   "route": "/vuz/susu/02-03-02-c02/",
+   "legacy_paths": [],
+   "program_ids": [
+    "prog-susu-02-03-02-c02"
+   ],
+   "university_id": "uni-susu",
+   "city_id": "chelyabinsk",
+   "competition_ids": [
+    "comp-susu-02-03-02-c02-2026-budget",
+    "comp-susu-02-03-02-c02-2026-paid"
+   ],
+   "selection_unit_id": "unit-susu-02-03-02-c02",
+   "data_quality": "verified_primary",
+   "counting_unit": "program",
+   "has_budget_2026": true,
+   "exists_2026": {
+    "value": true,
+    "status": "verified",
+    "source_ids": [
+     "src-susu-kcp-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Кампания 2026, очная форма, головной вуз, 02.03.02, конкурс c02.",
+    "year": 2026
+   },
+   "profile_after_admission": false,
+   "readiness": {
+    "card": "ready",
+    "publishable": true,
+    "filter_2027": false,
+    "blockers": [],
+    "filter_2027_reason": "Сверены условия кампании 2026 года"
+   }
+  },
+  {
+   "id": "opt-susu-02-03-02-c03",
+   "route": "/vuz/susu/02-03-02-c03/",
+   "legacy_paths": [],
+   "program_ids": [
+    "prog-susu-02-03-02-c03"
+   ],
+   "university_id": "uni-susu",
+   "city_id": "chelyabinsk",
+   "competition_ids": [
+    "comp-susu-02-03-02-c03-2026-paid"
+   ],
+   "selection_unit_id": "unit-susu-02-03-02-c03",
+   "data_quality": "verified_primary",
+   "counting_unit": "program",
+   "has_budget_2026": false,
+   "exists_2026": {
+    "value": true,
+    "status": "verified",
+    "source_ids": [
+     "src-susu-kcp-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Кампания 2026, очная форма, головной вуз, 02.03.02, конкурс c03.",
+    "year": 2026
+   },
+   "profile_after_admission": false,
+   "readiness": {
+    "card": "ready",
+    "publishable": true,
+    "filter_2027": false,
+    "blockers": [],
+    "filter_2027_reason": "Сверены условия кампании 2026 года"
+   }
+  },
+  {
+   "id": "opt-susu-09-03-01-main",
+   "route": "/vuz/susu/09-03-01-main/",
+   "legacy_paths": [],
+   "program_ids": [
+    "prog-susu-09-03-01-main"
+   ],
+   "university_id": "uni-susu",
+   "city_id": "chelyabinsk",
+   "competition_ids": [
+    "comp-susu-09-03-01-main-2026-budget",
+    "comp-susu-09-03-01-main-2026-paid"
+   ],
+   "selection_unit_id": "unit-susu-09-03-01-main",
+   "data_quality": "verified_primary",
+   "counting_unit": "direction",
+   "has_budget_2026": true,
+   "exists_2026": {
+    "value": true,
+    "status": "verified",
+    "source_ids": [
+     "src-susu-kcp-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Кампания 2026, очная форма, головной вуз, 09.03.01, конкурс main.",
+    "year": 2026
+   },
+   "profile_after_admission": false,
+   "readiness": {
+    "card": "ready",
+    "publishable": true,
+    "filter_2027": false,
+    "blockers": [],
+    "filter_2027_reason": "Сверены условия кампании 2026 года"
+   }
+  },
+  {
+   "id": "opt-susu-09-03-02-c05",
+   "route": "/vuz/susu/09-03-02-c05/",
+   "legacy_paths": [],
+   "program_ids": [
+    "prog-susu-09-03-02-c05"
+   ],
+   "university_id": "uni-susu",
+   "city_id": "chelyabinsk",
+   "competition_ids": [
+    "comp-susu-09-03-02-c05-2026-budget",
+    "comp-susu-09-03-02-c05-2026-paid"
+   ],
+   "selection_unit_id": "unit-susu-09-03-02-c05",
+   "data_quality": "verified_primary",
+   "counting_unit": "direction",
+   "has_budget_2026": true,
+   "exists_2026": {
+    "value": true,
+    "status": "verified",
+    "source_ids": [
+     "src-susu-kcp-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Кампания 2026, очная форма, головной вуз, 09.03.02, конкурс c05.",
+    "year": 2026
+   },
+   "profile_after_admission": false,
+   "readiness": {
+    "card": "ready",
+    "publishable": true,
+    "filter_2027": false,
+    "blockers": [],
+    "filter_2027_reason": "Сверены условия кампании 2026 года"
+   }
+  },
+  {
+   "id": "opt-susu-09-03-02-c06",
+   "route": "/vuz/susu/09-03-02-c06/",
+   "legacy_paths": [],
+   "program_ids": [
+    "prog-susu-09-03-02-c06"
+   ],
+   "university_id": "uni-susu",
+   "city_id": "chelyabinsk",
+   "competition_ids": [
+    "comp-susu-09-03-02-c06-2026-paid"
+   ],
+   "selection_unit_id": "unit-susu-09-03-02-c06",
+   "data_quality": "verified_primary",
+   "counting_unit": "program",
+   "has_budget_2026": false,
+   "exists_2026": {
+    "value": true,
+    "status": "verified",
+    "source_ids": [
+     "src-susu-kcp-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Кампания 2026, очная форма, головной вуз, 09.03.02, конкурс c06.",
+    "year": 2026
+   },
+   "profile_after_admission": false,
+   "readiness": {
+    "card": "ready",
+    "publishable": true,
+    "filter_2027": false,
+    "blockers": [],
+    "filter_2027_reason": "Сверены условия кампании 2026 года"
+   }
+  },
+  {
+   "id": "opt-susu-09-03-03-main",
+   "route": "/vuz/susu/09-03-03-main/",
+   "legacy_paths": [],
+   "program_ids": [
+    "prog-susu-09-03-03-main"
+   ],
+   "university_id": "uni-susu",
+   "city_id": "chelyabinsk",
+   "competition_ids": [
+    "comp-susu-09-03-03-main-2026-budget",
+    "comp-susu-09-03-03-main-2026-paid"
+   ],
+   "selection_unit_id": "unit-susu-09-03-03-main",
+   "data_quality": "verified_primary",
+   "counting_unit": "direction",
+   "has_budget_2026": true,
+   "exists_2026": {
+    "value": true,
+    "status": "verified",
+    "source_ids": [
+     "src-susu-kcp-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Кампания 2026, очная форма, головной вуз, 09.03.03, конкурс main.",
+    "year": 2026
+   },
+   "profile_after_admission": false,
+   "readiness": {
+    "card": "ready",
+    "publishable": true,
+    "filter_2027": false,
+    "blockers": [],
+    "filter_2027_reason": "Сверены условия кампании 2026 года"
+   }
+  },
+  {
+   "id": "opt-susu-09-03-04-main",
+   "route": "/vuz/susu/09-03-04-main/",
+   "legacy_paths": [],
+   "program_ids": [
+    "prog-susu-09-03-04-main"
+   ],
+   "university_id": "uni-susu",
+   "city_id": "chelyabinsk",
+   "competition_ids": [
+    "comp-susu-09-03-04-main-2026-budget",
+    "comp-susu-09-03-04-main-2026-paid"
+   ],
+   "selection_unit_id": "unit-susu-09-03-04-main",
+   "data_quality": "verified_primary",
+   "counting_unit": "direction",
+   "has_budget_2026": true,
+   "exists_2026": {
+    "value": true,
+    "status": "verified",
+    "source_ids": [
+     "src-susu-kcp-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Кампания 2026, очная форма, головной вуз, 09.03.04, конкурс main.",
+    "year": 2026
+   },
+   "profile_after_admission": false,
+   "readiness": {
+    "card": "ready",
+    "publishable": true,
+    "filter_2027": false,
+    "blockers": [],
+    "filter_2027_reason": "Сверены условия кампании 2026 года"
+   }
+  },
+  {
+   "id": "opt-susu-10-03-01-main",
+   "route": "/vuz/susu/10-03-01-main/",
+   "legacy_paths": [],
+   "program_ids": [
+    "prog-susu-10-03-01-main"
+   ],
+   "university_id": "uni-susu",
+   "city_id": "chelyabinsk",
+   "competition_ids": [
+    "comp-susu-10-03-01-main-2026-budget",
+    "comp-susu-10-03-01-main-2026-paid"
+   ],
+   "selection_unit_id": "unit-susu-10-03-01-main",
+   "data_quality": "verified_primary",
+   "counting_unit": "direction",
+   "has_budget_2026": true,
+   "exists_2026": {
+    "value": true,
+    "status": "verified",
+    "source_ids": [
+     "src-susu-kcp-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Кампания 2026, очная форма, головной вуз, 10.03.01, конкурс main.",
+    "year": 2026
+   },
+   "profile_after_admission": false,
+   "readiness": {
+    "card": "ready",
+    "publishable": true,
+    "filter_2027": false,
+    "blockers": [],
+    "filter_2027_reason": "Сверены условия кампании 2026 года"
+   }
+  },
+  {
+   "id": "opt-susu-10-05-03-main",
+   "route": "/vuz/susu/10-05-03-main/",
+   "legacy_paths": [],
+   "program_ids": [
+    "prog-susu-10-05-03-main"
+   ],
+   "university_id": "uni-susu",
+   "city_id": "chelyabinsk",
+   "competition_ids": [
+    "comp-susu-10-05-03-main-2026-budget",
+    "comp-susu-10-05-03-main-2026-paid"
+   ],
+   "selection_unit_id": "unit-susu-10-05-03-main",
+   "data_quality": "verified_primary",
+   "counting_unit": "direction",
+   "has_budget_2026": true,
+   "exists_2026": {
+    "value": true,
+    "status": "verified",
+    "source_ids": [
+     "src-susu-kcp-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Кампания 2026, очная форма, головной вуз, 10.05.03, конкурс main.",
+    "year": 2026
+   },
+   "profile_after_admission": false,
+   "readiness": {
+    "card": "ready",
+    "publishable": true,
+    "filter_2027": false,
+    "blockers": [],
+    "filter_2027_reason": "Сверены условия кампании 2026 года"
+   }
+  },
+  {
+   "id": "opt-susu-38-03-05-main",
+   "route": "/vuz/susu/38-03-05-main/",
+   "legacy_paths": [],
+   "program_ids": [
+    "prog-susu-38-03-05-main"
+   ],
+   "university_id": "uni-susu",
+   "city_id": "chelyabinsk",
+   "competition_ids": [
+    "comp-susu-38-03-05-main-2026-budget",
+    "comp-susu-38-03-05-main-2026-paid"
+   ],
+   "selection_unit_id": "unit-susu-38-03-05-main",
+   "data_quality": "verified_primary",
+   "counting_unit": "direction",
+   "has_budget_2026": true,
+   "exists_2026": {
+    "value": true,
+    "status": "verified",
+    "source_ids": [
+     "src-susu-kcp-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Кампания 2026, очная форма, головной вуз, 38.03.05, конкурс main.",
+    "year": 2026
+   },
+   "profile_after_admission": false,
+   "readiness": {
+    "card": "ready",
+    "publishable": true,
+    "filter_2027": false,
+    "blockers": [],
+    "filter_2027_reason": "Сверены условия кампании 2026 года"
+   }
+  },
+  {
+   "id": "opt-susu-03-03-01-main",
+   "route": "/vuz/susu/03-03-01-main/",
+   "legacy_paths": [],
+   "program_ids": [
+    "prog-susu-03-03-01-main"
+   ],
+   "university_id": "uni-susu",
+   "city_id": "chelyabinsk",
+   "competition_ids": [
+    "comp-susu-03-03-01-main-2026-budget",
+    "comp-susu-03-03-01-main-2026-paid"
+   ],
+   "selection_unit_id": "unit-susu-03-03-01-main",
+   "data_quality": "verified_primary",
+   "counting_unit": "direction",
+   "has_budget_2026": true,
+   "exists_2026": {
+    "value": true,
+    "status": "verified",
+    "source_ids": [
+     "src-susu-kcp-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Кампания 2026, очная форма, головной вуз, 03.03.01, конкурс main.",
+    "year": 2026
+   },
+   "profile_after_admission": false,
+   "readiness": {
+    "card": "ready",
+    "publishable": true,
+    "filter_2027": false,
+    "blockers": [],
+    "filter_2027_reason": "Сверены условия кампании 2026 года"
+   }
+  },
+  {
+   "id": "opt-susu-11-03-02-main",
+   "route": "/vuz/susu/11-03-02-main/",
+   "legacy_paths": [],
+   "program_ids": [
+    "prog-susu-11-03-02-main"
+   ],
+   "university_id": "uni-susu",
+   "city_id": "chelyabinsk",
+   "competition_ids": [
+    "comp-susu-11-03-02-main-2026-budget",
+    "comp-susu-11-03-02-main-2026-paid"
+   ],
+   "selection_unit_id": "unit-susu-11-03-02-main",
+   "data_quality": "verified_primary",
+   "counting_unit": "direction",
+   "has_budget_2026": true,
+   "exists_2026": {
+    "value": true,
+    "status": "verified",
+    "source_ids": [
+     "src-susu-kcp-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Кампания 2026, очная форма, головной вуз, 11.03.02, конкурс main.",
+    "year": 2026
+   },
+   "profile_after_admission": false,
+   "readiness": {
+    "card": "ready",
+    "publishable": true,
+    "filter_2027": false,
+    "blockers": [],
+    "filter_2027_reason": "Сверены условия кампании 2026 года"
+   }
+  },
+  {
+   "id": "opt-susu-11-03-03-main",
+   "route": "/vuz/susu/11-03-03-main/",
+   "legacy_paths": [],
+   "program_ids": [
+    "prog-susu-11-03-03-main"
+   ],
+   "university_id": "uni-susu",
+   "city_id": "chelyabinsk",
+   "competition_ids": [
+    "comp-susu-11-03-03-main-2026-budget",
+    "comp-susu-11-03-03-main-2026-paid"
+   ],
+   "selection_unit_id": "unit-susu-11-03-03-main",
+   "data_quality": "verified_primary",
+   "counting_unit": "direction",
+   "has_budget_2026": true,
+   "exists_2026": {
+    "value": true,
+    "status": "verified",
+    "source_ids": [
+     "src-susu-kcp-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Кампания 2026, очная форма, головной вуз, 11.03.03, конкурс main.",
+    "year": 2026
+   },
+   "profile_after_admission": false,
+   "readiness": {
+    "card": "ready",
+    "publishable": true,
+    "filter_2027": false,
+    "blockers": [],
+    "filter_2027_reason": "Сверены условия кампании 2026 года"
+   }
+  },
+  {
+   "id": "opt-susu-11-03-04-main",
+   "route": "/vuz/susu/11-03-04-main/",
+   "legacy_paths": [],
+   "program_ids": [
+    "prog-susu-11-03-04-main"
+   ],
+   "university_id": "uni-susu",
+   "city_id": "chelyabinsk",
+   "competition_ids": [
+    "comp-susu-11-03-04-main-2026-budget",
+    "comp-susu-11-03-04-main-2026-paid"
+   ],
+   "selection_unit_id": "unit-susu-11-03-04-main",
+   "data_quality": "verified_primary",
+   "counting_unit": "direction",
+   "has_budget_2026": true,
+   "exists_2026": {
+    "value": true,
+    "status": "verified",
+    "source_ids": [
+     "src-susu-kcp-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Кампания 2026, очная форма, головной вуз, 11.03.04, конкурс main.",
+    "year": 2026
+   },
+   "profile_after_admission": false,
+   "readiness": {
+    "card": "ready",
+    "publishable": true,
+    "filter_2027": false,
+    "blockers": [],
+    "filter_2027_reason": "Сверены условия кампании 2026 года"
+   }
+  },
+  {
+   "id": "opt-susu-12-03-01-main",
+   "route": "/vuz/susu/12-03-01-main/",
+   "legacy_paths": [],
+   "program_ids": [
+    "prog-susu-12-03-01-main"
+   ],
+   "university_id": "uni-susu",
+   "city_id": "chelyabinsk",
+   "competition_ids": [
+    "comp-susu-12-03-01-main-2026-budget",
+    "comp-susu-12-03-01-main-2026-paid"
+   ],
+   "selection_unit_id": "unit-susu-12-03-01-main",
+   "data_quality": "verified_primary",
+   "counting_unit": "direction",
+   "has_budget_2026": true,
+   "exists_2026": {
+    "value": true,
+    "status": "verified",
+    "source_ids": [
+     "src-susu-kcp-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Кампания 2026, очная форма, головной вуз, 12.03.01, конкурс main.",
+    "year": 2026
+   },
+   "profile_after_admission": false,
+   "readiness": {
+    "card": "ready",
+    "publishable": true,
+    "filter_2027": false,
+    "blockers": [],
+    "filter_2027_reason": "Сверены условия кампании 2026 года"
+   }
+  },
+  {
+   "id": "opt-susu-15-03-04-main",
+   "route": "/vuz/susu/15-03-04-main/",
+   "legacy_paths": [],
+   "program_ids": [
+    "prog-susu-15-03-04-main"
+   ],
+   "university_id": "uni-susu",
+   "city_id": "chelyabinsk",
+   "competition_ids": [
+    "comp-susu-15-03-04-main-2026-budget",
+    "comp-susu-15-03-04-main-2026-paid"
+   ],
+   "selection_unit_id": "unit-susu-15-03-04-main",
+   "data_quality": "verified_primary",
+   "counting_unit": "direction",
+   "has_budget_2026": true,
+   "exists_2026": {
+    "value": true,
+    "status": "verified",
+    "source_ids": [
+     "src-susu-kcp-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Кампания 2026, очная форма, головной вуз, 15.03.04, конкурс main.",
+    "year": 2026
+   },
+   "profile_after_admission": false,
+   "readiness": {
+    "card": "ready",
+    "publishable": true,
+    "filter_2027": false,
+    "blockers": [],
+    "filter_2027_reason": "Сверены условия кампании 2026 года"
+   }
+  },
+  {
+   "id": "opt-susu-15-03-06-e07",
+   "route": "/vuz/susu/15-03-06-e07/",
+   "legacy_paths": [],
+   "program_ids": [
+    "prog-susu-15-03-06-e07"
+   ],
+   "university_id": "uni-susu",
+   "city_id": "chelyabinsk",
+   "competition_ids": [
+    "comp-susu-15-03-06-e07-2026-budget",
+    "comp-susu-15-03-06-e07-2026-paid"
+   ],
+   "selection_unit_id": "unit-susu-15-03-06-e07",
+   "data_quality": "verified_primary",
+   "counting_unit": "direction",
+   "has_budget_2026": true,
+   "exists_2026": {
+    "value": true,
+    "status": "verified",
+    "source_ids": [
+     "src-susu-kcp-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Кампания 2026, очная форма, головной вуз, 15.03.06, конкурс e07.",
+    "year": 2026
+   },
+   "profile_after_admission": false,
+   "readiness": {
+    "card": "ready",
+    "publishable": true,
+    "filter_2027": false,
+    "blockers": [],
+    "filter_2027_reason": "Сверены условия кампании 2026 года"
+   }
+  },
+  {
+   "id": "opt-susu-15-03-06-e08",
+   "route": "/vuz/susu/15-03-06-e08/",
+   "legacy_paths": [],
+   "program_ids": [
+    "prog-susu-15-03-06-e08"
+   ],
+   "university_id": "uni-susu",
+   "city_id": "chelyabinsk",
+   "competition_ids": [
+    "comp-susu-15-03-06-e08-2026-paid"
+   ],
+   "selection_unit_id": "unit-susu-15-03-06-e08",
+   "data_quality": "verified_primary",
+   "counting_unit": "program",
+   "has_budget_2026": false,
+   "exists_2026": {
+    "value": true,
+    "status": "verified",
+    "source_ids": [
+     "src-susu-kcp-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Кампания 2026, очная форма, головной вуз, 15.03.06, конкурс e08.",
+    "year": 2026
+   },
+   "profile_after_admission": false,
+   "readiness": {
+    "card": "ready",
+    "publishable": true,
+    "filter_2027": false,
+    "blockers": [],
+    "filter_2027_reason": "Сверены условия кампании 2026 года"
+   }
+  },
+  {
+   "id": "opt-susu-24-03-01-main",
+   "route": "/vuz/susu/24-03-01-main/",
+   "legacy_paths": [],
+   "program_ids": [
+    "prog-susu-24-03-01-main"
+   ],
+   "university_id": "uni-susu",
+   "city_id": "chelyabinsk",
+   "competition_ids": [
+    "comp-susu-24-03-01-main-2026-budget",
+    "comp-susu-24-03-01-main-2026-paid"
+   ],
+   "selection_unit_id": "unit-susu-24-03-01-main",
+   "data_quality": "verified_primary",
+   "counting_unit": "direction",
+   "has_budget_2026": true,
+   "exists_2026": {
+    "value": true,
+    "status": "verified",
+    "source_ids": [
+     "src-susu-kcp-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Кампания 2026, очная форма, головной вуз, 24.03.01, конкурс main.",
+    "year": 2026
+   },
+   "profile_after_admission": false,
+   "readiness": {
+    "card": "ready",
+    "publishable": true,
+    "filter_2027": false,
+    "blockers": [],
+    "filter_2027_reason": "Сверены условия кампании 2026 года"
+   }
+  },
+  {
+   "id": "opt-susu-24-03-04-main",
+   "route": "/vuz/susu/24-03-04-main/",
+   "legacy_paths": [],
+   "program_ids": [
+    "prog-susu-24-03-04-main"
+   ],
+   "university_id": "uni-susu",
+   "city_id": "chelyabinsk",
+   "competition_ids": [
+    "comp-susu-24-03-04-main-2026-budget",
+    "comp-susu-24-03-04-main-2026-paid"
+   ],
+   "selection_unit_id": "unit-susu-24-03-04-main",
+   "data_quality": "verified_primary",
+   "counting_unit": "direction",
+   "has_budget_2026": true,
+   "exists_2026": {
+    "value": true,
+    "status": "verified",
+    "source_ids": [
+     "src-susu-kcp-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Кампания 2026, очная форма, головной вуз, 24.03.04, конкурс main.",
+    "year": 2026
+   },
+   "profile_after_admission": false,
+   "readiness": {
+    "card": "ready",
+    "publishable": true,
+    "filter_2027": false,
+    "blockers": [],
+    "filter_2027_reason": "Сверены условия кампании 2026 года"
+   }
+  },
+  {
+   "id": "opt-susu-24-05-01-main",
+   "route": "/vuz/susu/24-05-01-main/",
+   "legacy_paths": [],
+   "program_ids": [
+    "prog-susu-24-05-01-main"
+   ],
+   "university_id": "uni-susu",
+   "city_id": "chelyabinsk",
+   "competition_ids": [
+    "comp-susu-24-05-01-main-2026-budget",
+    "comp-susu-24-05-01-main-2026-paid"
+   ],
+   "selection_unit_id": "unit-susu-24-05-01-main",
+   "data_quality": "verified_primary",
+   "counting_unit": "direction",
+   "has_budget_2026": true,
+   "exists_2026": {
+    "value": true,
+    "status": "verified",
+    "source_ids": [
+     "src-susu-kcp-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Кампания 2026, очная форма, головной вуз, 24.05.01, конкурс main.",
+    "year": 2026
+   },
+   "profile_after_admission": false,
+   "readiness": {
+    "card": "ready",
+    "publishable": true,
+    "filter_2027": false,
+    "blockers": [],
+    "filter_2027_reason": "Сверены условия кампании 2026 года"
+   }
+  },
+  {
+   "id": "opt-susu-24-05-02-main",
+   "route": "/vuz/susu/24-05-02-main/",
+   "legacy_paths": [],
+   "program_ids": [
+    "prog-susu-24-05-02-main"
+   ],
+   "university_id": "uni-susu",
+   "city_id": "chelyabinsk",
+   "competition_ids": [
+    "comp-susu-24-05-02-main-2026-budget",
+    "comp-susu-24-05-02-main-2026-paid"
+   ],
+   "selection_unit_id": "unit-susu-24-05-02-main",
+   "data_quality": "verified_primary",
+   "counting_unit": "direction",
+   "has_budget_2026": true,
+   "exists_2026": {
+    "value": true,
+    "status": "verified",
+    "source_ids": [
+     "src-susu-kcp-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Кампания 2026, очная форма, головной вуз, 24.05.02, конкурс main.",
+    "year": 2026
+   },
+   "profile_after_admission": false,
+   "readiness": {
+    "card": "ready",
+    "publishable": true,
+    "filter_2027": false,
+    "blockers": [],
+    "filter_2027_reason": "Сверены условия кампании 2026 года"
+   }
+  },
+  {
+   "id": "opt-susu-24-05-06-main",
+   "route": "/vuz/susu/24-05-06-main/",
+   "legacy_paths": [],
+   "program_ids": [
+    "prog-susu-24-05-06-main"
+   ],
+   "university_id": "uni-susu",
+   "city_id": "chelyabinsk",
+   "competition_ids": [
+    "comp-susu-24-05-06-main-2026-budget",
+    "comp-susu-24-05-06-main-2026-paid"
+   ],
+   "selection_unit_id": "unit-susu-24-05-06-main",
+   "data_quality": "verified_primary",
+   "counting_unit": "direction",
+   "has_budget_2026": true,
+   "exists_2026": {
+    "value": true,
+    "status": "verified",
+    "source_ids": [
+     "src-susu-kcp-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Кампания 2026, очная форма, головной вуз, 24.05.06, конкурс main.",
+    "year": 2026
+   },
+   "profile_after_admission": false,
+   "readiness": {
+    "card": "ready",
+    "publishable": true,
+    "filter_2027": false,
+    "blockers": [],
+    "filter_2027_reason": "Сверены условия кампании 2026 года"
+   }
+  },
+  {
+   "id": "opt-susu-27-03-04-main",
+   "route": "/vuz/susu/27-03-04-main/",
+   "legacy_paths": [],
+   "program_ids": [
+    "prog-susu-27-03-04-main"
+   ],
+   "university_id": "uni-susu",
+   "city_id": "chelyabinsk",
+   "competition_ids": [
+    "comp-susu-27-03-04-main-2026-budget",
+    "comp-susu-27-03-04-main-2026-paid"
+   ],
+   "selection_unit_id": "unit-susu-27-03-04-main",
+   "data_quality": "verified_primary",
+   "counting_unit": "direction",
+   "has_budget_2026": true,
+   "exists_2026": {
+    "value": true,
+    "status": "verified",
+    "source_ids": [
+     "src-susu-kcp-2026"
+    ],
+    "checked_at": "2026-12-12",
+    "evidence": "Кампания 2026, очная форма, головной вуз, 27.03.04, конкурс main.",
+    "year": 2026
+   },
+   "profile_after_admission": false,
    "readiness": {
     "card": "ready",
     "publishable": true,
@@ -156457,7 +158178,7 @@
      "checked_at": "2026-12-12",
      "evidence": "Кампания 2026, очная форма, головной вуз, 01.03.02, конкурс IRIT.",
      "kind": "planned",
-     "method": "Колонка «К» опубликованного плана, без квот.",
+     "method": "Колонка основных мест опубликованного плана, без квот.",
      "year": 2026
     }
    }
@@ -156625,7 +158346,7 @@
      "checked_at": "2026-12-12",
      "evidence": "Кампания 2026, очная форма, головной вуз, 09.03.01, конкурс IRIT.",
      "kind": "planned",
-     "method": "Колонка «К» опубликованного плана, без квот.",
+     "method": "Колонка основных мест опубликованного плана, без квот.",
      "year": 2026
     }
    },
@@ -156811,7 +158532,7 @@
      "checked_at": "2026-12-12",
      "evidence": "Кампания 2026, очная форма, головной вуз, 09.03.02, конкурс IRIT.",
      "kind": "planned",
-     "method": "Колонка «К» опубликованного плана, без квот.",
+     "method": "Колонка основных мест опубликованного плана, без квот.",
      "year": 2026
     }
    }
@@ -156979,7 +158700,7 @@
      "checked_at": "2026-12-12",
      "evidence": "Кампания 2026, очная форма, головной вуз, 10.05.03, конкурс IRIT.",
      "kind": "planned",
-     "method": "Колонка «К» опубликованного плана, без квот.",
+     "method": "Колонка основных мест опубликованного плана, без квот.",
      "year": 2026
     }
    },
@@ -157165,7 +158886,7 @@
      "checked_at": "2026-12-12",
      "evidence": "Кампания 2026, очная форма, головной вуз, 01.03.02, конкурс INEU.",
      "kind": "planned",
-     "method": "Колонка «К» опубликованного плана, без квот.",
+     "method": "Колонка основных мест опубликованного плана, без квот.",
      "year": 2026
     }
    }
@@ -157333,7 +159054,7 @@
      "checked_at": "2026-12-12",
      "evidence": "Кампания 2026, очная форма, головной вуз, 27.03.03, конкурс INEU.",
      "kind": "planned",
-     "method": "Колонка «К» опубликованного плана, без квот.",
+     "method": "Колонка основных мест опубликованного плана, без квот.",
      "year": 2026
     }
    },
@@ -157525,7 +159246,7 @@
      "checked_at": "2026-12-12",
      "evidence": "Кампания 2026, очная форма, головной вуз, 11.03.01, конкурс IRIT.",
      "kind": "planned",
-     "method": "Колонка «К» опубликованного плана, без квот.",
+     "method": "Колонка основных мест опубликованного плана, без квот.",
      "year": 2026
     }
    },
@@ -157717,7 +159438,7 @@
      "checked_at": "2026-12-12",
      "evidence": "Кампания 2026, очная форма, головной вуз, 11.03.02, конкурс IRIT.",
      "kind": "planned",
-     "method": "Колонка «К» опубликованного плана, без квот.",
+     "method": "Колонка основных мест опубликованного плана, без квот.",
      "year": 2026
     }
    }
@@ -157885,7 +159606,7 @@
      "checked_at": "2026-12-12",
      "evidence": "Кампания 2026, очная форма, головной вуз, 11.03.02, конкурс IYAITF.",
      "kind": "planned",
-     "method": "Колонка «К» опубликованного плана, без квот.",
+     "method": "Колонка основных мест опубликованного плана, без квот.",
      "year": 2026
     }
    }
@@ -158059,7 +159780,7 @@
      "checked_at": "2026-12-12",
      "evidence": "Кампания 2026, очная форма, головной вуз, 11.03.03, конкурс IRIT.",
      "kind": "planned",
-     "method": "Колонка «К» опубликованного плана, без квот.",
+     "method": "Колонка основных мест опубликованного плана, без квот.",
      "year": 2026
     }
    }
@@ -158239,7 +159960,7 @@
      "checked_at": "2026-12-12",
      "evidence": "Кампания 2026, очная форма, головной вуз, 11.05.01, конкурс IRIT.",
      "kind": "planned",
-     "method": "Колонка «К» опубликованного плана, без квот.",
+     "method": "Колонка основных мест опубликованного плана, без квот.",
      "year": 2026
     }
    }
@@ -158419,7 +160140,7 @@
      "checked_at": "2026-12-12",
      "evidence": "Кампания 2026, очная форма, головной вуз, 11.03.04, конкурс INEL.",
      "kind": "planned",
-     "method": "Колонка «К» опубликованного плана, без квот.",
+     "method": "Колонка основных мест опубликованного плана, без квот.",
      "year": 2026
     }
    }
@@ -158605,7 +160326,7 @@
      "checked_at": "2026-12-12",
      "evidence": "Кампания 2026, очная форма, головной вуз, 12.03.04, конкурс IFHTM.",
      "kind": "planned",
-     "method": "Колонка «К» опубликованного плана, без квот.",
+     "method": "Колонка основных мест опубликованного плана, без квот.",
      "year": 2026
     }
    }
@@ -158791,7 +160512,7 @@
      "checked_at": "2026-12-12",
      "evidence": "Кампания 2026, очная форма, головной вуз, 15.03.04, конкурс IPTM.",
      "kind": "planned",
-     "method": "Колонка «К» опубликованного плана, без квот.",
+     "method": "Колонка основных мест опубликованного плана, без квот.",
      "year": 2026
     }
    }
@@ -158971,7 +160692,7 @@
      "checked_at": "2026-12-12",
      "evidence": "Кампания 2026, очная форма, головной вуз, 15.03.06, конкурс IPTM.",
      "kind": "planned",
-     "method": "Колонка «К» опубликованного плана, без квот.",
+     "method": "Колонка основных мест опубликованного плана, без квот.",
      "year": 2026
     }
    },
@@ -159163,7 +160884,7 @@
      "checked_at": "2026-12-12",
      "evidence": "Кампания 2026, очная форма, головной вуз, 27.03.05, конкурс INEU.",
      "kind": "planned",
-     "method": "Колонка «К» опубликованного плана, без квот.",
+     "method": "Колонка основных мест опубликованного плана, без квот.",
      "year": 2026
     }
    },
@@ -159355,7 +161076,7 @@
      "checked_at": "2026-12-12",
      "evidence": "Кампания 2026, очная форма, головной вуз, 24.05.07, конкурс ITS.",
      "kind": "planned",
-     "method": "Колонка «К» опубликованного плана, без квот.",
+     "method": "Колонка основных мест опубликованного плана, без квот.",
      "year": 2026
     }
    },
@@ -163513,6 +165234,3813 @@
      ],
      "checked_at": "2026-12-12",
      "evidence": "Кампания 2026, очная форма, головной вуз, 11.03.04, Физический факультет.",
+     "kind": "planned",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "id": "comp-susu-01-03-02-main-2026-budget",
+   "year": 2026,
+   "basis": "budget",
+   "scope": "direction",
+   "cohort": "general_ege",
+   "campus_id": "campus-susu-chelyabinsk",
+   "requirements": {
+    "exam_combinations": {
+     "value": [
+      [
+       "rus",
+       "math",
+       "inf"
+      ],
+      [
+       "rus",
+       "math",
+       "phys"
+      ]
+     ],
+     "status": "verified",
+     "source_ids": [
+      "src-susu-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 01.03.02, конкурс main.",
+     "year": 2026
+    },
+    "min_scores": {
+     "value": {
+      "rus": 40,
+      "math": 40,
+      "inf": 46,
+      "phys": 41
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-susu-min-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 01.03.02, конкурс main.",
+     "year": 2026
+    },
+    "dvi": {
+     "value": {
+      "required": false
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-susu-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 01.03.02, конкурс main.",
+     "year": 2026
+    }
+   },
+   "places": {
+    "kcp_total": {
+     "value": 55,
+     "status": "verified",
+     "source_ids": [
+      "src-susu-kcp-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 01.03.02, конкурс main.",
+     "kind": "planned",
+     "year": 2026
+    },
+    "open_competition": {
+     "value": 39,
+     "status": "verified",
+     "source_ids": [
+      "src-susu-kcp-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 01.03.02, конкурс main.",
+     "kind": "planned",
+     "method": "Колонка основных мест опубликованного плана, без квот.",
+     "year": 2026
+    }
+   },
+   "results": {
+    "pass_score": {
+     "value": 236,
+     "status": "derived",
+     "source_ids": [
+      "src-susu-rating-2026-167"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 01.03.02, конкурс main. Список абитуриентов на бюджет. Минимум суммы оценок среди зачисленных на основные места по результатам испытаний.",
+     "general_competition_confirmed": true,
+     "metric": "Минимальная сумма оценок среди зачисленных на основные места",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "id": "comp-susu-01-03-02-main-2026-paid",
+   "year": 2026,
+   "basis": "paid",
+   "scope": "direction",
+   "cohort": "general_ege",
+   "campus_id": "campus-susu-chelyabinsk",
+   "requirements": {
+    "exam_combinations": {
+     "value": [
+      [
+       "rus",
+       "math",
+       "inf"
+      ],
+      [
+       "rus",
+       "math",
+       "phys"
+      ]
+     ],
+     "status": "verified",
+     "source_ids": [
+      "src-susu-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 01.03.02, конкурс main.",
+     "year": 2026
+    },
+    "min_scores": {
+     "value": {
+      "rus": 40,
+      "math": 40,
+      "inf": 46,
+      "phys": 41
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-susu-min-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 01.03.02, конкурс main.",
+     "year": 2026
+    },
+    "dvi": {
+     "value": {
+      "required": false
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-susu-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 01.03.02, конкурс main.",
+     "year": 2026
+    }
+   },
+   "places": {
+    "planned": {
+     "value": 15,
+     "status": "verified",
+     "source_ids": [
+      "src-susu-kcp-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 01.03.02, конкурс main.",
+     "kind": "planned",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "id": "comp-susu-02-03-02-c02-2026-budget",
+   "year": 2026,
+   "basis": "budget",
+   "scope": "program",
+   "cohort": "general_ege",
+   "campus_id": "campus-susu-chelyabinsk",
+   "requirements": {
+    "exam_combinations": {
+     "value": [
+      [
+       "rus",
+       "math",
+       "inf"
+      ],
+      [
+       "rus",
+       "math",
+       "phys"
+      ]
+     ],
+     "status": "verified",
+     "source_ids": [
+      "src-susu-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 02.03.02, конкурс c02.",
+     "year": 2026
+    },
+    "min_scores": {
+     "value": {
+      "rus": 40,
+      "math": 40,
+      "inf": 46,
+      "phys": 41
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-susu-min-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 02.03.02, конкурс c02.",
+     "year": 2026
+    },
+    "dvi": {
+     "value": {
+      "required": false
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-susu-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 02.03.02, конкурс c02.",
+     "year": 2026
+    }
+   },
+   "places": {
+    "kcp_total": {
+     "value": 43,
+     "status": "verified",
+     "source_ids": [
+      "src-susu-kcp-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 02.03.02, конкурс c02.",
+     "kind": "planned",
+     "year": 2026
+    },
+    "open_competition": {
+     "value": 28,
+     "status": "verified",
+     "source_ids": [
+      "src-susu-kcp-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 02.03.02, конкурс c02.",
+     "kind": "planned",
+     "method": "Колонка основных мест опубликованного плана, без квот.",
+     "year": 2026
+    }
+   },
+   "results": {
+    "pass_score": {
+     "value": 232,
+     "status": "derived",
+     "source_ids": [
+      "src-susu-rating-2026-174"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 02.03.02, конкурс c02. Список абитуриентов на бюджет. Минимум суммы оценок среди зачисленных на основные места по результатам испытаний.",
+     "general_competition_confirmed": true,
+     "metric": "Минимальная сумма оценок среди зачисленных на основные места",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "id": "comp-susu-02-03-02-c02-2026-paid",
+   "year": 2026,
+   "basis": "paid",
+   "scope": "program",
+   "cohort": "general_ege",
+   "campus_id": "campus-susu-chelyabinsk",
+   "requirements": {
+    "exam_combinations": {
+     "value": [
+      [
+       "rus",
+       "math",
+       "inf"
+      ],
+      [
+       "rus",
+       "math",
+       "phys"
+      ]
+     ],
+     "status": "verified",
+     "source_ids": [
+      "src-susu-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 02.03.02, конкурс c02.",
+     "year": 2026
+    },
+    "min_scores": {
+     "value": {
+      "rus": 40,
+      "math": 40,
+      "inf": 46,
+      "phys": 41
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-susu-min-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 02.03.02, конкурс c02.",
+     "year": 2026
+    },
+    "dvi": {
+     "value": {
+      "required": false
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-susu-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 02.03.02, конкурс c02.",
+     "year": 2026
+    }
+   },
+   "places": {
+    "planned": {
+     "value": 17,
+     "status": "verified",
+     "source_ids": [
+      "src-susu-kcp-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 02.03.02, конкурс c02.",
+     "kind": "planned",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "id": "comp-susu-02-03-02-c03-2026-paid",
+   "year": 2026,
+   "basis": "paid",
+   "scope": "program",
+   "cohort": "general_ege",
+   "campus_id": "campus-susu-chelyabinsk",
+   "requirements": {
+    "exam_combinations": {
+     "value": [
+      [
+       "rus",
+       "math",
+       "inf"
+      ],
+      [
+       "rus",
+       "math",
+       "phys"
+      ]
+     ],
+     "status": "verified",
+     "source_ids": [
+      "src-susu-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 02.03.02, конкурс c03.",
+     "year": 2026
+    },
+    "min_scores": {
+     "value": {
+      "rus": 40,
+      "math": 40,
+      "inf": 46,
+      "phys": 41
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-susu-min-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 02.03.02, конкурс c03.",
+     "year": 2026
+    },
+    "dvi": {
+     "value": {
+      "required": false
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-susu-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 02.03.02, конкурс c03.",
+     "year": 2026
+    }
+   },
+   "places": {
+    "planned": {
+     "value": 25,
+     "status": "verified",
+     "source_ids": [
+      "src-susu-kcp-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 02.03.02, конкурс c03.",
+     "kind": "planned",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "id": "comp-susu-09-03-01-main-2026-budget",
+   "year": 2026,
+   "basis": "budget",
+   "scope": "direction",
+   "cohort": "general_ege",
+   "campus_id": "campus-susu-chelyabinsk",
+   "requirements": {
+    "exam_combinations": {
+     "value": [
+      [
+       "rus",
+       "math",
+       "inf"
+      ],
+      [
+       "rus",
+       "math",
+       "phys"
+      ]
+     ],
+     "status": "verified",
+     "source_ids": [
+      "src-susu-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 09.03.01, конкурс main.",
+     "year": 2026
+    },
+    "min_scores": {
+     "value": {
+      "rus": 40,
+      "math": 40,
+      "inf": 46,
+      "phys": 41
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-susu-min-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 09.03.01, конкурс main.",
+     "year": 2026
+    },
+    "dvi": {
+     "value": {
+      "required": false
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-susu-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 09.03.01, конкурс main.",
+     "year": 2026
+    }
+   },
+   "places": {
+    "kcp_total": {
+     "value": 60,
+     "status": "verified",
+     "source_ids": [
+      "src-susu-kcp-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 09.03.01, конкурс main.",
+     "kind": "planned",
+     "year": 2026
+    },
+    "open_competition": {
+     "value": 41,
+     "status": "verified",
+     "source_ids": [
+      "src-susu-kcp-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 09.03.01, конкурс main.",
+     "kind": "planned",
+     "method": "Колонка основных мест опубликованного плана, без квот.",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "id": "comp-susu-09-03-01-main-2026-paid",
+   "year": 2026,
+   "basis": "paid",
+   "scope": "direction",
+   "cohort": "general_ege",
+   "campus_id": "campus-susu-chelyabinsk",
+   "requirements": {
+    "exam_combinations": {
+     "value": [
+      [
+       "rus",
+       "math",
+       "inf"
+      ],
+      [
+       "rus",
+       "math",
+       "phys"
+      ]
+     ],
+     "status": "verified",
+     "source_ids": [
+      "src-susu-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 09.03.01, конкурс main.",
+     "year": 2026
+    },
+    "min_scores": {
+     "value": {
+      "rus": 40,
+      "math": 40,
+      "inf": 46,
+      "phys": 41
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-susu-min-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 09.03.01, конкурс main.",
+     "year": 2026
+    },
+    "dvi": {
+     "value": {
+      "required": false
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-susu-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 09.03.01, конкурс main.",
+     "year": 2026
+    }
+   },
+   "places": {
+    "planned": {
+     "value": 45,
+     "status": "verified",
+     "source_ids": [
+      "src-susu-kcp-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 09.03.01, конкурс main.",
+     "kind": "planned",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "id": "comp-susu-09-03-02-c05-2026-budget",
+   "year": 2026,
+   "basis": "budget",
+   "scope": "direction",
+   "cohort": "general_ege",
+   "campus_id": "campus-susu-chelyabinsk",
+   "requirements": {
+    "exam_combinations": {
+     "value": [
+      [
+       "rus",
+       "math",
+       "inf"
+      ],
+      [
+       "rus",
+       "math",
+       "phys"
+      ]
+     ],
+     "status": "verified",
+     "source_ids": [
+      "src-susu-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 09.03.02, конкурс c05.",
+     "year": 2026
+    },
+    "min_scores": {
+     "value": {
+      "rus": 40,
+      "math": 40,
+      "inf": 46,
+      "phys": 41
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-susu-min-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 09.03.02, конкурс c05.",
+     "year": 2026
+    },
+    "dvi": {
+     "value": {
+      "required": false
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-susu-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 09.03.02, конкурс c05.",
+     "year": 2026
+    }
+   },
+   "places": {
+    "kcp_total": {
+     "value": 40,
+     "status": "verified",
+     "source_ids": [
+      "src-susu-kcp-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 09.03.02, конкурс c05.",
+     "kind": "planned",
+     "year": 2026
+    },
+    "open_competition": {
+     "value": 27,
+     "status": "verified",
+     "source_ids": [
+      "src-susu-kcp-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 09.03.02, конкурс c05.",
+     "kind": "planned",
+     "method": "Колонка основных мест опубликованного плана, без квот.",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "id": "comp-susu-09-03-02-c05-2026-paid",
+   "year": 2026,
+   "basis": "paid",
+   "scope": "direction",
+   "cohort": "general_ege",
+   "campus_id": "campus-susu-chelyabinsk",
+   "requirements": {
+    "exam_combinations": {
+     "value": [
+      [
+       "rus",
+       "math",
+       "inf"
+      ],
+      [
+       "rus",
+       "math",
+       "phys"
+      ]
+     ],
+     "status": "verified",
+     "source_ids": [
+      "src-susu-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 09.03.02, конкурс c05.",
+     "year": 2026
+    },
+    "min_scores": {
+     "value": {
+      "rus": 40,
+      "math": 40,
+      "inf": 46,
+      "phys": 41
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-susu-min-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 09.03.02, конкурс c05.",
+     "year": 2026
+    },
+    "dvi": {
+     "value": {
+      "required": false
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-susu-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 09.03.02, конкурс c05.",
+     "year": 2026
+    }
+   },
+   "places": {
+    "planned": {
+     "value": 30,
+     "status": "verified",
+     "source_ids": [
+      "src-susu-kcp-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 09.03.02, конкурс c05.",
+     "kind": "planned",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "id": "comp-susu-09-03-02-c06-2026-paid",
+   "year": 2026,
+   "basis": "paid",
+   "scope": "program",
+   "cohort": "general_ege",
+   "campus_id": "campus-susu-chelyabinsk",
+   "requirements": {
+    "exam_combinations": {
+     "value": [
+      [
+       "rus",
+       "math",
+       "inf"
+      ],
+      [
+       "rus",
+       "math",
+       "phys"
+      ]
+     ],
+     "status": "verified",
+     "source_ids": [
+      "src-susu-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 09.03.02, конкурс c06.",
+     "year": 2026
+    },
+    "min_scores": {
+     "value": {
+      "rus": 40,
+      "math": 40,
+      "inf": 46,
+      "phys": 41
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-susu-min-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 09.03.02, конкурс c06.",
+     "year": 2026
+    },
+    "dvi": {
+     "value": {
+      "required": false
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-susu-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 09.03.02, конкурс c06.",
+     "year": 2026
+    }
+   },
+   "places": {
+    "planned": {
+     "value": 25,
+     "status": "verified",
+     "source_ids": [
+      "src-susu-kcp-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 09.03.02, конкурс c06.",
+     "kind": "planned",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "id": "comp-susu-09-03-03-main-2026-budget",
+   "year": 2026,
+   "basis": "budget",
+   "scope": "direction",
+   "cohort": "general_ege",
+   "campus_id": "campus-susu-chelyabinsk",
+   "requirements": {
+    "exam_combinations": {
+     "value": [
+      [
+       "rus",
+       "math",
+       "inf"
+      ],
+      [
+       "rus",
+       "math",
+       "phys"
+      ]
+     ],
+     "status": "verified",
+     "source_ids": [
+      "src-susu-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 09.03.03, конкурс main.",
+     "year": 2026
+    },
+    "min_scores": {
+     "value": {
+      "rus": 40,
+      "math": 40,
+      "inf": 46,
+      "phys": 41
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-susu-min-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 09.03.03, конкурс main.",
+     "year": 2026
+    },
+    "dvi": {
+     "value": {
+      "required": false
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-susu-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 09.03.03, конкурс main.",
+     "year": 2026
+    }
+   },
+   "places": {
+    "kcp_total": {
+     "value": 40,
+     "status": "verified",
+     "source_ids": [
+      "src-susu-kcp-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 09.03.03, конкурс main.",
+     "kind": "planned",
+     "year": 2026
+    },
+    "open_competition": {
+     "value": 28,
+     "status": "verified",
+     "source_ids": [
+      "src-susu-kcp-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 09.03.03, конкурс main.",
+     "kind": "planned",
+     "method": "Колонка основных мест опубликованного плана, без квот.",
+     "year": 2026
+    }
+   },
+   "results": {
+    "pass_score": {
+     "value": 239,
+     "status": "derived",
+     "source_ids": [
+      "src-susu-rating-2026-184"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 09.03.03, конкурс main. Список абитуриентов на бюджет. Минимум суммы оценок среди зачисленных на основные места по результатам испытаний.",
+     "general_competition_confirmed": true,
+     "metric": "Минимальная сумма оценок среди зачисленных на основные места",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "id": "comp-susu-09-03-03-main-2026-paid",
+   "year": 2026,
+   "basis": "paid",
+   "scope": "direction",
+   "cohort": "general_ege",
+   "campus_id": "campus-susu-chelyabinsk",
+   "requirements": {
+    "exam_combinations": {
+     "value": [
+      [
+       "rus",
+       "math",
+       "inf"
+      ],
+      [
+       "rus",
+       "math",
+       "phys"
+      ]
+     ],
+     "status": "verified",
+     "source_ids": [
+      "src-susu-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 09.03.03, конкурс main.",
+     "year": 2026
+    },
+    "min_scores": {
+     "value": {
+      "rus": 40,
+      "math": 40,
+      "inf": 46,
+      "phys": 41
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-susu-min-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 09.03.03, конкурс main.",
+     "year": 2026
+    },
+    "dvi": {
+     "value": {
+      "required": false
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-susu-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 09.03.03, конкурс main.",
+     "year": 2026
+    }
+   },
+   "places": {
+    "planned": {
+     "value": 20,
+     "status": "verified",
+     "source_ids": [
+      "src-susu-kcp-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 09.03.03, конкурс main.",
+     "kind": "planned",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "id": "comp-susu-09-03-04-main-2026-budget",
+   "year": 2026,
+   "basis": "budget",
+   "scope": "direction",
+   "cohort": "general_ege",
+   "campus_id": "campus-susu-chelyabinsk",
+   "requirements": {
+    "exam_combinations": {
+     "value": [
+      [
+       "rus",
+       "math",
+       "inf"
+      ],
+      [
+       "rus",
+       "math",
+       "phys"
+      ]
+     ],
+     "status": "verified",
+     "source_ids": [
+      "src-susu-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 09.03.04, конкурс main.",
+     "year": 2026
+    },
+    "min_scores": {
+     "value": {
+      "rus": 40,
+      "math": 40,
+      "inf": 46,
+      "phys": 41
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-susu-min-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 09.03.04, конкурс main.",
+     "year": 2026
+    },
+    "dvi": {
+     "value": {
+      "required": false
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-susu-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 09.03.04, конкурс main.",
+     "year": 2026
+    }
+   },
+   "places": {
+    "kcp_total": {
+     "value": 60,
+     "status": "verified",
+     "source_ids": [
+      "src-susu-kcp-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 09.03.04, конкурс main.",
+     "kind": "planned",
+     "year": 2026
+    },
+    "open_competition": {
+     "value": 31,
+     "status": "verified",
+     "source_ids": [
+      "src-susu-kcp-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 09.03.04, конкурс main.",
+     "kind": "planned",
+     "method": "Колонка основных мест опубликованного плана, без квот.",
+     "year": 2026
+    }
+   },
+   "results": {
+    "pass_score": {
+     "value": 253,
+     "status": "derived",
+     "source_ids": [
+      "src-susu-rating-2026-185"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 09.03.04, конкурс main. Список абитуриентов на бюджет. Минимум суммы оценок среди зачисленных на основные места по результатам испытаний.",
+     "general_competition_confirmed": true,
+     "metric": "Минимальная сумма оценок среди зачисленных на основные места",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "id": "comp-susu-09-03-04-main-2026-paid",
+   "year": 2026,
+   "basis": "paid",
+   "scope": "direction",
+   "cohort": "general_ege",
+   "campus_id": "campus-susu-chelyabinsk",
+   "requirements": {
+    "exam_combinations": {
+     "value": [
+      [
+       "rus",
+       "math",
+       "inf"
+      ],
+      [
+       "rus",
+       "math",
+       "phys"
+      ]
+     ],
+     "status": "verified",
+     "source_ids": [
+      "src-susu-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 09.03.04, конкурс main.",
+     "year": 2026
+    },
+    "min_scores": {
+     "value": {
+      "rus": 40,
+      "math": 40,
+      "inf": 46,
+      "phys": 41
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-susu-min-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 09.03.04, конкурс main.",
+     "year": 2026
+    },
+    "dvi": {
+     "value": {
+      "required": false
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-susu-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 09.03.04, конкурс main.",
+     "year": 2026
+    }
+   },
+   "places": {
+    "planned": {
+     "value": 30,
+     "status": "verified",
+     "source_ids": [
+      "src-susu-kcp-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 09.03.04, конкурс main.",
+     "kind": "planned",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "id": "comp-susu-10-03-01-main-2026-budget",
+   "year": 2026,
+   "basis": "budget",
+   "scope": "direction",
+   "cohort": "general_ege",
+   "campus_id": "campus-susu-chelyabinsk",
+   "requirements": {
+    "exam_combinations": {
+     "value": [
+      [
+       "rus",
+       "math",
+       "inf"
+      ],
+      [
+       "rus",
+       "math",
+       "phys"
+      ]
+     ],
+     "status": "verified",
+     "source_ids": [
+      "src-susu-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 10.03.01, конкурс main.",
+     "year": 2026
+    },
+    "min_scores": {
+     "value": {
+      "rus": 40,
+      "math": 40,
+      "inf": 46,
+      "phys": 41
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-susu-min-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 10.03.01, конкурс main.",
+     "year": 2026
+    },
+    "dvi": {
+     "value": {
+      "required": false
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-susu-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 10.03.01, конкурс main.",
+     "year": 2026
+    }
+   },
+   "places": {
+    "kcp_total": {
+     "value": 50,
+     "status": "verified",
+     "source_ids": [
+      "src-susu-kcp-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 10.03.01, конкурс main.",
+     "kind": "planned",
+     "year": 2026
+    },
+    "open_competition": {
+     "value": 35,
+     "status": "verified",
+     "source_ids": [
+      "src-susu-kcp-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 10.03.01, конкурс main.",
+     "kind": "planned",
+     "method": "Колонка основных мест опубликованного плана, без квот.",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "id": "comp-susu-10-03-01-main-2026-paid",
+   "year": 2026,
+   "basis": "paid",
+   "scope": "direction",
+   "cohort": "general_ege",
+   "campus_id": "campus-susu-chelyabinsk",
+   "requirements": {
+    "exam_combinations": {
+     "value": [
+      [
+       "rus",
+       "math",
+       "inf"
+      ],
+      [
+       "rus",
+       "math",
+       "phys"
+      ]
+     ],
+     "status": "verified",
+     "source_ids": [
+      "src-susu-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 10.03.01, конкурс main.",
+     "year": 2026
+    },
+    "min_scores": {
+     "value": {
+      "rus": 40,
+      "math": 40,
+      "inf": 46,
+      "phys": 41
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-susu-min-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 10.03.01, конкурс main.",
+     "year": 2026
+    },
+    "dvi": {
+     "value": {
+      "required": false
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-susu-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 10.03.01, конкурс main.",
+     "year": 2026
+    }
+   },
+   "places": {
+    "planned": {
+     "value": 20,
+     "status": "verified",
+     "source_ids": [
+      "src-susu-kcp-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 10.03.01, конкурс main.",
+     "kind": "planned",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "id": "comp-susu-10-05-03-main-2026-budget",
+   "year": 2026,
+   "basis": "budget",
+   "scope": "direction",
+   "cohort": "general_ege",
+   "campus_id": "campus-susu-chelyabinsk",
+   "requirements": {
+    "exam_combinations": {
+     "value": [
+      [
+       "rus",
+       "math",
+       "inf"
+      ],
+      [
+       "rus",
+       "math",
+       "phys"
+      ]
+     ],
+     "status": "verified",
+     "source_ids": [
+      "src-susu-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 10.05.03, конкурс main.",
+     "year": 2026
+    },
+    "min_scores": {
+     "value": {
+      "rus": 40,
+      "math": 40,
+      "inf": 46,
+      "phys": 41
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-susu-min-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 10.05.03, конкурс main.",
+     "year": 2026
+    },
+    "dvi": {
+     "value": {
+      "required": false
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-susu-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 10.05.03, конкурс main.",
+     "year": 2026
+    }
+   },
+   "places": {
+    "kcp_total": {
+     "value": 50,
+     "status": "verified",
+     "source_ids": [
+      "src-susu-kcp-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 10.05.03, конкурс main.",
+     "kind": "planned",
+     "year": 2026
+    },
+    "open_competition": {
+     "value": 35,
+     "status": "verified",
+     "source_ids": [
+      "src-susu-kcp-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 10.05.03, конкурс main.",
+     "kind": "planned",
+     "method": "Колонка основных мест опубликованного плана, без квот.",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "id": "comp-susu-10-05-03-main-2026-paid",
+   "year": 2026,
+   "basis": "paid",
+   "scope": "direction",
+   "cohort": "general_ege",
+   "campus_id": "campus-susu-chelyabinsk",
+   "requirements": {
+    "exam_combinations": {
+     "value": [
+      [
+       "rus",
+       "math",
+       "inf"
+      ],
+      [
+       "rus",
+       "math",
+       "phys"
+      ]
+     ],
+     "status": "verified",
+     "source_ids": [
+      "src-susu-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 10.05.03, конкурс main.",
+     "year": 2026
+    },
+    "min_scores": {
+     "value": {
+      "rus": 40,
+      "math": 40,
+      "inf": 46,
+      "phys": 41
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-susu-min-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 10.05.03, конкурс main.",
+     "year": 2026
+    },
+    "dvi": {
+     "value": {
+      "required": false
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-susu-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 10.05.03, конкурс main.",
+     "year": 2026
+    }
+   },
+   "places": {
+    "planned": {
+     "value": 20,
+     "status": "verified",
+     "source_ids": [
+      "src-susu-kcp-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 10.05.03, конкурс main.",
+     "kind": "planned",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "id": "comp-susu-38-03-05-main-2026-budget",
+   "year": 2026,
+   "basis": "budget",
+   "scope": "direction",
+   "cohort": "general_ege",
+   "campus_id": "campus-susu-chelyabinsk",
+   "requirements": {
+    "exam_combinations": {
+     "value": [
+      [
+       "rus",
+       "math",
+       "inf"
+      ],
+      [
+       "rus",
+       "math",
+       "soc"
+      ],
+      [
+       "rus",
+       "math",
+       "hist"
+      ]
+     ],
+     "status": "verified",
+     "source_ids": [
+      "src-susu-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 38.03.05, конкурс main.",
+     "year": 2026
+    },
+    "min_scores": {
+     "value": {
+      "rus": 40,
+      "math": 40,
+      "inf": 46,
+      "soc": 45,
+      "hist": 40
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-susu-min-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 38.03.05, конкурс main.",
+     "year": 2026
+    },
+    "dvi": {
+     "value": {
+      "required": false
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-susu-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 38.03.05, конкурс main.",
+     "year": 2026
+    }
+   },
+   "places": {
+    "kcp_total": {
+     "value": 7,
+     "status": "verified",
+     "source_ids": [
+      "src-susu-kcp-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 38.03.05, конкурс main.",
+     "kind": "planned",
+     "year": 2026
+    },
+    "open_competition": {
+     "value": 2,
+     "status": "verified",
+     "source_ids": [
+      "src-susu-kcp-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 38.03.05, конкурс main.",
+     "kind": "planned",
+     "method": "Колонка основных мест опубликованного плана, без квот.",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "id": "comp-susu-38-03-05-main-2026-paid",
+   "year": 2026,
+   "basis": "paid",
+   "scope": "direction",
+   "cohort": "general_ege",
+   "campus_id": "campus-susu-chelyabinsk",
+   "requirements": {
+    "exam_combinations": {
+     "value": [
+      [
+       "rus",
+       "math",
+       "inf"
+      ],
+      [
+       "rus",
+       "math",
+       "soc"
+      ],
+      [
+       "rus",
+       "math",
+       "hist"
+      ]
+     ],
+     "status": "verified",
+     "source_ids": [
+      "src-susu-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 38.03.05, конкурс main.",
+     "year": 2026
+    },
+    "min_scores": {
+     "value": {
+      "rus": 40,
+      "math": 40,
+      "inf": 46,
+      "soc": 45,
+      "hist": 40
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-susu-min-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 38.03.05, конкурс main.",
+     "year": 2026
+    },
+    "dvi": {
+     "value": {
+      "required": false
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-susu-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 38.03.05, конкурс main.",
+     "year": 2026
+    }
+   },
+   "places": {
+    "planned": {
+     "value": 40,
+     "status": "verified",
+     "source_ids": [
+      "src-susu-kcp-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 38.03.05, конкурс main.",
+     "kind": "planned",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "id": "comp-susu-03-03-01-main-2026-budget",
+   "year": 2026,
+   "basis": "budget",
+   "scope": "direction",
+   "cohort": "general_ege",
+   "campus_id": "campus-susu-chelyabinsk",
+   "requirements": {
+    "exam_combinations": {
+     "value": [
+      [
+       "rus",
+       "math",
+       "inf"
+      ],
+      [
+       "rus",
+       "math",
+       "phys"
+      ]
+     ],
+     "status": "verified",
+     "source_ids": [
+      "src-susu-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 03.03.01, конкурс main.",
+     "year": 2026
+    },
+    "min_scores": {
+     "value": {
+      "rus": 40,
+      "math": 40,
+      "inf": 46,
+      "phys": 41
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-susu-min-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 03.03.01, конкурс main.",
+     "year": 2026
+    },
+    "dvi": {
+     "value": {
+      "required": false
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-susu-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 03.03.01, конкурс main.",
+     "year": 2026
+    }
+   },
+   "places": {
+    "kcp_total": {
+     "value": 15,
+     "status": "verified",
+     "source_ids": [
+      "src-susu-kcp-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 03.03.01, конкурс main.",
+     "kind": "planned",
+     "year": 2026
+    },
+    "open_competition": {
+     "value": 9,
+     "status": "verified",
+     "source_ids": [
+      "src-susu-kcp-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 03.03.01, конкурс main.",
+     "kind": "planned",
+     "method": "Колонка основных мест опубликованного плана, без квот.",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "id": "comp-susu-03-03-01-main-2026-paid",
+   "year": 2026,
+   "basis": "paid",
+   "scope": "direction",
+   "cohort": "general_ege",
+   "campus_id": "campus-susu-chelyabinsk",
+   "requirements": {
+    "exam_combinations": {
+     "value": [
+      [
+       "rus",
+       "math",
+       "inf"
+      ],
+      [
+       "rus",
+       "math",
+       "phys"
+      ]
+     ],
+     "status": "verified",
+     "source_ids": [
+      "src-susu-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 03.03.01, конкурс main.",
+     "year": 2026
+    },
+    "min_scores": {
+     "value": {
+      "rus": 40,
+      "math": 40,
+      "inf": 46,
+      "phys": 41
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-susu-min-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 03.03.01, конкурс main.",
+     "year": 2026
+    },
+    "dvi": {
+     "value": {
+      "required": false
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-susu-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 03.03.01, конкурс main.",
+     "year": 2026
+    }
+   },
+   "places": {
+    "planned": {
+     "value": 5,
+     "status": "verified",
+     "source_ids": [
+      "src-susu-kcp-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 03.03.01, конкурс main.",
+     "kind": "planned",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "id": "comp-susu-11-03-02-main-2026-budget",
+   "year": 2026,
+   "basis": "budget",
+   "scope": "direction",
+   "cohort": "general_ege",
+   "campus_id": "campus-susu-chelyabinsk",
+   "requirements": {
+    "exam_combinations": {
+     "value": [
+      [
+       "rus",
+       "math",
+       "inf"
+      ],
+      [
+       "rus",
+       "math",
+       "phys"
+      ]
+     ],
+     "status": "verified",
+     "source_ids": [
+      "src-susu-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 11.03.02, конкурс main.",
+     "year": 2026
+    },
+    "min_scores": {
+     "value": {
+      "rus": 40,
+      "math": 40,
+      "inf": 46,
+      "phys": 41
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-susu-min-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 11.03.02, конкурс main.",
+     "year": 2026
+    },
+    "dvi": {
+     "value": {
+      "required": false
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-susu-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 11.03.02, конкурс main.",
+     "year": 2026
+    }
+   },
+   "places": {
+    "kcp_total": {
+     "value": 30,
+     "status": "verified",
+     "source_ids": [
+      "src-susu-kcp-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 11.03.02, конкурс main.",
+     "kind": "planned",
+     "year": 2026
+    },
+    "open_competition": {
+     "value": 8,
+     "status": "verified",
+     "source_ids": [
+      "src-susu-kcp-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 11.03.02, конкурс main.",
+     "kind": "planned",
+     "method": "Колонка основных мест опубликованного плана, без квот.",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "id": "comp-susu-11-03-02-main-2026-paid",
+   "year": 2026,
+   "basis": "paid",
+   "scope": "direction",
+   "cohort": "general_ege",
+   "campus_id": "campus-susu-chelyabinsk",
+   "requirements": {
+    "exam_combinations": {
+     "value": [
+      [
+       "rus",
+       "math",
+       "inf"
+      ],
+      [
+       "rus",
+       "math",
+       "phys"
+      ]
+     ],
+     "status": "verified",
+     "source_ids": [
+      "src-susu-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 11.03.02, конкурс main.",
+     "year": 2026
+    },
+    "min_scores": {
+     "value": {
+      "rus": 40,
+      "math": 40,
+      "inf": 46,
+      "phys": 41
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-susu-min-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 11.03.02, конкурс main.",
+     "year": 2026
+    },
+    "dvi": {
+     "value": {
+      "required": false
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-susu-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 11.03.02, конкурс main.",
+     "year": 2026
+    }
+   },
+   "places": {
+    "planned": {
+     "value": 14,
+     "status": "verified",
+     "source_ids": [
+      "src-susu-kcp-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 11.03.02, конкурс main.",
+     "kind": "planned",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "id": "comp-susu-11-03-03-main-2026-budget",
+   "year": 2026,
+   "basis": "budget",
+   "scope": "direction",
+   "cohort": "general_ege",
+   "campus_id": "campus-susu-chelyabinsk",
+   "requirements": {
+    "exam_combinations": {
+     "value": [
+      [
+       "rus",
+       "phys",
+       "math"
+      ],
+      [
+       "rus",
+       "phys",
+       "inf"
+      ],
+      [
+       "rus",
+       "phys",
+       "chem"
+      ]
+     ],
+     "status": "verified",
+     "source_ids": [
+      "src-susu-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 11.03.03, конкурс main.",
+     "year": 2026
+    },
+    "min_scores": {
+     "value": {
+      "rus": 40,
+      "phys": 41,
+      "math": 40,
+      "inf": 46,
+      "chem": 40
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-susu-min-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 11.03.03, конкурс main.",
+     "year": 2026
+    },
+    "dvi": {
+     "value": {
+      "required": false
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-susu-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 11.03.03, конкурс main.",
+     "year": 2026
+    }
+   },
+   "places": {
+    "kcp_total": {
+     "value": 21,
+     "status": "verified",
+     "source_ids": [
+      "src-susu-kcp-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 11.03.03, конкурс main.",
+     "kind": "planned",
+     "year": 2026
+    },
+    "open_competition": {
+     "value": 6,
+     "status": "verified",
+     "source_ids": [
+      "src-susu-kcp-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 11.03.03, конкурс main.",
+     "kind": "planned",
+     "method": "Колонка основных мест опубликованного плана, без квот.",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "id": "comp-susu-11-03-03-main-2026-paid",
+   "year": 2026,
+   "basis": "paid",
+   "scope": "direction",
+   "cohort": "general_ege",
+   "campus_id": "campus-susu-chelyabinsk",
+   "requirements": {
+    "exam_combinations": {
+     "value": [
+      [
+       "rus",
+       "phys",
+       "math"
+      ],
+      [
+       "rus",
+       "phys",
+       "inf"
+      ],
+      [
+       "rus",
+       "phys",
+       "chem"
+      ]
+     ],
+     "status": "verified",
+     "source_ids": [
+      "src-susu-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 11.03.03, конкурс main.",
+     "year": 2026
+    },
+    "min_scores": {
+     "value": {
+      "rus": 40,
+      "phys": 41,
+      "math": 40,
+      "inf": 46,
+      "chem": 40
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-susu-min-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 11.03.03, конкурс main.",
+     "year": 2026
+    },
+    "dvi": {
+     "value": {
+      "required": false
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-susu-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 11.03.03, конкурс main.",
+     "year": 2026
+    }
+   },
+   "places": {
+    "planned": {
+     "value": 10,
+     "status": "verified",
+     "source_ids": [
+      "src-susu-kcp-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 11.03.03, конкурс main.",
+     "kind": "planned",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "id": "comp-susu-11-03-04-main-2026-budget",
+   "year": 2026,
+   "basis": "budget",
+   "scope": "direction",
+   "cohort": "general_ege",
+   "campus_id": "campus-susu-chelyabinsk",
+   "requirements": {
+    "exam_combinations": {
+     "value": [
+      [
+       "rus",
+       "phys",
+       "math"
+      ],
+      [
+       "rus",
+       "phys",
+       "inf"
+      ],
+      [
+       "rus",
+       "phys",
+       "chem"
+      ]
+     ],
+     "status": "verified",
+     "source_ids": [
+      "src-susu-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 11.03.04, конкурс main.",
+     "year": 2026
+    },
+    "min_scores": {
+     "value": {
+      "rus": 40,
+      "phys": 41,
+      "math": 40,
+      "inf": 46,
+      "chem": 40
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-susu-min-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 11.03.04, конкурс main.",
+     "year": 2026
+    },
+    "dvi": {
+     "value": {
+      "required": false
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-susu-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 11.03.04, конкурс main.",
+     "year": 2026
+    }
+   },
+   "places": {
+    "kcp_total": {
+     "value": 25,
+     "status": "verified",
+     "source_ids": [
+      "src-susu-kcp-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 11.03.04, конкурс main.",
+     "kind": "planned",
+     "year": 2026
+    },
+    "open_competition": {
+     "value": 17,
+     "status": "verified",
+     "source_ids": [
+      "src-susu-kcp-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 11.03.04, конкурс main.",
+     "kind": "planned",
+     "method": "Колонка основных мест опубликованного плана, без квот.",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "id": "comp-susu-11-03-04-main-2026-paid",
+   "year": 2026,
+   "basis": "paid",
+   "scope": "direction",
+   "cohort": "general_ege",
+   "campus_id": "campus-susu-chelyabinsk",
+   "requirements": {
+    "exam_combinations": {
+     "value": [
+      [
+       "rus",
+       "phys",
+       "math"
+      ],
+      [
+       "rus",
+       "phys",
+       "inf"
+      ],
+      [
+       "rus",
+       "phys",
+       "chem"
+      ]
+     ],
+     "status": "verified",
+     "source_ids": [
+      "src-susu-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 11.03.04, конкурс main.",
+     "year": 2026
+    },
+    "min_scores": {
+     "value": {
+      "rus": 40,
+      "phys": 41,
+      "math": 40,
+      "inf": 46,
+      "chem": 40
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-susu-min-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 11.03.04, конкурс main.",
+     "year": 2026
+    },
+    "dvi": {
+     "value": {
+      "required": false
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-susu-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 11.03.04, конкурс main.",
+     "year": 2026
+    }
+   },
+   "places": {
+    "planned": {
+     "value": 5,
+     "status": "verified",
+     "source_ids": [
+      "src-susu-kcp-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 11.03.04, конкурс main.",
+     "kind": "planned",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "id": "comp-susu-12-03-01-main-2026-budget",
+   "year": 2026,
+   "basis": "budget",
+   "scope": "direction",
+   "cohort": "general_ege",
+   "campus_id": "campus-susu-chelyabinsk",
+   "requirements": {
+    "exam_combinations": {
+     "value": [
+      [
+       "rus",
+       "phys",
+       "math"
+      ],
+      [
+       "rus",
+       "phys",
+       "inf"
+      ],
+      [
+       "rus",
+       "phys",
+       "chem"
+      ]
+     ],
+     "status": "verified",
+     "source_ids": [
+      "src-susu-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 12.03.01, конкурс main.",
+     "year": 2026
+    },
+    "min_scores": {
+     "value": {
+      "rus": 40,
+      "phys": 41,
+      "math": 40,
+      "inf": 46,
+      "chem": 40
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-susu-min-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 12.03.01, конкурс main.",
+     "year": 2026
+    },
+    "dvi": {
+     "value": {
+      "required": false
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-susu-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 12.03.01, конкурс main.",
+     "year": 2026
+    }
+   },
+   "places": {
+    "kcp_total": {
+     "value": 50,
+     "status": "verified",
+     "source_ids": [
+      "src-susu-kcp-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 12.03.01, конкурс main.",
+     "kind": "planned",
+     "year": 2026
+    },
+    "open_competition": {
+     "value": 29,
+     "status": "verified",
+     "source_ids": [
+      "src-susu-kcp-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 12.03.01, конкурс main.",
+     "kind": "planned",
+     "method": "Колонка основных мест опубликованного плана, без квот.",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "id": "comp-susu-12-03-01-main-2026-paid",
+   "year": 2026,
+   "basis": "paid",
+   "scope": "direction",
+   "cohort": "general_ege",
+   "campus_id": "campus-susu-chelyabinsk",
+   "requirements": {
+    "exam_combinations": {
+     "value": [
+      [
+       "rus",
+       "phys",
+       "math"
+      ],
+      [
+       "rus",
+       "phys",
+       "inf"
+      ],
+      [
+       "rus",
+       "phys",
+       "chem"
+      ]
+     ],
+     "status": "verified",
+     "source_ids": [
+      "src-susu-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 12.03.01, конкурс main.",
+     "year": 2026
+    },
+    "min_scores": {
+     "value": {
+      "rus": 40,
+      "phys": 41,
+      "math": 40,
+      "inf": 46,
+      "chem": 40
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-susu-min-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 12.03.01, конкурс main.",
+     "year": 2026
+    },
+    "dvi": {
+     "value": {
+      "required": false
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-susu-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 12.03.01, конкурс main.",
+     "year": 2026
+    }
+   },
+   "places": {
+    "planned": {
+     "value": 20,
+     "status": "verified",
+     "source_ids": [
+      "src-susu-kcp-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 12.03.01, конкурс main.",
+     "kind": "planned",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "id": "comp-susu-15-03-04-main-2026-budget",
+   "year": 2026,
+   "basis": "budget",
+   "scope": "direction",
+   "cohort": "general_ege",
+   "campus_id": "campus-susu-chelyabinsk",
+   "requirements": {
+    "exam_combinations": {
+     "value": [
+      [
+       "rus",
+       "math",
+       "inf"
+      ],
+      [
+       "rus",
+       "math",
+       "phys"
+      ],
+      [
+       "rus",
+       "math",
+       "chem"
+      ]
+     ],
+     "status": "verified",
+     "source_ids": [
+      "src-susu-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 15.03.04, конкурс main.",
+     "year": 2026
+    },
+    "min_scores": {
+     "value": {
+      "rus": 40,
+      "math": 40,
+      "inf": 46,
+      "phys": 41,
+      "chem": 40
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-susu-min-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 15.03.04, конкурс main.",
+     "year": 2026
+    },
+    "dvi": {
+     "value": {
+      "required": false
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-susu-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 15.03.04, конкурс main.",
+     "year": 2026
+    }
+   },
+   "places": {
+    "kcp_total": {
+     "value": 40,
+     "status": "verified",
+     "source_ids": [
+      "src-susu-kcp-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 15.03.04, конкурс main.",
+     "kind": "planned",
+     "year": 2026
+    },
+    "open_competition": {
+     "value": 22,
+     "status": "verified",
+     "source_ids": [
+      "src-susu-kcp-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 15.03.04, конкурс main.",
+     "kind": "planned",
+     "method": "Колонка основных мест опубликованного плана, без квот.",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "id": "comp-susu-15-03-04-main-2026-paid",
+   "year": 2026,
+   "basis": "paid",
+   "scope": "direction",
+   "cohort": "general_ege",
+   "campus_id": "campus-susu-chelyabinsk",
+   "requirements": {
+    "exam_combinations": {
+     "value": [
+      [
+       "rus",
+       "math",
+       "inf"
+      ],
+      [
+       "rus",
+       "math",
+       "phys"
+      ],
+      [
+       "rus",
+       "math",
+       "chem"
+      ]
+     ],
+     "status": "verified",
+     "source_ids": [
+      "src-susu-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 15.03.04, конкурс main.",
+     "year": 2026
+    },
+    "min_scores": {
+     "value": {
+      "rus": 40,
+      "math": 40,
+      "inf": 46,
+      "phys": 41,
+      "chem": 40
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-susu-min-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 15.03.04, конкурс main.",
+     "year": 2026
+    },
+    "dvi": {
+     "value": {
+      "required": false
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-susu-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 15.03.04, конкурс main.",
+     "year": 2026
+    }
+   },
+   "places": {
+    "planned": {
+     "value": 5,
+     "status": "verified",
+     "source_ids": [
+      "src-susu-kcp-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 15.03.04, конкурс main.",
+     "kind": "planned",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "id": "comp-susu-15-03-06-e07-2026-budget",
+   "year": 2026,
+   "basis": "budget",
+   "scope": "direction",
+   "cohort": "general_ege",
+   "campus_id": "campus-susu-chelyabinsk",
+   "requirements": {
+    "exam_combinations": {
+     "value": [
+      [
+       "rus",
+       "math",
+       "inf"
+      ],
+      [
+       "rus",
+       "math",
+       "phys"
+      ],
+      [
+       "rus",
+       "math",
+       "chem"
+      ]
+     ],
+     "status": "verified",
+     "source_ids": [
+      "src-susu-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 15.03.06, конкурс e07.",
+     "year": 2026
+    },
+    "min_scores": {
+     "value": {
+      "rus": 40,
+      "math": 40,
+      "inf": 46,
+      "phys": 41,
+      "chem": 40
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-susu-min-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 15.03.06, конкурс e07.",
+     "year": 2026
+    },
+    "dvi": {
+     "value": {
+      "required": false
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-susu-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 15.03.06, конкурс e07.",
+     "year": 2026
+    }
+   },
+   "places": {
+    "kcp_total": {
+     "value": 40,
+     "status": "verified",
+     "source_ids": [
+      "src-susu-kcp-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 15.03.06, конкурс e07.",
+     "kind": "planned",
+     "year": 2026
+    },
+    "open_competition": {
+     "value": 22,
+     "status": "verified",
+     "source_ids": [
+      "src-susu-kcp-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 15.03.06, конкурс e07.",
+     "kind": "planned",
+     "method": "Колонка основных мест опубликованного плана, без квот.",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "id": "comp-susu-15-03-06-e07-2026-paid",
+   "year": 2026,
+   "basis": "paid",
+   "scope": "direction",
+   "cohort": "general_ege",
+   "campus_id": "campus-susu-chelyabinsk",
+   "requirements": {
+    "exam_combinations": {
+     "value": [
+      [
+       "rus",
+       "math",
+       "inf"
+      ],
+      [
+       "rus",
+       "math",
+       "phys"
+      ],
+      [
+       "rus",
+       "math",
+       "chem"
+      ]
+     ],
+     "status": "verified",
+     "source_ids": [
+      "src-susu-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 15.03.06, конкурс e07.",
+     "year": 2026
+    },
+    "min_scores": {
+     "value": {
+      "rus": 40,
+      "math": 40,
+      "inf": 46,
+      "phys": 41,
+      "chem": 40
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-susu-min-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 15.03.06, конкурс e07.",
+     "year": 2026
+    },
+    "dvi": {
+     "value": {
+      "required": false
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-susu-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 15.03.06, конкурс e07.",
+     "year": 2026
+    }
+   },
+   "places": {
+    "planned": {
+     "value": 10,
+     "status": "verified",
+     "source_ids": [
+      "src-susu-kcp-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 15.03.06, конкурс e07.",
+     "kind": "planned",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "id": "comp-susu-15-03-06-e08-2026-paid",
+   "year": 2026,
+   "basis": "paid",
+   "scope": "program",
+   "cohort": "general_ege",
+   "campus_id": "campus-susu-chelyabinsk",
+   "requirements": {
+    "exam_combinations": {
+     "value": [
+      [
+       "rus",
+       "math",
+       "inf"
+      ],
+      [
+       "rus",
+       "math",
+       "phys"
+      ],
+      [
+       "rus",
+       "math",
+       "chem"
+      ]
+     ],
+     "status": "verified",
+     "source_ids": [
+      "src-susu-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 15.03.06, конкурс e08.",
+     "year": 2026
+    },
+    "min_scores": {
+     "value": {
+      "rus": 40,
+      "math": 40,
+      "inf": 46,
+      "phys": 41,
+      "chem": 40
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-susu-min-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 15.03.06, конкурс e08.",
+     "year": 2026
+    },
+    "dvi": {
+     "value": {
+      "required": false
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-susu-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 15.03.06, конкурс e08.",
+     "year": 2026
+    }
+   },
+   "places": {
+    "planned": {
+     "value": 30,
+     "status": "verified",
+     "source_ids": [
+      "src-susu-kcp-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 15.03.06, конкурс e08.",
+     "kind": "planned",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "id": "comp-susu-24-03-01-main-2026-budget",
+   "year": 2026,
+   "basis": "budget",
+   "scope": "direction",
+   "cohort": "general_ege",
+   "campus_id": "campus-susu-chelyabinsk",
+   "requirements": {
+    "exam_combinations": {
+     "value": [
+      [
+       "rus",
+       "math",
+       "inf"
+      ],
+      [
+       "rus",
+       "math",
+       "phys"
+      ],
+      [
+       "rus",
+       "math",
+       "chem"
+      ]
+     ],
+     "status": "verified",
+     "source_ids": [
+      "src-susu-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 24.03.01, конкурс main.",
+     "year": 2026
+    },
+    "min_scores": {
+     "value": {
+      "rus": 40,
+      "math": 40,
+      "inf": 46,
+      "phys": 41,
+      "chem": 40
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-susu-min-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 24.03.01, конкурс main.",
+     "year": 2026
+    },
+    "dvi": {
+     "value": {
+      "required": false
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-susu-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 24.03.01, конкурс main.",
+     "year": 2026
+    }
+   },
+   "places": {
+    "kcp_total": {
+     "value": 30,
+     "status": "verified",
+     "source_ids": [
+      "src-susu-kcp-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 24.03.01, конкурс main.",
+     "kind": "planned",
+     "year": 2026
+    },
+    "open_competition": {
+     "value": 21,
+     "status": "verified",
+     "source_ids": [
+      "src-susu-kcp-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 24.03.01, конкурс main.",
+     "kind": "planned",
+     "method": "Колонка основных мест опубликованного плана, без квот.",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "id": "comp-susu-24-03-01-main-2026-paid",
+   "year": 2026,
+   "basis": "paid",
+   "scope": "direction",
+   "cohort": "general_ege",
+   "campus_id": "campus-susu-chelyabinsk",
+   "requirements": {
+    "exam_combinations": {
+     "value": [
+      [
+       "rus",
+       "math",
+       "inf"
+      ],
+      [
+       "rus",
+       "math",
+       "phys"
+      ],
+      [
+       "rus",
+       "math",
+       "chem"
+      ]
+     ],
+     "status": "verified",
+     "source_ids": [
+      "src-susu-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 24.03.01, конкурс main.",
+     "year": 2026
+    },
+    "min_scores": {
+     "value": {
+      "rus": 40,
+      "math": 40,
+      "inf": 46,
+      "phys": 41,
+      "chem": 40
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-susu-min-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 24.03.01, конкурс main.",
+     "year": 2026
+    },
+    "dvi": {
+     "value": {
+      "required": false
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-susu-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 24.03.01, конкурс main.",
+     "year": 2026
+    }
+   },
+   "places": {
+    "planned": {
+     "value": 5,
+     "status": "verified",
+     "source_ids": [
+      "src-susu-kcp-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 24.03.01, конкурс main.",
+     "kind": "planned",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "id": "comp-susu-24-03-04-main-2026-budget",
+   "year": 2026,
+   "basis": "budget",
+   "scope": "direction",
+   "cohort": "general_ege",
+   "campus_id": "campus-susu-chelyabinsk",
+   "requirements": {
+    "exam_combinations": {
+     "value": [
+      [
+       "rus",
+       "math",
+       "inf"
+      ],
+      [
+       "rus",
+       "math",
+       "phys"
+      ],
+      [
+       "rus",
+       "math",
+       "chem"
+      ]
+     ],
+     "status": "verified",
+     "source_ids": [
+      "src-susu-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 24.03.04, конкурс main.",
+     "year": 2026
+    },
+    "min_scores": {
+     "value": {
+      "rus": 40,
+      "math": 40,
+      "inf": 46,
+      "phys": 41,
+      "chem": 40
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-susu-min-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 24.03.04, конкурс main.",
+     "year": 2026
+    },
+    "dvi": {
+     "value": {
+      "required": false
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-susu-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 24.03.04, конкурс main.",
+     "year": 2026
+    }
+   },
+   "places": {
+    "kcp_total": {
+     "value": 28,
+     "status": "verified",
+     "source_ids": [
+      "src-susu-kcp-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 24.03.04, конкурс main.",
+     "kind": "planned",
+     "year": 2026
+    },
+    "open_competition": {
+     "value": 20,
+     "status": "verified",
+     "source_ids": [
+      "src-susu-kcp-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 24.03.04, конкурс main.",
+     "kind": "planned",
+     "method": "Колонка основных мест опубликованного плана, без квот.",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "id": "comp-susu-24-03-04-main-2026-paid",
+   "year": 2026,
+   "basis": "paid",
+   "scope": "direction",
+   "cohort": "general_ege",
+   "campus_id": "campus-susu-chelyabinsk",
+   "requirements": {
+    "exam_combinations": {
+     "value": [
+      [
+       "rus",
+       "math",
+       "inf"
+      ],
+      [
+       "rus",
+       "math",
+       "phys"
+      ],
+      [
+       "rus",
+       "math",
+       "chem"
+      ]
+     ],
+     "status": "verified",
+     "source_ids": [
+      "src-susu-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 24.03.04, конкурс main.",
+     "year": 2026
+    },
+    "min_scores": {
+     "value": {
+      "rus": 40,
+      "math": 40,
+      "inf": 46,
+      "phys": 41,
+      "chem": 40
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-susu-min-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 24.03.04, конкурс main.",
+     "year": 2026
+    },
+    "dvi": {
+     "value": {
+      "required": false
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-susu-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 24.03.04, конкурс main.",
+     "year": 2026
+    }
+   },
+   "places": {
+    "planned": {
+     "value": 5,
+     "status": "verified",
+     "source_ids": [
+      "src-susu-kcp-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 24.03.04, конкурс main.",
+     "kind": "planned",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "id": "comp-susu-24-05-01-main-2026-budget",
+   "year": 2026,
+   "basis": "budget",
+   "scope": "direction",
+   "cohort": "general_ege",
+   "campus_id": "campus-susu-chelyabinsk",
+   "requirements": {
+    "exam_combinations": {
+     "value": [
+      [
+       "rus",
+       "math",
+       "inf"
+      ],
+      [
+       "rus",
+       "math",
+       "phys"
+      ],
+      [
+       "rus",
+       "math",
+       "chem"
+      ]
+     ],
+     "status": "verified",
+     "source_ids": [
+      "src-susu-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 24.05.01, конкурс main.",
+     "year": 2026
+    },
+    "min_scores": {
+     "value": {
+      "rus": 40,
+      "math": 40,
+      "inf": 46,
+      "phys": 41,
+      "chem": 40
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-susu-min-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 24.05.01, конкурс main.",
+     "year": 2026
+    },
+    "dvi": {
+     "value": {
+      "required": false
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-susu-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 24.05.01, конкурс main.",
+     "year": 2026
+    }
+   },
+   "places": {
+    "kcp_total": {
+     "value": 14,
+     "status": "verified",
+     "source_ids": [
+      "src-susu-kcp-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 24.05.01, конкурс main.",
+     "kind": "planned",
+     "year": 2026
+    },
+    "open_competition": {
+     "value": 0,
+     "status": "verified",
+     "source_ids": [
+      "src-susu-kcp-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 24.05.01, конкурс main.",
+     "kind": "planned",
+     "method": "Колонка основных мест опубликованного плана, без квот.",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "id": "comp-susu-24-05-01-main-2026-paid",
+   "year": 2026,
+   "basis": "paid",
+   "scope": "direction",
+   "cohort": "general_ege",
+   "campus_id": "campus-susu-chelyabinsk",
+   "requirements": {
+    "exam_combinations": {
+     "value": [
+      [
+       "rus",
+       "math",
+       "inf"
+      ],
+      [
+       "rus",
+       "math",
+       "phys"
+      ],
+      [
+       "rus",
+       "math",
+       "chem"
+      ]
+     ],
+     "status": "verified",
+     "source_ids": [
+      "src-susu-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 24.05.01, конкурс main.",
+     "year": 2026
+    },
+    "min_scores": {
+     "value": {
+      "rus": 40,
+      "math": 40,
+      "inf": 46,
+      "phys": 41,
+      "chem": 40
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-susu-min-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 24.05.01, конкурс main.",
+     "year": 2026
+    },
+    "dvi": {
+     "value": {
+      "required": false
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-susu-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 24.05.01, конкурс main.",
+     "year": 2026
+    }
+   },
+   "places": {
+    "planned": {
+     "value": 5,
+     "status": "verified",
+     "source_ids": [
+      "src-susu-kcp-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 24.05.01, конкурс main.",
+     "kind": "planned",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "id": "comp-susu-24-05-02-main-2026-budget",
+   "year": 2026,
+   "basis": "budget",
+   "scope": "direction",
+   "cohort": "general_ege",
+   "campus_id": "campus-susu-chelyabinsk",
+   "requirements": {
+    "exam_combinations": {
+     "value": [
+      [
+       "rus",
+       "math",
+       "inf"
+      ],
+      [
+       "rus",
+       "math",
+       "phys"
+      ],
+      [
+       "rus",
+       "math",
+       "chem"
+      ]
+     ],
+     "status": "verified",
+     "source_ids": [
+      "src-susu-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 24.05.02, конкурс main.",
+     "year": 2026
+    },
+    "min_scores": {
+     "value": {
+      "rus": 40,
+      "math": 40,
+      "inf": 46,
+      "phys": 41,
+      "chem": 40
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-susu-min-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 24.05.02, конкурс main.",
+     "year": 2026
+    },
+    "dvi": {
+     "value": {
+      "required": false
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-susu-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 24.05.02, конкурс main.",
+     "year": 2026
+    }
+   },
+   "places": {
+    "kcp_total": {
+     "value": 15,
+     "status": "verified",
+     "source_ids": [
+      "src-susu-kcp-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 24.05.02, конкурс main.",
+     "kind": "planned",
+     "year": 2026
+    },
+    "open_competition": {
+     "value": 1,
+     "status": "verified",
+     "source_ids": [
+      "src-susu-kcp-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 24.05.02, конкурс main.",
+     "kind": "planned",
+     "method": "Колонка основных мест опубликованного плана, без квот.",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "id": "comp-susu-24-05-02-main-2026-paid",
+   "year": 2026,
+   "basis": "paid",
+   "scope": "direction",
+   "cohort": "general_ege",
+   "campus_id": "campus-susu-chelyabinsk",
+   "requirements": {
+    "exam_combinations": {
+     "value": [
+      [
+       "rus",
+       "math",
+       "inf"
+      ],
+      [
+       "rus",
+       "math",
+       "phys"
+      ],
+      [
+       "rus",
+       "math",
+       "chem"
+      ]
+     ],
+     "status": "verified",
+     "source_ids": [
+      "src-susu-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 24.05.02, конкурс main.",
+     "year": 2026
+    },
+    "min_scores": {
+     "value": {
+      "rus": 40,
+      "math": 40,
+      "inf": 46,
+      "phys": 41,
+      "chem": 40
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-susu-min-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 24.05.02, конкурс main.",
+     "year": 2026
+    },
+    "dvi": {
+     "value": {
+      "required": false
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-susu-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 24.05.02, конкурс main.",
+     "year": 2026
+    }
+   },
+   "places": {
+    "planned": {
+     "value": 5,
+     "status": "verified",
+     "source_ids": [
+      "src-susu-kcp-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 24.05.02, конкурс main.",
+     "kind": "planned",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "id": "comp-susu-24-05-06-main-2026-budget",
+   "year": 2026,
+   "basis": "budget",
+   "scope": "direction",
+   "cohort": "general_ege",
+   "campus_id": "campus-susu-chelyabinsk",
+   "requirements": {
+    "exam_combinations": {
+     "value": [
+      [
+       "rus",
+       "math",
+       "inf"
+      ],
+      [
+       "rus",
+       "math",
+       "phys"
+      ],
+      [
+       "rus",
+       "math",
+       "chem"
+      ]
+     ],
+     "status": "verified",
+     "source_ids": [
+      "src-susu-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 24.05.06, конкурс main.",
+     "year": 2026
+    },
+    "min_scores": {
+     "value": {
+      "rus": 40,
+      "math": 40,
+      "inf": 46,
+      "phys": 41,
+      "chem": 40
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-susu-min-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 24.05.06, конкурс main.",
+     "year": 2026
+    },
+    "dvi": {
+     "value": {
+      "required": false
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-susu-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 24.05.06, конкурс main.",
+     "year": 2026
+    }
+   },
+   "places": {
+    "kcp_total": {
+     "value": 13,
+     "status": "verified",
+     "source_ids": [
+      "src-susu-kcp-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 24.05.06, конкурс main.",
+     "kind": "planned",
+     "year": 2026
+    },
+    "open_competition": {
+     "value": 8,
+     "status": "verified",
+     "source_ids": [
+      "src-susu-kcp-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 24.05.06, конкурс main.",
+     "kind": "planned",
+     "method": "Колонка основных мест опубликованного плана, без квот.",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "id": "comp-susu-24-05-06-main-2026-paid",
+   "year": 2026,
+   "basis": "paid",
+   "scope": "direction",
+   "cohort": "general_ege",
+   "campus_id": "campus-susu-chelyabinsk",
+   "requirements": {
+    "exam_combinations": {
+     "value": [
+      [
+       "rus",
+       "math",
+       "inf"
+      ],
+      [
+       "rus",
+       "math",
+       "phys"
+      ],
+      [
+       "rus",
+       "math",
+       "chem"
+      ]
+     ],
+     "status": "verified",
+     "source_ids": [
+      "src-susu-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 24.05.06, конкурс main.",
+     "year": 2026
+    },
+    "min_scores": {
+     "value": {
+      "rus": 40,
+      "math": 40,
+      "inf": 46,
+      "phys": 41,
+      "chem": 40
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-susu-min-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 24.05.06, конкурс main.",
+     "year": 2026
+    },
+    "dvi": {
+     "value": {
+      "required": false
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-susu-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 24.05.06, конкурс main.",
+     "year": 2026
+    }
+   },
+   "places": {
+    "planned": {
+     "value": 10,
+     "status": "verified",
+     "source_ids": [
+      "src-susu-kcp-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 24.05.06, конкурс main.",
+     "kind": "planned",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "id": "comp-susu-27-03-04-main-2026-budget",
+   "year": 2026,
+   "basis": "budget",
+   "scope": "direction",
+   "cohort": "general_ege",
+   "campus_id": "campus-susu-chelyabinsk",
+   "requirements": {
+    "exam_combinations": {
+     "value": [
+      [
+       "rus",
+       "math",
+       "inf"
+      ],
+      [
+       "rus",
+       "math",
+       "phys"
+      ],
+      [
+       "rus",
+       "math",
+       "chem"
+      ]
+     ],
+     "status": "verified",
+     "source_ids": [
+      "src-susu-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 27.03.04, конкурс main.",
+     "year": 2026
+    },
+    "min_scores": {
+     "value": {
+      "rus": 40,
+      "math": 40,
+      "inf": 46,
+      "phys": 41,
+      "chem": 40
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-susu-min-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 27.03.04, конкурс main.",
+     "year": 2026
+    },
+    "dvi": {
+     "value": {
+      "required": false
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-susu-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 27.03.04, конкурс main.",
+     "year": 2026
+    }
+   },
+   "places": {
+    "kcp_total": {
+     "value": 24,
+     "status": "verified",
+     "source_ids": [
+      "src-susu-kcp-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 27.03.04, конкурс main.",
+     "kind": "planned",
+     "year": 2026
+    },
+    "open_competition": {
+     "value": 10,
+     "status": "verified",
+     "source_ids": [
+      "src-susu-kcp-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 27.03.04, конкурс main.",
+     "kind": "planned",
+     "method": "Колонка основных мест опубликованного плана, без квот.",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "id": "comp-susu-27-03-04-main-2026-paid",
+   "year": 2026,
+   "basis": "paid",
+   "scope": "direction",
+   "cohort": "general_ege",
+   "campus_id": "campus-susu-chelyabinsk",
+   "requirements": {
+    "exam_combinations": {
+     "value": [
+      [
+       "rus",
+       "math",
+       "inf"
+      ],
+      [
+       "rus",
+       "math",
+       "phys"
+      ],
+      [
+       "rus",
+       "math",
+       "chem"
+      ]
+     ],
+     "status": "verified",
+     "source_ids": [
+      "src-susu-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 27.03.04, конкурс main.",
+     "year": 2026
+    },
+    "min_scores": {
+     "value": {
+      "rus": 40,
+      "math": 40,
+      "inf": 46,
+      "phys": 41,
+      "chem": 40
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-susu-min-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 27.03.04, конкурс main.",
+     "year": 2026
+    },
+    "dvi": {
+     "value": {
+      "required": false
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-susu-exams-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 27.03.04, конкурс main.",
+     "year": 2026
+    }
+   },
+   "places": {
+    "planned": {
+     "value": 15,
+     "status": "verified",
+     "source_ids": [
+      "src-susu-kcp-2026"
+     ],
+     "checked_at": "2026-12-12",
+     "evidence": "Кампания 2026, очная форма, головной вуз, 27.03.04, конкурс main.",
      "kind": "planned",
      "year": 2026
     }
@@ -169231,6 +174759,46 @@
    "checked_at": "2026-12-12"
   },
   {
+   "id": "src-susu-regional-2026-admissions",
+   "title": "Приёмная комиссия",
+   "url": "https://abit.susu.ru/",
+   "publisher": "ЮУрГУ",
+   "type": "official_web_page",
+   "checked_at": "2026-12-12"
+  },
+  {
+   "id": "src-susu-rating-2026-167",
+   "title": "Бюджетный конкурс: список абитуриентов ЮУрГУ",
+   "url": "https://abit.susu.ru/rating/?id=167&type=yellow",
+   "publisher": "ЮУрГУ",
+   "type": "official_web_page",
+   "checked_at": "2026-12-12"
+  },
+  {
+   "id": "src-susu-rating-2026-174",
+   "title": "Бюджетный конкурс: список абитуриентов ЮУрГУ",
+   "url": "https://abit.susu.ru/rating/?id=174&type=yellow",
+   "publisher": "ЮУрГУ",
+   "type": "official_web_page",
+   "checked_at": "2026-12-12"
+  },
+  {
+   "id": "src-susu-rating-2026-184",
+   "title": "Бюджетный конкурс: список абитуриентов ЮУрГУ",
+   "url": "https://abit.susu.ru/rating/?id=184&type=yellow",
+   "publisher": "ЮУрГУ",
+   "type": "official_web_page",
+   "checked_at": "2026-12-12"
+  },
+  {
+   "id": "src-susu-rating-2026-185",
+   "title": "Бюджетный конкурс: список абитуриентов ЮУрГУ",
+   "url": "https://abit.susu.ru/rating/?id=185&type=yellow",
+   "publisher": "ЮУрГУ",
+   "type": "official_web_page",
+   "checked_at": "2026-12-12"
+  },
+  {
    "id": "src-nntu-enrolled-2026-regional",
    "title": "Сведения о зачислении НГТУ за 2026 год",
    "url": "https://abitinfo.nntu.ru/bak/spisok_zach/",
@@ -169511,6 +175079,39 @@
    "section": "стр. 1–2, 4–5; столбец «Очная форма обучения»",
    "period": "2026",
    "published_at": "2026-04-15",
+   "checked_at": "2026-12-12"
+  },
+  {
+   "id": "src-susu-kcp-2026",
+   "title": "Контрольные цифры приема на 2026/27 учебный год",
+   "type": "official_web_page",
+   "url": "https://abit.susu.ru/kcp-2026-27/",
+   "publisher": "ЮУрГУ, приёмная комиссия",
+   "section": "вкладка «Бакалавриат и специалитет», строки с формой «очная»",
+   "period": "2026",
+   "published_at": null,
+   "checked_at": "2026-12-12"
+  },
+  {
+   "id": "src-susu-exams-2026",
+   "title": "Перечень вступительных испытаний при приеме на обучение по образовательным программам бакалавриата, программам специалитета на 2026/2027 учебный год",
+   "type": "official_web_page",
+   "url": "https://abit.susu.ru/perechen-vi/",
+   "publisher": "ЮУрГУ, приёмная комиссия",
+   "section": "таблица «Перечень вступительных испытаний» (Код | Направление подготовки | Раздел 1 | Раздел 2. ВИ-2 | Раздел 2. ВИ-3)",
+   "period": "2026",
+   "published_at": null,
+   "checked_at": "2026-12-12"
+  },
+  {
+   "id": "src-susu-min-2026",
+   "title": "Баллы по вступительным испытаниям для поступления на бюджетные места и места с оплатой стоимости обучения (2026 год)",
+   "type": "official_web_page",
+   "url": "https://abit.susu.ru/minimalnye-bally/",
+   "publisher": "ЮУрГУ, приёмная комиссия",
+   "section": "таблица «Предмет | Минимальные баллы | Максимальный балл»",
+   "period": "2026",
+   "published_at": null,
    "checked_at": "2026-12-12"
   },
   {
