@@ -23,6 +23,8 @@ const disciplines = copy(record.disciplines) ?? [];
 const roles = copy(record.graduate_roles) ?? [];
 const summary = copy(record.short_description);
 const description = copy(record.long_description);
+const admissionNote = confirmed(record.admission_note);
+const profileChoice = confirmed(record.profile_choice) ?? (program.profileAfterAdmission ? 'Профиль выбирают после зачисления.' : null);
 const searchDescription = program.name + ' (' + program.code + '), ' + university.short_name + ', ' + program.city + '. ' + (summary ?? 'Условия поступления, баллы и места.');
 const similar = [...new Set<string>(record.similar_option_ids ?? [])].flatMap(id => {
   const match = programById.get(id);
@@ -35,10 +37,8 @@ const budgetScore = confirmed(budget?.score);
 const budgetScale = scoreScale(budget?.score);
 const budgetPlaces = confirmed(budget?.places);
 const cost = priceText(paid?.price);
-const scoreHistory = program.admissions.filter(item => item.history.some(entry => {
-  const score = entry.results?.pass_score;
-  return score != null;
-}));
+const scoreHistory = program.admissions.filter(item => item.history.some(entry =>
+  entry.results?.pass_score != null || entry.results?.reference_score != null));
 const examSets = program.admissions.map(item => item.combinations);
 const examKey = (sets: string[][]) => sets.map(combo => [...combo].sort().join(',')).sort().join('|');
 const firstExamSet = examSets[0];
@@ -79,6 +79,7 @@ const programSchema = summary || description ? {
   </dl>}
   <section id="conditions" class="program-section" aria-labelledby="conditions-title">
     <h2 id="conditions-title">Условия поступления</h2>
+    {admissionNote && <p class="meta">{admissionNote}</p>}
     {sharedExamSets && <div class="exam-summary shared-exams">
       <p class="meta">{sharedExamSets.length > 1 ? 'Для бюджета и платного подойдёт любой из этих наборов ЕГЭ' : 'ЕГЭ для бюджета и платного'}</p>
       <ul>{sharedExamSets.map(combo => <li>{combo.map(subjectName).join(' + ')}</li>)}</ul>
@@ -111,11 +112,11 @@ const programSchema = summary || description ? {
     <p class="score-explainer meta">Это результаты прошлых приёмных кампаний. Минимальные баллы для участия в конкурсе указаны в <a href="#conditions">условиях поступления</a>.</p>
     <div class:list={['detail-grid', { 'single-detail': scoreHistory.length === 1 }]}>{scoreHistory.map(item => <ScoreHistory item={item} />)}</div>
   </section>}
-  {(studyDescription || program.profileAfterAdmission || disciplines.length > 0 || roles.length > 0) && (
+  {(studyDescription || profileChoice || disciplines.length > 0 || roles.length > 0) && (
     <section id="study" class="program-section study-section">
       <h2>Что изучают</h2>
       {studyDescription && <p>{studyDescription}</p>}
-      {program.profileAfterAdmission && <p>Профиль выбирают после зачисления.</p>}
+      {profileChoice && <p>{profileChoice}</p>}
       <div class="description-grid">
         {disciplines.length > 0 && <div><h3>Дисциплины</h3><ul class="plain-list">{disciplines.map(item => <li>{item}</li>)}</ul></div>}
         {roles.length > 0 && <div><h3>Кем можно работать</h3><ul class="plain-list">{roles.map(item => <li>{item}</li>)}</ul></div>}

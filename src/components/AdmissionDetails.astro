@@ -36,7 +36,7 @@ const priceSources = sourceLinks([price]);
     <h4>{basis === 'budget' ? 'Бюджетные места' : 'План платных мест'}</h4>
     {seats !== null ? (
       <p><strong class="metric">{number.format(seats)}</strong>{basis === 'budget' && <span class="meta"> · всего, включая квоты</span>}</p>
-    ) : <p class="meta">{places?.status === 'conflict' ? 'В официальных источниках указаны разные значения.' : 'Подтверждённое число мест отсутствует.'}</p>}
+    ) : openSeats === null && <p class="meta">{places?.status === 'conflict' ? 'В официальных источниках указаны разные значения.' : 'Подтверждённое число мест отсутствует.'}</p>}
     {seats !== null && current.scope !== 'program' && <p class="meta">Места указаны на весь конкурс.</p>}
     {openSeats !== null && <p class="meta">Мест основного конкурса: {number.format(openSeats)}.</p>}
     {seatSources.length > 0 && <div class="fact-sources">{seatSources.map(source => <a class="source" href={source.href}>{source.name}</a>)}</div>}
