@@ -29,7 +29,7 @@ type Competition = {
   scope: string;
   cohort: string;
   requirements?: Requirements;
-  results?: { pass_score?: Fact<number> };
+  results?: { pass_score?: Fact<number>; reference_score?: Fact<number> & { label?: string } };
   places?: { kcp_total?: Fact<number>; open_competition?: Fact<number>; planned?: Fact<number> };
   cost?: { price?: Fact<number> };
 };
@@ -42,6 +42,8 @@ type RecordOfProgram = {
   level: string;
   url: Fact<string>;
   short_description?: Fact<string>;
+  admission_note?: Fact<string>;
+  profile_choice?: Fact<string>;
   long_description?: Fact<string>;
   disciplines?: Fact<string[]>;
   graduate_roles?: Fact<string[]>;
@@ -202,7 +204,7 @@ function makeProgram(option: Option) {
     unit: option.selection_unit_id, city, university, record, admissions, campus,
     name: displayProgramName(record, university.id), code: record.direction_code,
     profileAfterAdmission: option.profile_after_admission === true,
-    level: record.level === 'specialist' ? 'Специалитет' : 'Бакалавриат',
+    level: ({ specialist: 'Специалитет', basic_higher: 'Базовое высшее образование' } as Record<string, string>)[record.level] ?? 'Бакалавриат',
   };
 }
 
