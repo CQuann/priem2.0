@@ -1,0 +1,32 @@
+---
+import { metricsEnabled } from '../data/site';
+---
+{metricsEnabled && (
+  <>
+    <button class="text-button" type="button" data-analytics-settings hidden>Настройки аналитики</button>
+    <aside class="analytics-preference panel" aria-label="Аналитика посещений" data-analytics-preference hidden>
+      <p>Яндекс Метрика помогает понять, как пользуются каталогом. Аналитика включается с твоего согласия. <a href="/privacy/#analytics">Как это работает</a></p>
+      <div>
+        <button class="button primary" type="button" data-analytics-choice="allow">Разрешить аналитику</button>
+        <button class="button secondary" type="button" data-analytics-choice="deny">Отклонить</button>
+      </div>
+    </aside>
+    <script>
+      import { setupAnalytics } from '../data/analytics';
+      setupAnalytics();
+    </script>
+  </>
+)}
+<style>
+  .analytics-preference {
+    position: fixed;
+    z-index: 20;
+    inset: auto 1rem 1rem;
+    max-width: 39rem;
+    margin-inline: auto;
+    padding: 1rem;
+    box-shadow: 0 4px 20px #14213824;
+  }
+  .analytics-preference p { margin: 0 0 .75rem; }
+  .analytics-preference > div { display: flex; flex-wrap: wrap; gap: .5rem; }
+</style>

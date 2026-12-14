@@ -27,7 +27,7 @@ const options = program.admissions.flatMap(item => {
 {options.length > 0 && <section id="comparison" class="program-section" aria-labelledby="comparison-title">
   <h2 id="comparison-title">Сравни свои баллы</h2>
   <p class="meta">Сверь минимумы и сравни сумму с проходным за {referenceYear} год. Это ориентир. Результат нового конкурса зависит от баллов участников и числа мест.</p>
-  <form class="panel comparison" data-options={JSON.stringify(options)} data-year={referenceYear} autocomplete="off">
+  <form class="panel comparison ym-disable-keys ym-hide-content" data-options={JSON.stringify(options)} data-year={referenceYear} autocomplete="off">
     <fieldset disabled>
       <legend>Баллы по экзаменам</legend>
       <div class="form-grid comparison-choices">

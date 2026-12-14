@@ -15,6 +15,7 @@ jobs:
     env:
       ASTRO_TELEMETRY_DISABLED: '1'
       PUBLIC_SITE_URL: https://edu-traektoria.online
+      PUBLIC_METRIKA_ENABLED: ${{ github.ref == 'refs/heads/main' && vars.PUBLIC_METRIKA_DISABLED != 'true' }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -27,6 +28,7 @@ jobs:
         run: |
           set -e
           test -s dist/index.html
+          test -s dist/privacy/index.html
           test -s dist/404.html
           test -s dist/robots.txt
           test -s dist/sitemap.xml
@@ -101,7 +103,7 @@ jobs:
 
           umask 022
           unzip -q "$stage/site.zip" -d "$stage/dist"
-          for file in index.html 404.html robots.txt sitemap.xml .htaccess; do
+          for file in index.html privacy/index.html 404.html robots.txt sitemap.xml .htaccess; do
             test -s "$stage/dist/$file"
           done
 
@@ -112,7 +114,7 @@ jobs:
 
           umask 022
           cp -R "$stage/dist/." "$site/"
-          for file in index.html 404.html robots.txt sitemap.xml .htaccess; do
+          for file in index.html privacy/index.html 404.html robots.txt sitemap.xml .htaccess; do
             cmp "$stage/dist/$file" "$site/$file"
           done
           echo 'SprintHost files match the build ZIP.'
@@ -124,3 +126,16 @@ jobs:
             -o StrictHostKeyChecking=yes -o "UserKnownHostsFile=$known_hosts" \
             "${SPRINTHOST_USER:?Missing SSH user}@${SPRINTHOST_HOST:?Missing SSH host}" \
             "$deploy_script" < "${archives[0]}"
+
+          verify_dir=$(mktemp -d "$RUNNER_TEMP/priem2-http.XXXXXXXX")
+          for file in index.html privacy/index.html sitemap.xml; do
+            echo "Checking public $file"
+            route=${file%index.html}
+            curl --fail --silent --show-error --retry 2 --connect-timeout 8 --max-time 20 \
+              "https://edu-traektoria.online/${route}?release=$GITHUB_SHA" -o "$verify_dir/response"
+            unzip -p "${archives[0]}" "$file" | cmp - "$verify_dir/response"
+          done
+          status=$(curl --silent --show-error --connect-timeout 8 --max-time 20 \
+            -o /dev/null -w '%{http_code}' "https://edu-traektoria.online/priem2-missing-$GITHUB_SHA/")
+          test "$status" = 404
+          echo 'Public homepage, privacy page and sitemap match the build. Missing route returns 404.'
