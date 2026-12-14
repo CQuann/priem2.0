@@ -168,7 +168,7 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
   }
 
   function formatSubjects(subjects: string[]) {
-    return subjects.map(subject => subjectNames.get(subject) ?? subject).join(', ');
+    return subjects.map(subject => subjectNames.get(subject) ?? subject).join(' + ');
   }
 
   function updateResults(updateAddress = true) {
@@ -201,18 +201,17 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
 
       const best = options[0];
       if (!best) continue;
+      const relevant = options.filter(option => compareMatches(best, option) === 0
+        && option.missing.every(subject => best.missing.includes(subject)));
       for (const tag of card.tags) {
-        tag.hidden = !options.some(option => option.kind === best.kind && option.choice.basis === tag.dataset.basisTag
-          && (best.kind === 'exact' || (option.missing.length === best.missing.length
-            && option.missing.every(subject => best.missing.includes(subject)))));
+        tag.hidden = !relevant.some(option => option.choice.basis === tag.dataset.basisTag);
       }
 
       card.note.hidden = best.kind === 'exact';
-      card.note.textContent = best.anotherMissing
-        ? 'Можно добавить: ' + formatSubjects(best.missing) + ' или ' + formatSubjects(best.anotherMissing)
-        : 'Нужно добавить: ' + formatSubjects(best.missing);
+      card.note.textContent = 'Не хватает — ' + formatSubjects(best.missing)
+        + (best.anotherMissing ? ' или ' + formatSubjects(best.anotherMissing) : '');
       if (card.examPreview) {
-        const applicable = options.filter(option => compareMatches(best, option) === 0).map(option => ({
+        const applicable = relevant.map(option => ({
           ...option.choice,
           combos: chosen.size ? option.choice.combos.filter(combo => {
             const candidate = matchChoice({ ...option.choice, combos: [combo] }, chosen, basis.value);
@@ -230,13 +229,13 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
             label.textContent = row.label;
             const subjects = document.createElement('p');
             row.subjects.forEach((id, i) => {
+              const name = document.createElement('strong');
               if (i) {
                 const separator = document.createElement('span');
                 separator.textContent = row.alternative ? ' или ' : ' + ';
-                subjects.append(separator);
+                name.append(separator);
               }
-              const name = document.createElement('strong');
-              name.textContent = subjectNames.get(id) ?? id;
+              name.append(subjectNames.get(id) ?? id);
               subjects.append(name);
             });
             line.append(label, subjects);
@@ -286,11 +285,13 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
   });
   form.addEventListener('reset', event => {
     event.preventDefault();
+    const fromEmpty = empty.contains(document.activeElement);
     for (const field of subjectFields) field.checked = false;
     dvi.checked = false;
     form.querySelector('details')!.open = false;
     city.value = basis.value = query.value = '';
     updateResults();
+    if (fromEmpty) query.focus();
   });
   window.addEventListener('pageshow', event => {
     if (!event.persisted && !document.activeElement?.closest('#selection')) {

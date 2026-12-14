@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import ComparePrograms from '../components/ComparePrograms.astro';
 import Analytics from '../components/Analytics.astro';
 import { feedbackUrl, projectEmail, siteUrl, structuredJson } from '../data/site';
 
@@ -57,6 +58,7 @@ const website = canonical && pathname === '/' ? {
       </div>
     </header>
     <main id="main-content" tabindex="-1" class="shell"><slot /></main>
+    <ComparePrograms />
     <footer class="shell site-footer">
       <a href="/" class="footer-brand">Приём 2.0</a>
       <nav aria-label="О проекте">

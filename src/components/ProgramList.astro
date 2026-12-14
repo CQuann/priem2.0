@@ -33,7 +33,7 @@ const { items = programs, filterable = false, selectedSubjects }: { items?: Prog
         <div class="result-exams" data-exam-preview={filterable || undefined} hidden={!preview.length}>
           {preview.map(row => <div>
             <span>{row.label}</span>
-            <p>{row.subjects.map((id, i) => <>{i > 0 && <span>{row.alternative ? ' или ' : ' + '}</span>}<strong>{subjectName(id)}</strong></>)}</p>
+            <p>{row.subjects.map((id, i) => <strong>{i > 0 && <span>{row.alternative ? 'или ' : '+ '}</span>}{subjectName(id)}</strong>)}</p>
           </div>)}
         </div>
         {filterable && <p class="match-note" data-match-note hidden></p>}
@@ -49,10 +49,11 @@ const { items = programs, filterable = false, selectedSubjects }: { items?: Prog
             </div>}
             {price && <div data-basis-tag={filterable ? 'paid' : undefined}><dt>Стоимость</dt><dd>{price}</dd></div>}
           </dl>
+          {shared && <span class="competition-note" data-basis-tag={filterable ? 'budget' : undefined}>
+            {budget.current.scope === 'direction' ? 'Общий конкурс по направлению' : 'Общий конкурс по группе направлений'}
+          </span>}
           <div class="card-end">
-            {shared && <span data-basis-tag={filterable ? 'budget' : undefined}>
-              {budget.current.scope === 'direction' ? 'Общий конкурс по направлению' : 'Общий конкурс по группе направлений'}
-            </span>}
+            <button type="button" class="compare-toggle" data-compare={program.route} aria-label={'Сравнить — ' + program.university.short_name + ', ' + program.name} hidden></button>
             <span>О программе</span>
           </div>
         </div>

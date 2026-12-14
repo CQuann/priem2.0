@@ -54,7 +54,7 @@ function examRows(combos: string[][], basis: string): ExamRow[] {
       { label: label('Один на выбор'), subjects: combos.map(combo => combo.find(id => !common.includes(id))!), alternative: true },
     ];
   }
-  return combos.map((subjects, i) => ({ label: label(others.length ? 'Набор ' + (i + 1) : 'ЕГЭ'), subjects, alternative: false }));
+  return combos.map((subjects, i) => ({ label: label(others.length ? 'Набор ' + (i + 1) : 'Предметы ЕГЭ'), subjects, alternative: false }));
 }
 
 export type SubjectMatch = {

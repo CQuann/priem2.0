@@ -21,6 +21,7 @@
 | Область | Где смотреть |
 | --- | --- |
 | Главная, подбор, фильтры, состояние интерфейса | [src/pages/index.astro](../../src/pages/index.astro), [src/data/selection.ts](../../src/data/selection.ts) |
+| Сравнение программ | [ComparePrograms.astro](../../src/components/ComparePrograms.astro) и [compare.json.ts](../../src/pages/compare.json.ts) формируют список во вкладке и сводку из опубликованных программ |
 | Личные даты и экспорт календаря | [calendar.astro](../../src/pages/calendar.astro), [calendar-export.ts](../../src/data/calendar-export.ts) |
 | Условия общежитий | Краткие формулировки в [housing.ts](../../src/data/housing.ts) сверять при изменении campus.dormitory и подтверждающих источников |
 | Вузы, карточки, условия и история | [src/pages/vuz](../../src/pages/vuz), [src/components](../../src/components) |
