@@ -23,9 +23,9 @@ const links = [...new Map(items.flatMap(item => {
     <p class="eyebrow">{cities.join(' · ')}</p>
     <h1>{university.short_name}</h1>
     {university.full_name !== university.short_name && <p>{university.full_name}</p>}
-    {links.length > 0 && <div class="university-links">{links.map(([url, city]) =>
+    <div class="university-links"><a class="button primary" href="#university-programs">К программам · {items.length}</a>{links.map(([url, city]) =>
       <a class="button secondary" href={url} data-analytics-goal="university_outbound">{links.length > 1 ? 'Приёмная комиссия · ' + city : 'Приёмная комиссия'}</a>
-    )}</div>}
+    )}</div>
   </section>
   {campuses.length > 0 && <section class="program-section" aria-labelledby="university-guide">
     <h2 id="university-guide">Подготовка к поступлению</h2>
@@ -48,6 +48,7 @@ const links = [...new Map(items.flatMap(item => {
 </Layout>
 
 <style>
+  #university-programs { scroll-margin-block: 1rem; }
   .university-links {
     display: flex;
     flex-wrap: wrap;

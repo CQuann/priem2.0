@@ -1,7 +1,7 @@
 import catalogData from './catalog.json';
 import landingData from './landing-pages.json';
 import { examCombinations, type Choice } from './selection';
-import { universityNames } from './university-names';
+import { universityNames, universityTitle } from './university-names';
 
 export type Fact<T> = {
   value: T | null;
@@ -87,7 +87,7 @@ const programsById = new Map((catalogData.programs as RecordOfProgram[]).map(rec
 const competitionsById = new Map((catalogData.competitions as Competition[]).map(record => [record.id, record]));
 const citiesById = new Map(catalogData.cities.map(record => [record.id, record.name]));
 const universitiesById = new Map(catalogData.universities.map(record => {
-  const [short_name, full_name] = universityNames[record.id] ?? [record.short_name, record.full_name];
+  const [short_name, full_name] = universityNames[record.id] ?? [universityTitle(record.short_name), universityTitle(record.full_name)];
   return [record.id, { ...record, short_name, full_name, source_short_name: record.short_name }];
 }));
 const campusesById = new Map((catalogData.campuses as Campus[]).map(record => [record.id, record]));

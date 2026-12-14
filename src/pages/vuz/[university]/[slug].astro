@@ -7,7 +7,7 @@ import CampusGuide from '../../../components/CampusGuide.astro';
 import ScoreComparison from '../../../components/ScoreComparison.astro';
 import ScoreHistory from '../../../components/ScoreHistory.astro';
 import {
-  basisNames, checkedAt, confirmed, copy, landings, missingScore, number, priceText, programById, programs,
+  basisNames, confirmed, copy, landings, missingScore, number, priceText, programById, programs,
   publicUrl, referenceYear, scopeLabel, scoreScale, scoreText, targetYear, universityPath, type Program,
 } from '../../../data/catalog';
 import { siteUrl } from '../../../data/site';
@@ -25,7 +25,7 @@ const roles = copy(record.graduate_roles) ?? [];
 const summary = copy(record.short_description);
 const description = copy(record.long_description);
 const admissionNote = confirmed(record.admission_note);
-const profileChoice = confirmed(record.profile_choice) ?? (program.profileAfterAdmission ? 'Профиль выбирают после зачисления.' : null);
+const profileChoice = confirmed(record.profile_choice)?.trim() ?? (program.profileAfterAdmission ? 'Профиль выбирают после зачисления.' : null);
 const searchDescription = program.name + ' (' + program.code + '), ' + university.short_name + ', ' + program.city + '. ' + (summary ?? 'Условия поступления, баллы и места.');
 const similar = [...new Set<string>(record.similar_option_ids ?? [])].flatMap(id => {
   const match = programById.get(id);
@@ -64,17 +64,19 @@ const programSchema = summary || description ? {
     <h1>{program.name}</h1>
     <p>{program.code} · {program.level} · Очная форма{duration ? ' · ' + durationFormat.format(duration) : ''}</p>
     {summary && <p class="program-summary">{summary}</p>}
-    {(programUrl || admissionsUrl) && <div class="program-actions">
+    <div class="program-actions">
+      <a class="button primary" href="#comparison" data-jump-score hidden>Проверить баллы</a>
+      <button type="button" class="compare-toggle" data-compare={program.route} hidden></button>
       {programUrl && <a class="button secondary" href={programUrl} data-analytics-goal="university_outbound">Программа на сайте вуза</a>}
       {admissionsUrl && admissionsUrl !== programUrl && <a class={programUrl ? 'admissions-link' : 'button secondary'} href={admissionsUrl} data-analytics-goal="university_outbound">Приёмная комиссия</a>}
-    </div>}
+    </div>
   </section>
   <p class="program-year"><strong>Условия {referenceYear} года</strong> · Правила на {targetYear} год уточняй в вузе</p>
   {(budget || cost) && <dl class="program-key-facts">
     {budget && <div><dt>Проходной на бюджет</dt>
       {budgetScore === null ? <dd class="meta">{missingScore(budget.score)}</dd> : <dd>{scoreText(budgetScore, budgetScale)}</dd>}
     </div>}
-    {budgetPlaces !== null && <div><dt>Бюджетные места</dt><dd>{number.format(budgetPlaces)}</dd><dd class="meta">Всего с квотами{budget && ['direction', 'enlarged_group'].includes(budget.current.scope) && <span class="scope">{scopeLabel(budget.current.scope)}</span>}</dd></div>}
+    {budgetPlaces !== null && <div><dt>Бюджетные места</dt><dd>{number.format(budgetPlaces)}</dd><dd class="meta">С квотами{budget && ['direction', 'enlarged_group'].includes(budget.current.scope) && <span class="scope">{scopeLabel(budget.current.scope)}</span>}</dd></div>}
     {cost && <div><dt>Стоимость обучения</dt><dd>{cost}</dd></div>}
   </dl>}
   <section id="conditions" class="program-section" aria-labelledby="conditions-title">
@@ -100,7 +102,7 @@ const programSchema = summary || description ? {
     <section id="study" class="program-section study-section">
       <h2>Что изучают</h2>
       {studyDescription && <p>{studyDescription}</p>}
-      {profileChoice && <p>{profileChoice}</p>}
+      {profileChoice && <p>{profileChoice.charAt(0).toLocaleUpperCase('ru') + profileChoice.slice(1)}</p>}
       <div class="description-grid">
         {disciplines.length > 0 && <div><h3>Дисциплины</h3><ul class="plain-list">{disciplines.map(item => <li>{item}</li>)}</ul></div>}
         {roles.length > 0 && <div><h3>Кем можно работать</h3><ul class="plain-list">{roles.map(item => <li>{item}</li>)}</ul></div>}
@@ -118,7 +120,6 @@ const programSchema = summary || description ? {
   </section>
   {similar.length > 0 && <section class="program-section"><h2>Похожие программы</h2><ul class="link-list">{similar.map(item => <li><a href={item.route}>{item.university.short_name} · {item.name}</a></li>)}</ul></section>}
   {topics.length > 0 && <section class="program-section"><h2>Подборки с этой программой</h2><ul class="link-list">{topics.map(page => <li><a href={page.route}>{page.h1}</a></li>)}</ul></section>}
-  <p class="source-note">Данные проверены {checkedAt}</p>
 </Layout>
 
 <style>
