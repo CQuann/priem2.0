@@ -1,13 +1,14 @@
 ---
 import Layout from '../../../layouts/Layout.astro';
 import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import ExamRequirements from '../../../components/ExamRequirements.astro';
 import AdmissionDetails from '../../../components/AdmissionDetails.astro';
 import CampusGuide from '../../../components/CampusGuide.astro';
 import ScoreComparison from '../../../components/ScoreComparison.astro';
 import ScoreHistory from '../../../components/ScoreHistory.astro';
 import {
   basisNames, checkedAt, confirmed, copy, landings, missingScore, number, priceText, programById, programs,
-  publicUrl, referenceYear, scopeLabel, scoreScale, scoreText, subjectName, targetYear, universityPath, type Program,
+  publicUrl, referenceYear, scopeLabel, scoreScale, scoreText, targetYear, universityPath, type Program,
 } from '../../../data/catalog';
 import { siteUrl } from '../../../data/site';
 
@@ -68,7 +69,7 @@ const programSchema = summary || description ? {
       {admissionsUrl && admissionsUrl !== programUrl && <a class={programUrl ? 'admissions-link' : 'button secondary'} href={admissionsUrl} data-analytics-goal="university_outbound">Приёмная комиссия</a>}
     </div>}
   </section>
-  <p class="meta program-year">Данные за {referenceYear} год. Условия {targetYear} года уточняй в вузе.</p>
+  <p class="program-year"><strong>Условия {referenceYear} года</strong> · Правила на {targetYear} год уточняй в вузе</p>
   {(budget || cost) && <dl class="program-key-facts">
     {budget && <div><dt>Проходной на бюджет</dt>
       {budgetScore === null ? <dd class="meta">{missingScore(budget.score)}</dd> : <dd>{scoreText(budgetScore, budgetScale)}</dd>}
@@ -80,26 +81,16 @@ const programSchema = summary || description ? {
   <section id="conditions" class="program-section" aria-labelledby="conditions-title">
     <h2 id="conditions-title">Условия поступления</h2>
     {admissionNote && <p class="meta">{admissionNote}</p>}
-    {sharedExamSets && <div class="exam-summary shared-exams">
-      <p class="meta">{sharedExamSets.length > 1 ? 'Для бюджета и платного подойдёт любой из этих наборов ЕГЭ' : 'ЕГЭ для бюджета и платного'}</p>
-      <ul>{sharedExamSets.map(combo => <li>{combo.map(subjectName).join(' + ')}</li>)}</ul>
-    </div>}
+    {sharedExamSets && <ExamRequirements admissions={program.admissions} />}
     {program.admissions.length > 0
       ? <div class="admission-options">
         {program.admissions.map(item => <article class="panel admission-card" id={'admission-' + item.basis}>
-          <div class="admission-card-intro">
+          {!sharedExamSets && <div class="admission-card-intro">
             <h3>{basisNames[item.basis]}</h3>
-            {!sharedExamSets && (item.combinations?.length
-              ? <div class="exam-summary">
-                <p class="meta">{item.combinations.length > 1 ? 'Подойдёт любой из этих наборов ЕГЭ' : 'Что сдавать'}</p>
-                <ul>{item.combinations.map(combo => <li>{combo.map(subjectName).join(' + ')}</li>)}</ul>
-              </div>
-              : <p class="meta exam-summary">Уточни набор ЕГЭ в приёмной комиссии.</p>)}
-            {item.dvi?.required && <p class="admission-exam-note"><strong>Нужно дополнительное вступительное испытание (ДВИ).</strong>{item.dvi.name && ' ' + item.dvi.name}</p>}
-            {!item.dvi && <p class="meta admission-exam-note">Необходимость ДВИ уточни в приёмной комиссии.</p>}
-          </div>
+            <ExamRequirements admissions={[item]} />
+          </div>}
           <details class="admission-option">
-            <summary>{item.basis === 'paid' ? 'Минимальные баллы, места и стоимость' : 'Минимальные баллы и места'}</summary>
+            <summary>{item.basis === 'paid' ? 'Платное · места и стоимость' : 'Бюджет · места и квоты'}</summary>
             <AdmissionDetails item={item} />
           </details>
         </article>)}
@@ -109,7 +100,6 @@ const programSchema = summary || description ? {
   <ScoreComparison program={program} />
   {scoreHistory.length > 0 && <section id="scores" class="program-section" aria-labelledby="scores-title">
     <div class="section-heading"><h2 id="scores-title">Проходные баллы</h2></div>
-    <p class="score-explainer meta">Это результаты прошлых приёмных кампаний. Минимальные баллы для участия в конкурсе указаны в <a href="#conditions">условиях поступления</a>.</p>
     <div class:list={['detail-grid', { 'single-detail': scoreHistory.length === 1 }]}>{scoreHistory.map(item => <ScoreHistory item={item} />)}</div>
   </section>}
   {(studyDescription || profileChoice || disciplines.length > 0 || roles.length > 0) && (
@@ -129,7 +119,7 @@ const programSchema = summary || description ? {
   </section>
   {similar.length > 0 && <section class="program-section"><h2>Похожие программы</h2><ul class="link-list">{similar.map(item => <li><a href={item.route}>{item.university.short_name} · {item.name}</a></li>)}</ul></section>}
   {topics.length > 0 && <section class="program-section"><h2>Подборки с этой программой</h2><ul class="link-list">{topics.map(page => <li><a href={page.route}>{page.h1}</a></li>)}</ul></section>}
-  <p class="source-note">Дата сверки выпуска данных: {checkedAt}</p>
+  <p class="source-note">Данные проверены {checkedAt}</p>
 </Layout>
 
 <style>
@@ -145,28 +135,8 @@ const programSchema = summary || description ? {
     min-height: 44px;
     align-items: center;
   }
-  .shared-exams {
-    padding: .8rem 1rem;
-    border: 1px solid var(--line);
-    border-radius: .75rem;
-    background: var(--white);
-  }
-  .admission-card {
-    scroll-margin-top: 1rem;
-  }
-  .admission-card-intro {
-    padding: .85rem 1rem;
-  }
-  .admission-card h3 {
-    font-size: 1.15rem;
-  }
-  .admission-exam-note {
-    margin-top: .55rem;
-  }
-  .admission-card .admission-option {
-    border-top: 1px solid var(--line);
-  }
-  .score-explainer {
-    margin-bottom: .75rem;
-  }
+  .admission-card { scroll-margin-top: 1rem; }
+  .admission-card-intro { padding: 1rem; border-bottom: 1px solid var(--line); }
+  .admission-card-intro h3 { margin-bottom: .75rem; }
+  .program-year strong { color: var(--blue-dark); }
 </style>

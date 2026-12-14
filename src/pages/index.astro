@@ -1,9 +1,9 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import ProgramList from '../components/ProgramList.astro';
-import { cities, landings, programs, referenceYear, subjects, targetYear } from '../data/catalog';
+import { cities, landings, programs, referenceYear, subjects } from '../data/catalog';
 
-const mainSubjectIds = ['rus', 'math', 'inf', 'phys'];
+const mainSubjectIds = ['math', 'rus', 'inf', 'phys'];
 const mainSubjects = mainSubjectIds.map(id => subjects.find(subject => subject.id === id)!);
 const otherSubjects = subjects.filter(subject => !mainSubjectIds.includes(subject.id));
 const citiesWithLandings = cities.filter(city => landings.some(page => page.filter.city === city));
@@ -12,13 +12,22 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
   <section class="hero" aria-labelledby="intro-title">
     <div class="hero-copy">
       <h1 id="intro-title">Куда поступить с моими ЕГЭ?</h1>
-      <p>Посмотри, какие ИТ-программы подходят по предметам и какой экзамен расширит выбор. Сравни условия бюджета и платного обучения.</p>
-      <p class="selection-year">Подбор по условиям {referenceYear} года. Условия приёма {targetYear} года уточняй на сайтах вузов.</p>
+      <span class="selection-year">Условия {referenceYear} года</span>
     </div>
     <form id="selection" class="selection panel">
-      <fieldset aria-describedby="exam-help">
-        <legend>Какие предметы сдаёшь?</legend>
-        <p id="exam-help" class="field-help">Выбери даже один или два предмета, если с остальными ещё не решил.</p>
+      <div class="form-grid">
+        <div class="city-filter catalog-search">
+          <label for="selection-search">Поиск по каталогу</label>
+          <div class="search-box">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+            <input class="ym-disable-keys" id="selection-search" name="q" type="search" placeholder="Вуз, программа или код" autocomplete="off" />
+          </div>
+        </div>
+        <div class="city-filter"><label for="selection-city">Город</label><select id="selection-city" name="city"><option value="">Все города</option>{cities.map(city => <option value={city}>{city}</option>)}</select></div>
+        <div class="city-filter"><label for="selection-basis">Обучение</label><select id="selection-basis" name="basis"><option value="">Любое</option><option value="budget">Бюджет</option><option value="paid">Платное</option></select></div>
+      </div>
+      <fieldset>
+        <legend>Мои предметы ЕГЭ</legend>
         <div class="subject-grid">
           {mainSubjects.map(subject => <label class="subject"><input name="exam" type="checkbox" value={subject.id} data-name={subject.name} /><span>{subject.name}</span></label>)}
         </div>
@@ -30,16 +39,12 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
         </details>
         <p id="extra-names" class="field-help" hidden></p>
       </fieldset>
-      <div class="form-grid">
-        <div class="city-filter"><label for="selection-city">Город</label><select id="selection-city" name="city"><option value="">Все города</option>{cities.map(city => <option value={city}>{city}</option>)}</select></div>
-        <div class="city-filter"><label for="selection-basis">Тип конкурса</label><select id="selection-basis" name="basis"><option value="">Любой</option><option value="budget">Бюджет</option><option value="paid">Платное</option></select></div>
-      </div>
-      <div class="city-filter catalog-search"><label for="selection-search">Вуз или программа</label><input class="ym-disable-keys" id="selection-search" name="q" type="search" placeholder="Например, МИРЭА или 09.03.04" /></div>
-      <label class="dvi-toggle"><input name="dvi" type="checkbox" aria-describedby="dvi-help" /> Показать программы с ДВИ</label>
-      <p id="dvi-help" class="field-help">ДВИ — дополнительный экзамен в вузе.</p>
-      <div class="selection-actions">
-        <button class="button primary" type="submit">К результатам</button>
-        <button class="text-button" type="reset">Сбросить</button>
+      <div class="selection-bottom">
+        <label class="dvi-toggle"><input name="dvi" type="checkbox" /> Включить программы с дополнительным экзаменом (ДВИ)</label>
+        <div class="selection-actions">
+          <button class="text-button" type="reset">Сбросить</button>
+          <button class="button primary" type="submit" id="show-results">Показать программы</button>
+        </div>
       </div>
       <noscript><p class="field-help">Для подбора нужен JavaScript. Каталог доступен ниже.</p></noscript>
     </form>
@@ -47,7 +52,6 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
   <section class="catalog" id="catalog" aria-labelledby="catalog-title">
     <div class="section-heading">
       <div><h2 id="catalog-title" tabindex="-1">Программы</h2><p id="result-status" class="meta" role="status">{programs.length} программ в каталоге.</p></div>
-      <p class="section-note">Совпадение по предметам не учитывает баллы и конкурс.</p>
     </div>
     <div class="panel empty" id="empty-state" hidden>
       <h3>Программ по этим условиям не найдено</h3>
@@ -60,17 +64,15 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
     <section id="exact-group" aria-labelledby="exact-title">
       <h3 id="exact-title" class="result-group-title" hidden>Подходят по предметам</h3>
       <ProgramList filterable />
-      <div class="more-results"><button class="button secondary" id="show-more" type="button" hidden>Показать ещё программы</button></div>
+      <div class="more-results"><button class="button secondary" id="show-more" type="button" hidden>Показать ещё</button></div>
     </section>
     <section id="possible-group" aria-labelledby="possible-title" hidden>
-      <h3 id="possible-title" class="result-group-title">Понадобятся дополнительные ЕГЭ</h3>
-      <p class="possible-description">В карточках указано, какие предметы нужно добавить.</p>
+      <h3 id="possible-title" class="result-group-title">Нужно добавить предметы</h3>
       <div class="result-grid"></div>
       <div class="more-results"><button class="button secondary" id="show-more-possible" type="button" hidden>Показать ещё варианты</button></div>
     </section>
     <section id="alternative-group" aria-labelledby="alternative-title" hidden>
-      <h3 id="alternative-title" class="result-group-title">Варианты с частью выбранных предметов</h3>
-      <p class="possible-description">В эти наборы входят только некоторые из выбранных тобой предметов.</p>
+      <h3 id="alternative-title" class="result-group-title">Если заменить часть предметов</h3>
       <div class="result-grid"></div>
       <div class="more-results"><button class="button secondary" type="button" hidden>Показать ещё альтернативы</button></div>
     </section>
@@ -100,6 +102,8 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
   const emptyDescription = document.getElementById('empty-description')!;
   const exactTitle = document.getElementById('exact-title')!;
   const catalogTitle = document.getElementById('catalog-title')!;
+  const submit = document.getElementById('show-results')!;
+  const plural = new Intl.PluralRules('ru');
   const batchSize = 12;
 
   function group(id: string) {
@@ -132,7 +136,7 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
     for (const field of subjectFields) field.checked = exams.has(field.value);
     city.value = [...city.options].some(option => option.value === params.get('city')) ? params.get('city')! : '';
     basis.value = ['budget', 'paid'].includes(params.get('basis') ?? '') ? params.get('basis')! : '';
-    query.value = params.get('q') ?? '';
+    query.value = params.get('q') ?? history.state?.catalogQuery ?? '';
     dvi.checked = params.get('dvi') === '1';
   }
 
@@ -143,7 +147,9 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
     if (city.value) url.searchParams.set('city', city.value);
     if (basis.value) url.searchParams.set('basis', basis.value);
     if (dvi.checked) url.searchParams.set('dvi', '1');
-    if (url.href !== location.href) history.replaceState(history.state, '', url.href);
+    if (url.href !== location.href || query.value !== history.state?.catalogQuery) {
+      history.replaceState({ ...history.state, catalogQuery: query.value }, '', url.href);
+    }
   }
 
   function showGroup(target: ReturnType<typeof group>) {
@@ -171,7 +177,7 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
     const terms = searchTerms(query.value);
     extraCount.hidden = extraNames.hidden = selectedExtras.length === 0;
     extraCount.textContent = String(selectedExtras.length);
-    extraNames.textContent = 'Также выбраны: ' + selectedExtras.map(input => input.dataset.name).join(', ');
+    extraNames.textContent = selectedExtras.map(input => input.dataset.name).join(', ');
 
     const exactCards: HTMLElement[] = [];
     const incomplete: { element: HTMLElement; match: SubjectMatch }[] = [];
@@ -232,14 +238,16 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
     const total = exactCards.length + possibleCards.length + alternativeCards.length;
     empty.hidden = total > 0;
     emptyDescription.textContent = hasDviSuggestions
-      ? 'Есть варианты с дополнительным экзаменом в вузе. Включи «Показать программы с ДВИ» или измени фильтры.'
-      : 'Попробуй изменить предметы, название, город или тип конкурса.';
+      ? 'Попробуй включить программы с ДВИ.'
+      : 'Измени запрос или сбрось фильтры.';
 
-    status.textContent = total === 0 ? 'Проверь свой набор предметов и фильтры.'
-      : chosen.size === 0 ? 'Программ по выбранным фильтрам: ' + total + '.'
-      : 'Совпадений по ЕГЭ: ' + exactCards.length + '.'
-        + (possibleCards.length ? ' Вариантов с недостающими ЕГЭ: ' + possibleCards.length + '.' : '')
-        + (alternativeCards.length ? ' Вариантов с частью предметов: ' + alternativeCards.length + '.' : '');
+    const countForm = plural.select(total);
+    const unit = countForm === 'one' ? 'программу' : countForm === 'few' ? 'программы' : 'программ';
+    submit.textContent = total ? 'Показать ' + total + ' ' + unit : 'Нет результатов';
+    status.textContent = !total ? '' : !chosen.size ? 'Найдено программ — ' + total
+      : [exactCards.length && 'По твоим ЕГЭ — ' + exactCards.length,
+        possibleCards.length && 'С дополнительными предметами — ' + possibleCards.length,
+        alternativeCards.length && 'С заменой предметов — ' + alternativeCards.length].filter(Boolean).join(' · ');
 
     if (updateAddress) writeUrl(chosen);
   }
@@ -259,11 +267,12 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
     event.preventDefault();
     for (const field of subjectFields) field.checked = false;
     dvi.checked = false;
+    form.querySelector('details')!.open = false;
     city.value = basis.value = query.value = '';
     updateResults();
   });
   window.addEventListener('pageshow', event => {
-    if (!event.persisted) {
+    if (!event.persisted && !document.activeElement?.closest('#selection')) {
       readUrl();
       updateResults(false);
     }

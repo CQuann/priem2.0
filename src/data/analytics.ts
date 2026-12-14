@@ -56,7 +56,7 @@ export function setupAnalytics() {
   const choose = (choice: 'allow' | 'deny') => {
     try { localStorage.setItem(preferenceKey, choice); } catch { /* The preference applies to this page. */ }
     panel.hidden = true;
-    settings.focus();
+    settings.focus({ preventScroll: true });
     if (choice === 'allow') enable();
     if (choice === 'deny' && active) {
       active = false;

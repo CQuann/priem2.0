@@ -2,7 +2,9 @@
 import Layout from '../../layouts/Layout.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import ProgramList from '../../components/ProgramList.astro';
-import { contestCountHelp, landings, referenceYear, subjectName, targetYear, unitCount } from '../../data/catalog';
+import { contestCountHelp, landings, referenceYear, subjectName, unitCount } from '../../data/catalog';
+
+import { compareSubjects } from '../../data/selection';
 
 export function getStaticPaths() {
   return landings.map(page => {
@@ -25,9 +27,7 @@ const contestCount = unitCount(page.programs);
   <Breadcrumbs current={page.h1} />
   <section class="page-heading">
     <h1>{page.h1}</h1>
-    {page.filter.subjects?.length
-      ? <p>Подборка по предметам ЕГЭ — <strong>{page.filter.subjects.map(subjectName).join(' + ')}</strong>. Здесь есть варианты поступления без дополнительных испытаний.</p>
-      : <p>Сравни требования по ЕГЭ, бюджетные места и стоимость в карточках программ.</p>}
+    {page.filter.subjects?.length && <p><strong>{[...page.filter.subjects].sort(compareSubjects).map(subjectName).join(' + ')}</strong> · без ДВИ</p>}
     <a class="button secondary topic-selection" href={customSelectionUrl}>{page.filter.subjects?.length ? 'Изменить предметы в подборе' : 'Подобрать по своим ЕГЭ'}</a>
   </section>
   <section class="catalog" aria-labelledby="topic-catalog">
@@ -37,7 +37,7 @@ const contestCount = unitCount(page.programs);
         <p class="meta">Программ — {page.programs.length}{contestCount !== page.programs.length && ' · вариантов поступления — ' + contestCount}</p>
         {contestCount !== page.programs.length && <p class="meta">{contestCountHelp}</p>}
       </div>
-      <p class="section-note">Данные за {referenceYear} год. Условия {targetYear} года уточняй в вузе.</p>
+      <p class="section-note">Условия {referenceYear} года</p>
     </div>
     {page.programs.length > 0
       ? <ProgramList items={page.programs} selectedSubjects={page.filter.subjects} />

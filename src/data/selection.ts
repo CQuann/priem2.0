@@ -4,23 +4,37 @@ export type Choice = {
   combos: string[][];
 };
 
-export function examCombinations(choices: Choice[]) {
+const subjectOrder = ['math', 'rus', 'inf', 'phys', 'chem', 'soc', 'lang', 'hist', 'lit', 'bio', 'geo'];
+
+export function compareSubjects(a: string, b: string) {
+  const rank = (id: string) => subjectOrder.includes(id) ? subjectOrder.indexOf(id) : subjectOrder.length;
+  return rank(a) - rank(b) || a.localeCompare(b);
+}
+
+export function subjectComparator(combos: string[][]) {
+  const common = new Set(combos[0]?.filter(id => combos.every(combo => combo.includes(id))));
+  return (a: string, b: string) => Number(common.has(b)) - Number(common.has(a)) || compareSubjects(a, b);
+}
+
+export function examCombinations(combos: string[][]) {
   const combinations = new Map<string, string[]>();
-  const order = ['rus', 'math'];
-  for (const { combos } of choices) {
-    for (const combo of combos) {
-      if (!combo.length) continue;
-      const required = [...new Set(combo)].sort((a, b) =>
-        (order.indexOf(a) + 1 || 3) - (order.indexOf(b) + 1 || 3) || a.localeCompare(b));
-      combinations.set(required.join(','), required);
-    }
+  const compare = subjectComparator(combos);
+  for (const combo of combos) {
+    if (!combo.length) continue;
+    const required = [...new Set(combo)].sort(compare);
+    combinations.set(required.join(','), required);
   }
-  return [...combinations.values()];
+  return [...combinations.values()].sort((a, b) => {
+    for (let i = 0; i < Math.min(a.length, b.length); i++) {
+      if (a[i] !== b[i]) return compareSubjects(a[i], b[i]);
+    }
+    return a.length - b.length;
+  });
 }
 
 export function examPreview(choices: Choice[], subjectName: (id: string) => string) {
-  const budget = examCombinations(choices.filter(choice => choice.basis === 'budget'));
-  const paid = examCombinations(choices.filter(choice => choice.basis === 'paid'));
+  const budget = choices.find(choice => choice.basis === 'budget')?.combos ?? [];
+  const paid = choices.find(choice => choice.basis === 'paid')?.combos ?? [];
   if (budget.length && paid.length) {
     const key = (combos: string[][]) => combos.map(combo => combo.join(',')).sort().join('|');
     if (key(budget) !== key(paid)) {
@@ -80,5 +94,5 @@ export function matchChoice(choice: Choice, chosen: Set<string>, basis: string) 
 }
 
 export function searchTerms(value: string) {
-  return value.toLocaleLowerCase('ru').replace(/ё/g, 'е').trim().split(/\s+/).filter(Boolean);
+  return value.toLocaleLowerCase('ru').replace(/ё/g, 'е').replace(/(\d{2})[ -]?(\d{2})[ -]?(\d{2})\b/g, '$1.$2.$3').trim().split(/\s+/).filter(Boolean);
 }

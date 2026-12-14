@@ -50,9 +50,6 @@ export const archivedCalendars: Calendar[] = [
   },
 ];
 
-export function calendarPath(campusId: string, year: number) {
-  const published = publishedCalendars.find(item => item.campus === campusId && item.year === year);
-  const pending = pendingCalendars.find(item => item.campus === campusId && item.year === year);
-  const calendar = published ?? pending;
-  return calendar ? '/calendar/#' + calendar.campus : '/calendar/';
+export function calendarPath(campusId: string) {
+  return '/calendar/#' + campusId;
 }
