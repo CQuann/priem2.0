@@ -1,63 +1,30 @@
 ---
-import {
-  confirmed, number, priceText, referenceYear, scopeLabel, sourceLinks, subjectName, type Program,
-} from '../data/catalog';
+import { confirmed, number, priceText, scopeLabel, sourceLinks, type Program } from '../data/catalog';
+import Sources from './Sources.astro';
 
 interface Props { item: Program['admissions'][number] }
 const { item } = Astro.props;
-const { basis, current, dvi, places, price } = item;
-const requirements = current.requirements;
-const minima = Object.entries(confirmed(requirements?.min_scores) ?? {}).filter(([id]) => id !== 'dvi');
+const { basis, current, places, price } = item;
 const seats = confirmed(places);
 const openSeats = confirmed(current.places?.open_competition);
 const cost = priceText(price);
-const examSources = sourceLinks([requirements?.exam_combinations, requirements?.min_scores, requirements?.dvi]);
-const seatSources = sourceLinks([places, current.places?.open_competition]);
-const priceSources = sourceLinks([price]);
 ---
 <div class="admission-detail">
-  <p class="meta">{scopeLabel(current.scope)} · {referenceYear}</p>
+  {current.scope !== 'program' && <p>{scopeLabel(current.scope)}</p>}
   <div class="detail-block">
-    <h4>Минимальные баллы</h4>
-    <p class="meta">Это порог для участия в конкурсе.</p>
-    {minima.length > 0 ? (
-      <dl class="minimums">
-        {minima.map(([id, minimum]) => <div><dt>{subjectName(id)}</dt><dd>от {minimum}</dd></div>)}
-      </dl>
-    ) : <p class="meta">Уточни минимальные баллы в приёмной комиссии.</p>}
-    {dvi?.required && (dvi.min != null || dvi.max != null) && <p>
-      <strong>Баллы за ДВИ</strong>{dvi.min != null && ' · минимум ' + dvi.min}{dvi.max != null && ' · максимум ' + dvi.max}
-    </p>}
-    {examSources.length > 0 && <div class="fact-sources">
-      {examSources.map(source => <a class="source" href={source.href} data-analytics-goal="source_outbound">{source.name}</a>)}
-    </div>}
-  </div>
-  <div class="detail-block">
-    <h4>{basis === 'budget' ? 'Бюджетные места' : 'План платных мест'}</h4>
-    {seats !== null ? (
-      <p><strong class="metric">{number.format(seats)}</strong>{basis === 'budget' && <span class="meta"> · всего, включая квоты</span>}</p>
-    ) : openSeats === null && <p class="meta">{places?.status === 'conflict' ? 'В официальных источниках указаны разные значения.' : 'Подтверждённое число мест отсутствует.'}</p>}
-    {seats !== null && current.scope !== 'program' && <p class="meta">Места указаны на весь конкурс.</p>}
-    {openSeats !== null && <p class="meta">Мест основного конкурса: {number.format(openSeats)}.</p>}
-    {seatSources.length > 0 && <div class="fact-sources">{seatSources.map(source => <a class="source" href={source.href} data-analytics-goal="source_outbound">{source.name}</a>)}</div>}
+    <h4>{basis === 'budget' ? 'Бюджетные места с квотами' : 'План платных мест'}</h4>
+    <p>{seats !== null ? <strong>{number.format(seats)}</strong> : places?.status === 'conflict' ? 'Источники расходятся' : 'Нет данных'}</p>
+    {openSeats !== null && <p>Основной конкурс — <strong>{number.format(openSeats)}</strong></p>}
+    <Sources links={sourceLinks([places, current.places?.open_competition])} />
   </div>
   {basis === 'paid' && <div class="detail-block">
     <h4>Стоимость обучения</h4>
-    {cost ? <p><strong class="metric">{cost}</strong></p> : <p class="meta">{price?.status === 'conflict' ? 'В официальных источниках указана разная стоимость.' : 'Уточни стоимость в приёмной комиссии.'}</p>}
-    {priceSources.length > 0 && <div class="fact-sources">{priceSources.map(source => <a class="source" href={source.href} data-analytics-goal="source_outbound">{source.name}</a>)}</div>}
+    <p>{cost ? <strong>{cost}</strong> : price?.status === 'conflict' ? 'Источники расходятся' : 'Уточни в вузе'}</p>
+    <Sources links={sourceLinks([price])} />
   </div>}
 </div>
 
 <style>
-  .detail-block h4 {
-    margin: 0;
-    color: var(--ink);
-    font-size: 1rem;
-  }
-  .fact-sources {
-    display: flex;
-    flex-wrap: wrap;
-    gap: .25rem .85rem;
-    margin-top: .35rem;
-  }
+  .detail-block h4 { margin: 0; font-size: 1rem; }
+  .detail-block { margin-top: .5rem; padding-top: .5rem; }
 </style>

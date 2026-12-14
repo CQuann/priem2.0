@@ -1,13 +1,12 @@
 ---
 import { basisNames, confirmed, referenceYear, scoreScale, subjectName, type Program } from '../data/catalog';
-import { examCombinations } from '../data/selection';
 
 interface Props { program: Program }
 const { program } = Astro.props;
 const achievement = program.campus?.individual_achievements?.max_total;
 const maxAchievement = achievement?.year === referenceYear ? confirmed(achievement) : null;
 const options = program.admissions.flatMap(item => {
-  const combinations = examCombinations([{ basis: item.basis, dvi: item.dvi?.required ?? null, combos: item.combinations ?? [] }]);
+  const combinations = item.combinations ?? [];
   if (!combinations.length) return [];
   const score = confirmed(item.score);
   const scale = scoreScale(item.score);
@@ -17,6 +16,7 @@ const options = program.admissions.flatMap(item => {
   const comparable = score !== null && item.dvi !== null && item.score?.includes_id != null
     && idMax !== null && dviMax != null && (!item.dvi.required || item.dvi.counts_in_total === true)
     && (scale === null || combinations.every(combo => combo.length * 100 + idMax + dviMax === scale));
+  if (score === null && !combinations.flat().some(id => minima[id] != null) && item.dvi?.min == null) return [];
   return [{
     basis: item.basis, label: basisNames[item.basis], score, scale, comparable,
     combinations: combinations.map(combo => combo.map(id => ({ id, name: subjectName(id), min: minima[id] ?? null }))),
@@ -24,22 +24,22 @@ const options = program.admissions.flatMap(item => {
   }];
 });
 ---
-{options.length > 0 && <section id="comparison" class="program-section" aria-labelledby="comparison-title">
-  <h2 id="comparison-title">Сравни свои баллы</h2>
-  <p class="meta">Сверь минимумы и сравни сумму с проходным за {referenceYear} год. Это ориентир. Результат нового конкурса зависит от баллов участников и числа мест.</p>
+{options.length > 0 && <section id="comparison" class="program-section" aria-labelledby="comparison-title" hidden>
+  <h2 id="comparison-title">{options.some(item => item.score !== null) ? 'Сравни свои баллы' : 'Проверь минимумы по предметам'}</h2>
   <form class="panel comparison ym-disable-keys ym-hide-content" data-options={JSON.stringify(options)} data-year={referenceYear} autocomplete="off">
-    <fieldset disabled>
-      <legend>Баллы по экзаменам</legend>
-      <div class="form-grid comparison-choices">
-        <label>Тип конкурса <select data-competition>{options.map(item => <option value={item.basis}>{item.label}</option>)}</select></label>
-        <label>Набор ЕГЭ <select data-combination></select></label>
+    <div>
+      {options.length === 1 && <h3>{options[0].label}</h3>}
+      <div class="switches" role="group" aria-label="Конкурс" hidden={options.length === 1}>
+        {options.map(item => <button type="button" data-competition={item.basis}>{item.label}</button>)}
       </div>
-      <div data-score-fields class="score-fields"></div>
-      <p class="meta" data-comparison-hint></p>
-      <button class="button secondary" type="submit">Сравнить баллы</button>
-    </fieldset>
-    <p class="comparison-result" role="status" hidden></p>
-    <noscript><p class="meta">Для расчёта нужен JavaScript. Минимумы и прошлогодние баллы доступны ниже.</p></noscript>
+      <div data-combinations class="switches" role="group" aria-label="Предмет по выбору"></div>
+      <div data-fields></div>
+    </div>
+    <div class="outcome" aria-live="polite" aria-atomic="true">
+      <h3 data-title></h3>
+      <p data-result></p>
+      <p data-hint></p>
+    </div>
   </form>
 </section>}
 
@@ -54,25 +54,90 @@ const options = program.admissions.flatMap(item => {
     idMax: number | null;
     dvi: { name: string; min: number | null; max: number | null } | null;
   };
+  type Field = { input: HTMLInputElement; min: number | null; label: string };
   const form = document.querySelector<HTMLFormElement>('.comparison[data-options]');
   if (form) {
     const options = JSON.parse(form.dataset.options!) as Competition[];
-    const fieldset = form.querySelector('fieldset')!;
-    const competition = form.querySelector<HTMLSelectElement>('[data-competition]')!;
-    const combination = form.querySelector<HTMLSelectElement>('[data-combination]')!;
-    const fields = form.querySelector<HTMLElement>('[data-score-fields]')!;
-    const hint = form.querySelector<HTMLElement>('[data-comparison-hint]')!;
-    const result = form.querySelector<HTMLElement>('[role="status"]')!;
+    const year = form.dataset.year!;
+    const competitions = [...form.querySelectorAll<HTMLButtonElement>('[data-competition]')];
+    const combinations = form.querySelector<HTMLElement>('[data-combinations]')!;
+    const fields = form.querySelector<HTMLElement>('[data-fields]')!;
+    const title = form.querySelector<HTMLElement>('[data-title]')!;
+    const result = form.querySelector<HTMLElement>('[data-result]')!;
+    const hint = form.querySelector<HTMLElement>('[data-hint]')!;
     const entered = new Map<string, string>();
     let active = options[0];
-    let inputs: { input: HTMLInputElement; min: number | null; label: string }[] = [];
+    let combo = active.combinations[0];
+    let inputs: Field[] = [];
+    let manual: HTMLInputElement | null = null;
+    const totalKey = () => active.basis + '-total-' + combo.map(s => s.id).join(',');
+
+    let completionTimer: number | undefined;
+    function update() {
+      window.clearTimeout(completionTimer);
+      const { score, comparable, dvi } = active;
+      const invalid = inputs.find(({ input }) => !input.validity.valid && (!input.validity.valueMissing || input.validity.badInput));
+      const exams = inputs.filter(({ input }) => input.required);
+      const below = exams.filter(({ input, min }) => min !== null && input.value && input.valueAsNumber < min);
+      const complete = exams.every(({ input }) => input.validity.valid);
+      const unknown = exams.some(({ min }) => min === null) || (dvi && dvi.min === null);
+      const total = comparable && complete ? inputs.reduce((sum, { input }) => sum + Number(input.value), 0)
+        : manual?.value ? manual.valueAsNumber : null;
+      result.textContent = '';
+      title.parentElement!.classList.toggle('warning', !!invalid || below.length > 0);
+      for (const field of inputs) field.input.classList.toggle('below', below.includes(field) || field === invalid);
+      hint.textContent = score === null ? 'Проходной за ' + year + ' год не подтверждён.'
+        : 'Проходной за ' + year + ' год — ' + score + '. Это ориентир.';
+      if (invalid) {
+        title.textContent = 'Проверь поле «' + invalid.label + '»';
+        result.textContent = 'Введи целое число от 0' + (invalid.input.max ? ' до ' + invalid.input.max : '') + '.';
+        return;
+      }
+      if ((complete && exams.length) || (manual?.value && !below.length)) {
+        completionTimer = window.setTimeout(() => {
+          fields.dispatchEvent(new Event('score-checked', { bubbles: true }));
+        }, 450);
+      }
+      if (below.length) {
+        title.textContent = 'Ниже минимума';
+        result.textContent = below.map(field => field.label + ' — не хватает ' + (field.min! - field.input.valueAsNumber) + ' до минимума ' + field.min).join('. ');
+        return;
+      }
+      if (total !== null && score !== null) {
+        const diff = total - score;
+        title.textContent = 'Твой итог — ' + total;
+        result.textContent = diff === 0 ? 'Ровно проходной балл.' :
+          (diff > 0 ? 'Выше' : 'Ниже') + ' проходного на ' + Math.abs(diff) + '.';
+        if (!exams.length || !complete) result.textContent += ' Минимумы не проверены.';
+        else result.textContent += unknown ? ' Часть минимумов неизвестна.' : ' Минимумы выполнены.';
+      } else if (score !== null && comparable && exams.some(field => field.input.value)) {
+        const current = inputs.reduce((sum, { input }) => sum + Number(input.value), 0);
+        const remaining = exams.filter(field => !field.input.value);
+        const gap = Math.max(0, score - current);
+        title.textContent = 'Уже набрано — ' + current;
+        result.textContent = gap ? 'До проходного за ' + year + ' год осталось набрать ' + gap + '.' : 'Сумма уже достигла проходного. Проверь оставшиеся минимумы.';
+        if (remaining.length === 1 && remaining[0].min !== null) {
+          const field = remaining[0];
+          const target = Math.max(gap, field.min!);
+          const max = field.input.max ? Number(field.input.max) : Infinity;
+          result.textContent = target > max ? 'При указанных достижениях даже с максимумом за последний экзамен не хватает ' + (target - max) + '.'
+            : field.label + ' — нужно от ' + target + ', чтобы выполнить минимум и набрать не меньше проходного.';
+        }
+      } else if (complete && exams.length) {
+        title.textContent = unknown ? 'Известные минимумы выполнены' : 'Минимумы выполнены';
+        result.textContent = unknown ? 'Остальные требования уточни в вузе.' : 'По этим баллам можно было участвовать в конкурсе ' + year + ' года.';
+      } else {
+        title.textContent = !exams.length ? 'Сравни итог с проходным' : comparable ? 'Узнай свою сумму' : 'Проверь минимумы';
+        result.textContent = exams.length ? 'Введи баллы по каждому экзамену.' : 'Введи сумму по правилам вуза.';
+      }
+    }
 
     function render() {
-      result.hidden = true;
-      fields.replaceChildren();
       inputs = [];
+      manual = null;
+      fields.replaceChildren();
       function add(key: string, label: string, max: number | null, min: number | null, optional = false) {
-        const wrapper = document.createElement('label');
+        const row = document.createElement('label');
         const input = document.createElement('input');
         input.type = 'number';
         input.inputMode = 'numeric';
@@ -80,66 +145,95 @@ const options = program.admissions.flatMap(item => {
         if (max !== null) input.max = String(max);
         input.required = !optional;
         input.value = entered.get(key) ?? '';
-        input.addEventListener('input', () => { entered.set(key, input.value); result.hidden = true; });
-        wrapper.append(label, input);
-        fields.append(wrapper);
+        input.placeholder = key === 'achievement' ? '0' : '—';
+        input.addEventListener('input', () => {
+          entered.set(key, input.value);
+          if (input !== manual) {
+            if (manual) manual.value = '';
+            for (const name of entered.keys()) if (name.includes('-total-')) entered.delete(name);
+          }
+          update();
+        });
+        const limit = document.createElement('span');
+        limit.textContent = min !== null ? 'от ' + min : max !== null ? 'до ' + max : '';
+        row.append(label, limit, input);
+        fields.append(row);
         inputs.push({ input, min, label });
+        return input;
       }
 
-      for (const subject of active.combinations[Number(combination.value)]) add(subject.id, subject.name, 100, subject.min);
-      if (active.dvi?.max != null) add(active.basis + '-dvi', active.dvi.name, active.dvi.max, active.dvi.min);
-      if (active.comparable && active.idMax) add('achievement', 'Индивидуальные достижения · до ' + active.idMax, active.idMax, null, true);
-      if (active.score !== null && !active.comparable) {
-        add(active.basis + '-total', 'Итоговый конкурсный балл по правилам вуза', active.scale, null, true);
+      const checkExams = active.comparable || combo.some(subject => subject.min !== null) || active.dvi?.min != null;
+      combinations.hidden = !checkExams || active.combinations.length < 2;
+      if (checkExams) {
+        for (const subject of combo) add(subject.id, subject.name, 100, subject.min);
+        if (active.dvi) add(active.basis + '-dvi', active.dvi.name, active.dvi.max, active.dvi.min);
+        if (active.comparable && active.idMax) add('achievement', 'Индивидуальные достижения', active.idMax, null, true);
       }
-      hint.textContent = active.score === null
-        ? 'Для этого конкурса подтверждённого проходного нет. Можно проверить опубликованные минимумы.'
-        : !active.comparable ? 'Если знаешь итоговый балл с учётом правил вуза, введи его для сравнения. Поля ЕГЭ проверяют минимумы.'
-        : 'Баллы за достижения указывай по правилам вуза. Пустое поле при расчёте считается нулём.';
+      if (active.score !== null && !active.comparable) {
+        manual = add(totalKey(), 'Итог по правилам вуза', active.scale, null, true);
+        if (checkExams) {
+          const note = document.createElement('p');
+          note.textContent = 'Для сравнения с проходным введи готовую сумму.';
+          fields.insertBefore(note, manual.parentElement);
+        }
+      }
+      update();
     }
 
-    function switchCompetition() {
-      active = options.find(item => item.basis === competition.value)!;
-      combination.replaceChildren(...active.combinations.map((combo, index) =>
-        new Option(combo.map(subject => subject.name).join(' + '), String(index))));
+    function selectCompetition(item: Competition) {
+      active = item;
+      for (const button of competitions) {
+        button.setAttribute('aria-pressed', String(button.dataset.competition === item.basis));
+      }
+      const sets = active.combinations;
+      const key = (set: Subject[]) => set.map(s => s.id).join(',');
+      combo = sets.find(set => key(set) === key(combo)) ?? sets[0];
+      combinations.replaceChildren(...sets.map(set => {
+        const button = document.createElement('button');
+        const different = set.filter(s => !sets.every(other => other.some(o => o.id === s.id)));
+        button.type = 'button';
+        button.textContent = (different.length ? different : set).map(s => s.name).join(' + ');
+        button.setAttribute('aria-pressed', String(set === combo));
+        button.addEventListener('click', () => {
+          combo = set;
+          for (const child of combinations.children) child.setAttribute('aria-pressed', String(child === button));
+          render();
+        });
+        return button;
+      }));
       render();
     }
 
-    competition.addEventListener('change', switchCompetition);
-    combination.addEventListener('change', render);
-    form.addEventListener('submit', event => {
-      event.preventDefault();
-      const manual = !active.comparable && active.score !== null ? inputs.at(-1)?.input : null;
-      const examInputs = inputs.filter(({ input }) => input !== manual);
-      const below = examInputs.filter(({ input, min }) => min !== null && Number(input.value) < min);
-      const unknownMinimum = active.combinations[Number(combination.value)].some(subject => subject.min === null)
-        || (active.dvi !== null && (active.dvi.max === null || active.dvi.min === null));
-      const messages = below.length
-        ? ['Ниже опубликованного минимума: ' + below.map(field => field.label + ' (от ' + field.min + ')').join(', ') + '.']
-        : [unknownMinimum ? 'Введённые баллы проходят по известным минимумам. Остальные уточни в вузе.' : 'Опубликованные минимумы выполнены.'];
-      const total = active.comparable
-        ? examInputs.reduce((sum, { input }) => sum + Number(input.value), 0)
-        : manual?.value ? Number(manual.value) : null;
-      if (total !== null && active.score !== null) {
-        const difference = total - active.score;
-        messages.push(`Сумма ${total}. Проходной за ${form!.dataset.year} год — ${active.score}.`);
-        messages.push(difference === 0 ? 'Баллы совпадают.' : `Разница с прошлогодним проходным — ${difference > 0 ? '+' : '−'}${Math.abs(difference)}.`);
-      }
-      result.textContent = messages.join(' ');
-      result.hidden = false;
-    });
-    switchCompetition();
-    fieldset.disabled = false;
+    form.addEventListener('submit', event => event.preventDefault());
+    competitions.forEach((button, index) => button.addEventListener('click', () => selectCompetition(options[index])));
+    selectCompetition(active);
+    form.closest('section')!.hidden = false;
   }
 </script>
 
 <style>
-  .comparison { margin-top: .75rem; padding: 1rem; }
-  .comparison fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
-  .comparison legend { font-weight: 700; margin-bottom: .5rem; }
-  .comparison label { display: grid; align-content: end; gap: .25rem; min-width: 0; }
-  .comparison select, .comparison input { width: 100%; min-width: 0; min-height: 44px; margin: 0; padding: .5rem; border: 1px solid var(--line); border-radius: .5rem; background: var(--white); color: var(--ink); font: inherit; }
-  .score-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: .6rem; margin-block: .75rem; }
-  .comparison .button { margin-top: .65rem; }
-  .comparison-result { border-top: 1px solid var(--line); margin-top: .75rem; padding-top: .75rem; }
+  .comparison { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: start; gap: 1.5rem; padding: clamp(1rem, 2.5vw, 1.65rem); margin-top: 1rem; }
+  .comparison h3 { margin-bottom: .65rem; }
+  .switches { display: flex; flex-wrap: wrap; gap: .45rem; margin-bottom: .85rem; }
+  .switches :global(button) { color: var(--ink); background: white; border: 1px solid var(--line); padding: .5rem .85rem; border-radius: .65rem; min-height: 44px; font-weight: 600; }
+  .switches :global(button[aria-pressed=true]) { color: white; border-color: var(--blue); background: var(--blue); }
+  [data-combinations] :global(button[aria-pressed=true]) { color: var(--blue-dark); background: var(--blue-soft); }
+  .comparison :global(label) { display: grid; grid-template-columns: 1fr auto 5.2rem; align-items: center; gap: .8rem; padding-block: .45rem; border-top: 1px solid var(--line); font-weight: 550; line-height: 1.3; }
+  .comparison :global(label span) { font-weight: 450; color: var(--muted); white-space: nowrap; }
+  .comparison :global(input) { width: 100%; min-width: 0; min-height: 44px; text-align: center; border: 1px solid #aebed3; border-radius: .55rem; background: white; color: var(--ink); font-size: 1.1rem; }
+  .comparison :global(input.below) { border-color: #b3531c; background: #fff5ea; }
+  [data-fields] :global(p) { margin: .7rem 0; }
+  .outcome { padding: clamp(1rem, 2vw, 1.5rem); background: var(--blue-soft); border-radius: .85rem; }
+  .outcome.warning { background: #fff2df; color: #73360b; }
+  .outcome h3 { font-size: 1.45rem; }
+  .outcome p:not(:empty) { margin-top: .5rem; }
+  .outcome [data-hint] { border-top: 1px solid #17294130; padding-top: .7rem; }
+  @media(max-width: 790px) {
+    .comparison { grid-template-columns: minmax(0, 1fr); gap: .75rem; }
+    .comparison :global(label) { grid-template-columns: 1fr auto 4rem; gap: .5rem; }
+  }
+  @media(max-width: 380px) {
+    .comparison :global(label) { grid-template-columns: 1fr 4rem; gap: .15rem; }
+    .comparison :global(input) { grid-area: 1 / 2 / 3; }
+  }
 </style>

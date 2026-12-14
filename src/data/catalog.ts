@@ -1,6 +1,6 @@
 import catalogData from './catalog.json';
 import landingData from './landing-pages.json';
-import type { Choice } from './selection';
+import { examCombinations, type Choice } from './selection';
 import { universityNames } from './university-names';
 
 export type Fact<T> = {
@@ -188,8 +188,9 @@ function makeProgram(option: Option) {
     if (!current) return [];
     const places = basis === 'budget' ? current.places?.kcp_total : current.places?.planned;
     if (basis === 'paid' && confirmed(places) === 0) return [];
-    const combinations = confirmed(current.requirements?.exam_combinations);
+    const combos = confirmed(current.requirements?.exam_combinations);
     const dvi = confirmed(current.requirements?.dvi);
+    const combinations = combos && examCombinations(combos);
     return [{
       basis, current, places, combinations, dvi,
       price: current.cost?.price,
@@ -283,7 +284,7 @@ const topicLandings: typeof existingLandings = existingLandings
     });
   });
 export const landings = [...existingLandings, ...directionLandings, ...topicLandings];
-export const contestCountHelp = 'У нескольких программ может быть один общий конкурс. Такой конкурс считается один раз.';
+export const contestCountHelp = 'Общий конкурс нескольких программ считается один раз.';
 export const scopeLabel = (scope: string) => ({ program: 'Конкурс по программе', direction: 'Общий конкурс по направлению', enlarged_group: 'Общий конкурс по группе направлений' })[scope] ?? 'Уровень конкурса уточняется';
 export const number = new Intl.NumberFormat('ru-RU');
 

@@ -1,4 +1,6 @@
 ---
+import { housingSummary } from '../data/housing';
+import Sources from './Sources.astro';
 import { confirmed, publicUrl, referenceYear, sourceLinks, targetYear, type Campus } from '../data/catalog';
 import { calendarPath } from '../data/admissions-calendar';
 
@@ -16,6 +18,8 @@ const achievementSources = year ? sourceLinks([
   achievements?.document?.year === year ? achievements.document : undefined,
 ]) : [];
 const dormitory = confirmed(campus?.dormitory);
+const highlights = campus && dormitory ? housingSummary[campus.id] : null;
+const more = dormitory && (!highlights || dormitory.length > 190) && campus?.id !== 'campus-miet-moscow';
 const dormitorySources = dormitory ? sourceLinks([campus?.dormitory]) : [];
 const admissionsUrl = publicUrl(confirmed(campus?.admissions_contacts)?.url);
 ---
@@ -24,23 +28,27 @@ const admissionsUrl = publicUrl(confirmed(campus?.admissions_contacts)?.url);
     <h3>Индивидуальные достижения{city ? ' · ' + city : ''}</h3>
     {year ? (
       <>
-        <p class="meta">Условия {year} года.</p>
-        {max !== null && <p><strong>До {max} баллов</strong> за индивидуальные достижения.</p>}
+        <p>{max !== null && <strong>До {max} баллов · </strong>}{year} год</p>
         {examples.length > 0 && <details>
           <summary>Примеры достижений и баллы</summary>
           <ul class="plain-list">{examples.map(example => <li>{example.name} · <strong>{example.points}</strong></li>)}</ul>
         </details>}
-        {achievementSources.length > 0 && <ul class="link-list">{achievementSources.map(source => <li><a href={source.href} data-analytics-goal="source_outbound">{source.name}</a></li>)}</ul>}
+        <Sources links={achievementSources} />
       </>
-    ) : <p class="meta">Подтверждённые баллы для этого кампуса пока не добавлены.</p>}
+    ) : <p class="meta">Баллы уточняй в вузе.</p>}
   </article>
   <article class="panel campus-fact">
     <h3>Общежитие{city ? ' · ' + city : ''}</h3>
-    <p>{dormitory ?? 'Уточни наличие мест и правила заселения в приёмной комиссии.'}</p>
-    {dormitorySources.length > 0 && <ul class="link-list">{dormitorySources.map(source => <li><a href={source.href} data-analytics-goal="source_outbound">{source.name}</a></li>)}</ul>}
+    {highlights ? <ul class="housing">{highlights.map(text => <li>{text}</li>)}</ul>
+      : !dormitory && <p>Наличие мест уточни в приёмной комиссии.</p>}
+    {more && <details>
+      <summary>Подробности заселения</summary>
+      <p>{dormitory}</p>
+    </details>}
+    <Sources links={dormitorySources} />
   </article>
 </div>
-<p class="campus-links"><a href={campus ? calendarPath(campus.id, targetYear) : '/calendar/'}>Календарь приёма</a>{admissionsUrl && <> · <a href={admissionsUrl} data-analytics-goal="university_outbound">Актуальные условия на сайте вуза</a></>}</p>
+<p class="campus-links"><a href={campus ? calendarPath(campus.id) : '/calendar/'}>Календарь приёма</a>{admissionsUrl && <> · <a href={admissionsUrl} data-analytics-goal="university_outbound">Сайт приёмной комиссии</a></>}</p>
 
 <style>
   .campus-guide { margin-top: .75rem; }
@@ -48,5 +56,9 @@ const admissionsUrl = publicUrl(confirmed(campus?.admissions_contacts)?.url);
   .campus-fact h3 { font-size: 1.1rem; }
   .campus-fact p, .campus-fact details { margin-top: .45rem; }
   .campus-fact summary { min-height: 34px; align-content: center; }
+  .housing { margin: .6rem 0; padding-left: 1.15rem; }
+  .housing li + li { margin-top: .45rem; }
+  .housing li::marker { color: var(--blue); }
+  .campus-fact details p { padding: .8rem; border-radius: .65rem; background: #f5f8fc; }
   .campus-links { margin-block: .6rem 1rem; }
 </style>

@@ -1,4 +1,5 @@
 ---
+import Sources from './Sources.astro';
 import { confirmed, missingScore, scopeLabel, scoreScale, scoreText, sourceLinks, type Program } from '../data/catalog';
 
 interface Props { item: Program['admissions'][number] }
@@ -25,9 +26,7 @@ const showChart = available.length > 1 && comparable;
 const title = budget ? 'Бюджет' : 'Платное';
 const headingId = 'score-' + item.basis;
 const chartLabel = 'Проходные баллы. ' + available.map(row => row.year + ' год — ' + row.value).join('. ');
-const axisCaption = knownScale === null ? 'Верхняя отметка графика выбрана по значениям на нём.'
-  : available.every(row => row.scale !== null) ? 'Максимум конкурсной шкалы — ' + knownScale + '.' : '';
-const chartCaption = [axisCaption, rows.some(row => row.value === null) ? 'Прочерк означает отсутствие числового значения.' : ''].filter(Boolean).join(' ');
+const chartCaption = knownScale !== null && available.every(row => row.scale !== null) ? 'Максимум — ' + knownScale + '.' : '';
 ---
 <section class="panel score-panel" aria-labelledby={headingId}>
   <h3 id={headingId}>{title}</h3>
@@ -49,10 +48,10 @@ const chartCaption = [axisCaption, rows.some(row => row.value === null) ? 'Пр�
       {chartCaption && <p class="meta score-caption">{chartCaption}</p>}
     </>
   ) : !comparable && available.length > 1 && (
-    <p class="meta score-caption">Итоги приведены по годам. Уровень конкурса или подсчёт баллов различаются.</p>
+    <p class="meta score-caption">Условия конкурса менялись.</p>
   )}
   <details class="score-table" open={!showChart}>
-    <summary>Баллы по годам и источники</summary>
+    <summary>Баллы и источники</summary>
     <table aria-label={'Баллы по годам · ' + title}>
       <thead><tr><th scope="col">Год</th><th scope="col">Баллы</th><th scope="col">Источник</th></tr></thead>
       <tbody>
@@ -67,18 +66,10 @@ const chartCaption = [axisCaption, rows.some(row => row.value === null) ? 'Пр�
             </small>}
           </td>
           <td>{row.sources.length
-            ? <div class="score-sources">{row.sources.map(source => <a href={source.href} data-analytics-goal="source_outbound">{source.name}</a>)}</div>
+            ? <Sources links={row.sources} compact />
             : <span aria-label="Источник отсутствует">—</span>}</td>
         </tr>)}
       </tbody>
     </table>
   </details>
 </section>
-
-<style>
-  .score-sources {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-  }
-</style>

@@ -21,6 +21,8 @@
 | Область | Где смотреть |
 | --- | --- |
 | Главная, подбор, фильтры, состояние интерфейса | [src/pages/index.astro](../../src/pages/index.astro), [src/data/selection.ts](../../src/data/selection.ts) |
+| Личные даты и экспорт календаря | [calendar.astro](../../src/pages/calendar.astro), [calendar-export.ts](../../src/data/calendar-export.ts) |
+| Условия общежитий | Краткие формулировки в [housing.ts](../../src/data/housing.ts) сверять при изменении campus.dormitory и подтверждающих источников |
 | Вузы, карточки, условия и история | [src/pages/vuz](../../src/pages/vuz), [src/components](../../src/components) |
 | Данные каталога и их чтение | [catalog.json](../../src/data/catalog.json), [catalog.ts](../../src/data/catalog.ts), [landing-pages.json](../../src/data/landing-pages.json) |
 | Маршруты, индексация и продакшен-адрес | [src/pages](../../src/pages), [site.ts](../../src/data/site.ts), [public/.htaccess](../../public/.htaccess) |
