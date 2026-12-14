@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import Analytics from '../components/Analytics.astro';
 import { feedbackUrl, projectEmail, siteUrl, structuredJson } from '../data/site';
 
 const { title, description, indexable = true, structuredData } = Astro.props;
@@ -19,6 +20,7 @@ const website = canonical && pathname === '/' ? {
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="strict-origin" />
     <meta name="description" content={description} />
     {canonical ? (
       <>
@@ -63,6 +65,7 @@ const website = canonical && pathname === '/' ? {
       <nav aria-label="О проекте">
         <a href="/about/">О данных</a>
         <a href="/privacy/">Обработка данных</a>
+        <Analytics />
         <a href={feedbackUrl}>Сообщить об ошибке</a>
         <a href={'mailto:' + projectEmail}>{projectEmail}</a>
       </nav>

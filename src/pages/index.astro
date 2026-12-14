@@ -34,7 +34,7 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
         <div class="city-filter"><label for="selection-city">Город</label><select id="selection-city" name="city"><option value="">Все города</option>{cities.map(city => <option value={city}>{city}</option>)}</select></div>
         <div class="city-filter"><label for="selection-basis">Тип конкурса</label><select id="selection-basis" name="basis"><option value="">Любой</option><option value="budget">Бюджет</option><option value="paid">Платное</option></select></div>
       </div>
-      <div class="city-filter catalog-search"><label for="selection-search">Вуз или программа</label><input id="selection-search" name="q" type="search" placeholder="Например, МИРЭА или 09.03.04" /></div>
+      <div class="city-filter catalog-search"><label for="selection-search">Вуз или программа</label><input class="ym-disable-keys" id="selection-search" name="q" type="search" placeholder="Например, МИРЭА или 09.03.04" /></div>
       <label class="dvi-toggle"><input name="dvi" type="checkbox" aria-describedby="dvi-help" /> Показать программы с ДВИ</label>
       <p id="dvi-help" class="field-help">ДВИ — дополнительный экзамен в вузе.</p>
       <div class="selection-actions">
@@ -142,7 +142,6 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
     for (const subject of chosen) url.searchParams.append('exam', subject);
     if (city.value) url.searchParams.set('city', city.value);
     if (basis.value) url.searchParams.set('basis', basis.value);
-    if (query.value.trim()) url.searchParams.set('q', query.value.trim());
     if (dvi.checked) url.searchParams.set('dvi', '1');
     if (url.href !== location.href) history.replaceState(history.state, '', url.href);
   }
