@@ -35,7 +35,10 @@ const links = [...new Map(items.flatMap(item => {
     <div class="section-heading">
       <div>
         <h2 id="university-programs">ИТ-программы в каталоге</h2>
-        <p class="meta">Программ — {items.length}{unitCount(items) !== items.length && ' · вариантов поступления — ' + unitCount(items)}</p>
+        <dl class="catalog-counts">
+          <div><dt>Программы</dt><dd>{items.length}</dd></div>
+          {unitCount(items) !== items.length && <div><dt>Варианты поступления</dt><dd>{unitCount(items)}</dd></div>}
+        </dl>
         {unitCount(items) !== items.length && <p class="meta">{contestCountHelp}</p>}
       </div>
       <p class="section-note">Условия {referenceYear} года</p>

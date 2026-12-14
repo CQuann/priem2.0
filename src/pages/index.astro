@@ -219,9 +219,30 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
             return candidate && compareMatches(best, candidate) === 0;
           }) : option.choice.combos,
         }));
-        const preview = examPreview(applicable, id => subjectNames.get(id) ?? id);
-        card.examPreview.hidden = !preview;
-        card.examPreview.textContent = preview;
+        const preview = examPreview(applicable);
+        const key = JSON.stringify(preview);
+        if (card.examPreview.dataset.preview !== key) {
+          card.examPreview.dataset.preview = key;
+          card.examPreview.hidden = !preview.length;
+          card.examPreview.replaceChildren(...preview.map(row => {
+            const line = document.createElement('div');
+            const label = document.createElement('span');
+            label.textContent = row.label;
+            const subjects = document.createElement('p');
+            row.subjects.forEach((id, i) => {
+              if (i) {
+                const separator = document.createElement('span');
+                separator.textContent = row.alternative ? ' или ' : ' + ';
+                subjects.append(separator);
+              }
+              const name = document.createElement('strong');
+              name.textContent = subjectNames.get(id) ?? id;
+              subjects.append(name);
+            });
+            line.append(label, subjects);
+            return line;
+          }));
+        }
       }
       if (best.kind === 'exact') exactCards.push(card.element);
       else if (best.kind === 'incomplete') incomplete.push({ element: card.element, match: best });

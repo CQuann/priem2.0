@@ -16,26 +16,46 @@ const { items = programs, filterable = false, selectedSubjects }: { items?: Prog
     const openSeats = confirmed(budget?.current.places?.open_competition);
     const shared = budget && ['direction', 'enlarged_group'].includes(budget.current.scope);
     const price = priceText(paid?.price);
-    const preview = examPreview(choices, subjectName);
+    const preview = examPreview(choices);
     const searchText = [program.name, confirmed(program.record.official_name), program.code, program.university.full_name, program.university.short_name, program.university.source_short_name, program.city].join(' ');
     return (
       <article class="result panel" data-program={filterable ? JSON.stringify(choices) : undefined}
         data-city={filterable ? program.city : undefined} data-search={filterable ? searchText : undefined}>
-        <p class="meta result-university">{program.university.short_name} · {program.city}</p>
+        <header class="result-top">
+          <p class="result-university">{program.university.short_name} <span>· {program.city}</span></p>
+          <p>{program.code} · {referenceYear}</p>
+        </header>
         <h3 class="result-title"><a href={program.route}>{program.name}</a></h3>
-        <p class="meta">{program.code} · {program.level} · {referenceYear}</p>
-        {filterable && <p class="match-note" data-match-note hidden></p>}
-        {(preview || filterable) && <p class="result-exams" data-exam-preview={filterable || undefined} hidden={!preview}>{preview}</p>}
         <ul class="result-bases" aria-label="Варианты поступления">
+          <li>{program.level}</li>
           {admissions.map(item => <li data-basis-tag={filterable ? item.basis : undefined}>{basisNames[item.basis]}{item.dvi?.required ? ' · ДВИ' : !item.dvi ? ' · ДВИ уточняется' : ''}</li>)}
         </ul>
-        {(budget || price) && <dl class="result-facts">
-          {score !== null && <div data-basis-tag={filterable ? 'budget' : undefined}><dt>Проходной на бюджет</dt><dd>{scoreText(score, scale)}{shared && <span>общий конкурс</span>}</dd></div>}
-          {seats !== null
-            ? <div data-basis-tag={filterable ? 'budget' : undefined}><dt>Бюджетные места</dt><dd>{number.format(seats)}<span>{shared ? 'весь конкурс с квотами' : 'включая квоты'}</span></dd></div>
-            : openSeats !== null && <div data-basis-tag={filterable ? 'budget' : undefined}><dt>Места основного конкурса</dt><dd>{number.format(openSeats)}{shared && <span>на весь конкурс</span>}</dd></div>}
-          {price && <div data-basis-tag={filterable ? 'paid' : undefined}><dt>Стоимость</dt><dd>{price}</dd></div>}
-        </dl>}
+        <div class="result-exams" data-exam-preview={filterable || undefined} hidden={!preview.length}>
+          {preview.map(row => <div>
+            <span>{row.label}</span>
+            <p>{row.subjects.map((id, i) => <>{i > 0 && <span>{row.alternative ? ' или ' : ' + '}</span>}<strong>{subjectName(id)}</strong></>)}</p>
+          </div>)}
+        </div>
+        {filterable && <p class="match-note" data-match-note hidden></p>}
+        <div class="result-bottom">
+          <dl class="result-facts">
+            {score !== null && <div data-basis-tag={filterable ? 'budget' : undefined}>
+              <dt>Проходной на бюджет</dt><dd>{scoreText(score, scale)}</dd>
+            </div>}
+            {seats !== null ? <div data-basis-tag={filterable ? 'budget' : undefined}>
+              <dt>Бюджетные места</dt><dd>{number.format(seats)} <span>с квотами</span></dd>
+            </div> : openSeats !== null && <div data-basis-tag={filterable ? 'budget' : undefined}>
+              <dt>Места основного конкурса</dt><dd>{number.format(openSeats)}</dd>
+            </div>}
+            {price && <div data-basis-tag={filterable ? 'paid' : undefined}><dt>Стоимость</dt><dd>{price}</dd></div>}
+          </dl>
+          <div class="card-end">
+            {shared && <span data-basis-tag={filterable ? 'budget' : undefined}>
+              {budget.current.scope === 'direction' ? 'Общий конкурс по направлению' : 'Общий конкурс по группе направлений'}
+            </span>}
+            <span>О программе</span>
+          </div>
+        </div>
       </article>
     );
   })}

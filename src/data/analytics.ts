@@ -2,7 +2,8 @@ const counter = 114973459;
 const preferenceKey = 'priem2-analytics-v1';
 const linkGoals = ['university_outbound', 'source_outbound'] as const;
 type LinkGoal = (typeof linkGoals)[number];
-type Goal = LinkGoal | 'ege_selection' | 'program_card_view';
+type Goal = LinkGoal | 'ege_selection' | 'program_card_view' | 'search_used' | 'results_requested'
+  | 'results_empty' | 'score_started' | 'score_checked' | 'calendar_campus_selected' | 'calendar_outbound';
 type Command = [number, string, ...unknown[]];
 type Metrika = ((...command: Command) => void) & { a?: Command[]; l?: number };
 
@@ -13,7 +14,13 @@ export function setupAnalytics() {
 
   const browser = window as Window & { ym?: Metrika };
   let active = false;
-  let subjectSelected = false;
+  const recorded = new Set<Goal>();
+
+  function once(goal: Goal) {
+    if (!active || recorded.has(goal)) return;
+    recorded.add(goal);
+    reach(goal);
+  }
 
   function reach(goal: Goal) {
     if (active) browser.ym?.(counter, 'reachGoal', goal);
@@ -66,16 +73,32 @@ export function setupAnalytics() {
   panel.querySelector('[data-analytics-choice=allow]')?.addEventListener('click', () => choose('allow'));
   panel.querySelector('[data-analytics-choice=deny]')?.addEventListener('click', () => choose('deny'));
 
+  const query = document.querySelector<HTMLInputElement>('#selection-search');
+  const search = () => { if (query?.value.trim()) once('search_used'); };
+  document.querySelector('#selection')?.addEventListener('submit', () => {
+    search();
+    reach('results_requested');
+    if (document.getElementById('empty-state')?.hidden === false) reach('results_empty');
+  });
+  document.querySelector('#campus')?.addEventListener('change', event => {
+    if ((event.target as HTMLSelectElement).value) reach('calendar_campus_selected');
+  });
   document.addEventListener('change', event => {
-    if (!active || subjectSelected || !(event.target instanceof HTMLInputElement)
-        || !event.target.matches('#selection input[name=exam]:checked')) return;
-    subjectSelected = true;
-    reach('ege_selection');
+    if (event.target instanceof HTMLInputElement && event.target.matches('#selection input[name=exam]:checked')) once('ege_selection');
+  });
+  document.addEventListener('input', event => {
+    if (event.target instanceof HTMLInputElement && event.target.matches('.comparison input') && event.target.value) once('score_started');
+  }, { capture: true });
+  document.addEventListener('score-checked', () => {
+    if (recorded.has('score_started')) once('score_checked');
   });
   document.addEventListener('click', event => {
     if (!(event.target instanceof Element)) return;
-    const goal = event.target.closest('a[data-analytics-goal]')?.getAttribute('data-analytics-goal');
+    if (event.target.closest('#catalog [data-program] a')) search();
+    const link = event.target.closest('a[data-analytics-goal]');
+    const goal = link?.getAttribute('data-analytics-goal');
     if (goal && linkGoals.includes(goal as LinkGoal)) reach(goal as LinkGoal);
+    if (goal === 'university_outbound' && link?.closest('.calendar-item')) reach('calendar_outbound');
   }, { capture: true });
 
   let preference: string | null = null;

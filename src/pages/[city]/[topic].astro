@@ -34,7 +34,10 @@ const contestCount = unitCount(page.programs);
     <div class="section-heading">
       <div>
         <h2 id="topic-catalog">Программы</h2>
-        <p class="meta">Программ — {page.programs.length}{contestCount !== page.programs.length && ' · вариантов поступления — ' + contestCount}</p>
+        <dl class="catalog-counts">
+          <div><dt>Программы</dt><dd>{page.programs.length}</dd></div>
+          {contestCount !== page.programs.length && <div><dt>Варианты поступления</dt><dd>{contestCount}</dd></div>}
+        </dl>
         {contestCount !== page.programs.length && <p class="meta">{contestCountHelp}</p>}
       </div>
       <p class="section-note">Условия {referenceYear} года</p>

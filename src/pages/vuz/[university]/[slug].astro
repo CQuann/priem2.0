@@ -73,9 +73,8 @@ const programSchema = summary || description ? {
   {(budget || cost) && <dl class="program-key-facts">
     {budget && <div><dt>Проходной на бюджет</dt>
       {budgetScore === null ? <dd class="meta">{missingScore(budget.score)}</dd> : <dd>{scoreText(budgetScore, budgetScale)}</dd>}
-      {['direction', 'enlarged_group'].includes(budget.current.scope) && <dd class="meta">{scopeLabel(budget.current.scope)}</dd>}
     </div>}
-    {budgetPlaces !== null && <div><dt>Бюджетные места</dt><dd>{number.format(budgetPlaces)}</dd><dd class="meta">{budget && ['direction', 'enlarged_group'].includes(budget.current.scope) ? 'На весь конкурс, включая квоты' : 'Всего, включая квоты'}</dd></div>}
+    {budgetPlaces !== null && <div><dt>Бюджетные места</dt><dd>{number.format(budgetPlaces)}</dd><dd class="meta">Всего с квотами{budget && ['direction', 'enlarged_group'].includes(budget.current.scope) && <span class="scope">{scopeLabel(budget.current.scope)}</span>}</dd></div>}
     {cost && <div><dt>Стоимость обучения</dt><dd>{cost}</dd></div>}
   </dl>}
   <section id="conditions" class="program-section" aria-labelledby="conditions-title">
@@ -97,11 +96,6 @@ const programSchema = summary || description ? {
       </div>
       : <p class="meta section-intro">Уточни условия поступления в приёмной комиссии.</p>}
   </section>
-  <ScoreComparison program={program} />
-  {scoreHistory.length > 0 && <section id="scores" class="program-section" aria-labelledby="scores-title">
-    <div class="section-heading"><h2 id="scores-title">Проходные баллы</h2></div>
-    <div class:list={['detail-grid', { 'single-detail': scoreHistory.length === 1 }]}>{scoreHistory.map(item => <ScoreHistory item={item} />)}</div>
-  </section>}
   {(studyDescription || profileChoice || disciplines.length > 0 || roles.length > 0) && (
     <section id="study" class="program-section study-section">
       <h2>Что изучают</h2>
@@ -113,6 +107,11 @@ const programSchema = summary || description ? {
       </div>
     </section>
   )}
+  {scoreHistory.length > 0 && <section id="scores" class="program-section" aria-labelledby="scores-title">
+    <div class="section-heading"><h2 id="scores-title">Проходные баллы</h2></div>
+    <div class:list={['detail-grid', { 'single-detail': scoreHistory.length === 1 }]}>{scoreHistory.map(item => <ScoreHistory item={item} />)}</div>
+  </section>}
+  <ScoreComparison program={program} />
   <section class="program-section" aria-labelledby="campus-title">
     <h2 id="campus-title">Подготовка к поступлению</h2>
     <CampusGuide campus={campus} />
@@ -123,6 +122,7 @@ const programSchema = summary || description ? {
 </Layout>
 
 <style>
+  .scope { display: block; }
   .program-actions {
     display: flex;
     flex-wrap: wrap;

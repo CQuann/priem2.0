@@ -1,4 +1,5 @@
 ---
+import { housingSummary } from '../data/housing';
 import Sources from './Sources.astro';
 import { confirmed, publicUrl, referenceYear, sourceLinks, targetYear, type Campus } from '../data/catalog';
 import { calendarPath } from '../data/admissions-calendar';
@@ -17,6 +18,8 @@ const achievementSources = year ? sourceLinks([
   achievements?.document?.year === year ? achievements.document : undefined,
 ]) : [];
 const dormitory = confirmed(campus?.dormitory);
+const highlights = campus && dormitory ? housingSummary[campus.id] : null;
+const more = dormitory && (!highlights || dormitory.length > 190) && campus?.id !== 'campus-miet-moscow';
 const dormitorySources = dormitory ? sourceLinks([campus?.dormitory]) : [];
 const admissionsUrl = publicUrl(confirmed(campus?.admissions_contacts)?.url);
 ---
@@ -36,7 +39,12 @@ const admissionsUrl = publicUrl(confirmed(campus?.admissions_contacts)?.url);
   </article>
   <article class="panel campus-fact">
     <h3>Общежитие{city ? ' · ' + city : ''}</h3>
-    <p>{dormitory ?? 'Наличие мест уточняй в вузе.'}</p>
+    {highlights ? <ul class="housing">{highlights.map(text => <li>{text}</li>)}</ul>
+      : !dormitory && <p>Наличие мест уточни в приёмной комиссии.</p>}
+    {more && <details>
+      <summary>Подробности заселения</summary>
+      <p>{dormitory}</p>
+    </details>}
     <Sources links={dormitorySources} />
   </article>
 </div>
@@ -48,5 +56,9 @@ const admissionsUrl = publicUrl(confirmed(campus?.admissions_contacts)?.url);
   .campus-fact h3 { font-size: 1.1rem; }
   .campus-fact p, .campus-fact details { margin-top: .45rem; }
   .campus-fact summary { min-height: 34px; align-content: center; }
+  .housing { margin: .6rem 0; padding-left: 1.15rem; }
+  .housing li + li { margin-top: .45rem; }
+  .housing li::marker { color: var(--blue); }
+  .campus-fact details p { padding: .8rem; border-radius: .65rem; background: #f5f8fc; }
   .campus-links { margin-block: .6rem 1rem; }
 </style>

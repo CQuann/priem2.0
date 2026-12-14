@@ -16,33 +16,34 @@ const campuses = [...new Map(programs.map(p => [p.campus?.id, p] as const)).valu
     id: campus.id, label: university.short_name + ' · ' + city, current, url,
     message: pending?.message ?? 'Сроки на ' + targetYear + ' год пока не подтверждены.',
     route: universityPath(university.slug),
-    archive: archivedCalendars.filter(item => item.campus === campus.id),
   }];
 });
 const steps = [
-  ['Подача документов', 'Проверь свой срок для ЕГЭ, олимпиад или экзаменов вуза.'],
-  ['Вступительные испытания', 'Если есть ДВИ, уточни даты записи и экзамена.'],
-  ['Конкурсные списки', 'Проверь своё место и приоритеты.'],
-  ['Зачисление', 'На бюджете важен срок согласия, на платном — договора и оплаты.'],
+  'Подать документы',
+  'Сдать дополнительный экзамен',
+  'Проверить конкурсные списки',
+  'Подать согласие на бюджет',
+  'Заключить договор на платное',
 ];
 ---
 <Layout title="Календарь поступления в вуз — Приём 2.0" description="Сроки приёма по вузам, ссылки на приёмные комиссии и архив прошедшей кампании.">
   <Breadcrumbs current="Календарь приёма" />
   <section class="page-heading">
     <h1>Календарь приёма · {targetYear}</h1>
+    <p>Проверь сроки вуза и добавь важные даты в свой календарь.</p>
   </section>
   <div class="calendar">
     <section class="panel picker">
       <div class="city-filter" hidden id="campus-picker">
         <label for="campus">Выбери вуз</label>
         <select id="campus">
-          <option value="">Все вузы</option>
+          <option value="">Выбрать из списка</option>
           {campuses.map(item => <option value={item.id}>{item.label}</option>)}
         </select>
       </div>
       <p class="notice" id="all-dates">{campuses.some(item => item.current.length)
         ? 'Выбери вуз, чтобы увидеть его сроки.'
-        : 'Подтверждённых дат на ' + targetYear + ' год пока нет. Выбери вуз, чтобы проверить сроки в приёмной комиссии.'}</p>
+        : 'Сроки на ' + targetYear + ' год пока уточняются. Для каждого вуза можно составить отдельный план.'}</p>
       {campuses.map(item => (
         <article class="calendar-item" id={item.id}>
           <h2 class="campus-name">{item.label}</h2>
@@ -55,7 +56,7 @@ const steps = [
             </div>)}</dl>
             <Sources links={[{ href: event.source, name: event.document }]} />
           </>)}
-          {item.url ? <a class="button primary" href={item.url} data-analytics-goal="university_outbound">Приёмная комиссия ↗</a>
+          {item.url ? <a class="button primary" href={item.url} target="_blank" rel="noopener" data-analytics-goal="university_outbound">Проверить сроки в вузе</a>
             : <a class="button secondary" href={item.route}>Программы вуза</a>}
         </article>
       ))}
@@ -71,18 +72,66 @@ const steps = [
         </section>)}
       </details>
     </section>
-    <section class="steps">
-      <h2>Какие даты проверить</h2>
-      <ol>{steps.map(([name, text]) => <li><strong>{name}</strong><p>{text}</p></li>)}</ol>
+    <section class="steps panel" data-year={targetYear}>
+      <h2>Мои даты</h2>
+      <p class="meta" role="status" id="plan-status">Выбери вуз, чтобы добавить даты.</p>
+      <fieldset class="ym-disable-keys ym-hide-content" disabled>
+        {steps.map(name => <label>{name}
+          <input type="date" min={targetYear + '-01-01'} max={targetYear + '-12-31'} data-task={name} />
+        </label>)}
+      </fieldset>
+      <button class="button primary" id="export" disabled type="button">Скачать для календаря (.ics)</button>
+      <noscript>Для личного плана нужен JavaScript.</noscript>
     </section>
   </div>
 </Layout>
 
 <script>
+  import { calendarFile } from '../data/calendar-export';
+
   const picker = document.querySelector<HTMLSelectElement>('#campus')!;
   const items = [...document.querySelectorAll<HTMLElement>('.calendar-item')];
   const archive = document.querySelector<HTMLDetailsElement>('.archive')!;
   const previous = [...archive.querySelectorAll<HTMLElement>('[data-archive]')];
+  const dates = [...document.querySelectorAll<HTMLInputElement>('.steps input')];
+  const year = document.querySelector<HTMLElement>('.steps')!.dataset.year!;
+  const fields = document.querySelector<HTMLFieldSetElement>('.steps fieldset')!;
+  const download = document.querySelector<HTMLButtonElement>('#export')!;
+  const status = document.getElementById('plan-status')!;
+  const plans = new Map<string, string[]>();
+  const planKey = () => 'priem-calendar-' + year + '-' + picker.value;
+  let storageAvailable = true;
+
+  function updatePlan() {
+    const invalid = dates.some(field => !field.validity.valid);
+    download.disabled = !picker.value || invalid || !dates.some(field => field.value);
+    status.textContent = !picker.value ? 'Выбери вуз, чтобы добавить даты.'
+      : invalid ? 'Проверь даты. Нужен ' + year + ' год.'
+      : storageAvailable ? 'Даты сохраняются в этом браузере.' : 'Хранилище недоступно. Скачай план до закрытия страницы.';
+  }
+
+  fields.addEventListener('change', () => {
+    if (!picker.value) return;
+    const values = dates.map(field => field.validity.valid ? field.value : '');
+    plans.set(planKey(), values);
+    try {
+      if (values.some(Boolean)) localStorage.setItem(planKey(), JSON.stringify(values));
+      else localStorage.removeItem(planKey());
+    } catch { storageAvailable = false; }
+    updatePlan();
+  });
+  fields.addEventListener('input', updatePlan);
+  download.addEventListener('click', () => {
+    if (download.disabled) return;
+    const selected = picker.selectedOptions[0].text;
+    const file = new Blob([calendarFile(picker.value, selected, dates)], { type: 'text/calendar;charset=utf-8' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(file);
+    link.download = 'priem-' + year + '-' + picker.value + '.ics';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 5000);
+  });
+
   function showCampus() {
     const id = location.hash.slice(1);
     picker.value = items.some(item => item.id === id) ? id : '';
@@ -91,6 +140,16 @@ const steps = [
     for (const item of previous) item.hidden = !!picker.value && item.dataset.archive !== picker.value;
     archive.hidden = previous.every(item => item.hidden);
     archive.open = false;
+    fields.disabled = !picker.value;
+    let values = plans.get(planKey());
+    if (!values && picker.value) {
+      try { values = JSON.parse(localStorage.getItem(planKey()) ?? '[]'); }
+      catch { storageAvailable = false; }
+    }
+    dates.forEach((field, i) => {
+      field.value = Array.isArray(values) && typeof values[i] === 'string' ? values[i] : '';
+    });
+    updatePlan();
   }
   document.getElementById('campus-picker')!.hidden = false;
   picker.addEventListener('change', () => {
@@ -120,10 +179,14 @@ const steps = [
   dl div { display: grid; grid-template-columns: 7rem 1fr; gap: .75rem; padding: .6rem 0; border-top: 1px solid var(--line); }
   dt { font-weight: 650; }
   dd { margin: 0; }
-  ol { padding: 0; list-style: none; counter-reset: step; }
-  li { position: relative; padding: 0 0 1.25rem 3rem; counter-increment: step; }
-  li::before { content: counter(step); position: absolute; left: 0; display: grid; place-items: center; width: 2rem; height: 2rem; color: var(--blue-dark); font-weight: 700; border: 1px solid #bdd2ef; border-radius: 50%; background: var(--blue-soft); }
-  li:not(:last-child)::after { content: ''; position: absolute; top: 2rem; bottom: 0; left: 1rem; border-left: 1px solid #bdd2ef; }
-  li p { color: var(--muted); }
+  .steps { padding: clamp(1rem, 3vw, 1.65rem); min-width: 0; }
+  .steps p { margin: .35rem 0 1rem; }
+  fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+  fieldset label { display: flex; align-items: center; justify-content: space-between; gap: .45rem; line-height: 1.3; border-top: 1px solid var(--line); padding-block: .6rem; }
+  fieldset input { min-width: 0; flex-shrink: 0; border: 1px solid #b5c5dc; border-radius: .55rem; padding: .5rem; min-height: 44px; color: var(--ink); background: white; }
+  fieldset :disabled { color: var(--muted); background: #f5f8fc; }
+  .steps button { margin-top: .65rem; }
+  .steps button:disabled { background: #e7edf6; color: var(--muted); }
+  @media(max-width: 940px) { fieldset label { display: grid; grid-template-columns: minmax(0, 1fr); justify-content: stretch; } fieldset input { width: 100%; } }
   @media(max-width: 760px) { .calendar { grid-template-columns: minmax(0, 1fr); } dl div { display: block; } }
 </style>

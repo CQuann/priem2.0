@@ -25,7 +25,7 @@ const options = program.admissions.flatMap(item => {
 });
 ---
 {options.length > 0 && <section id="comparison" class="program-section" aria-labelledby="comparison-title" hidden>
-  <h2 id="comparison-title">Проверь свои баллы</h2>
+  <h2 id="comparison-title">{options.some(item => item.score !== null) ? 'Сравни свои баллы' : 'Проверь минимумы по предметам'}</h2>
   <form class="panel comparison ym-disable-keys ym-hide-content" data-options={JSON.stringify(options)} data-year={referenceYear} autocomplete="off">
     <div>
       {options.length === 1 && <h3>{options[0].label}</h3>}
@@ -72,9 +72,11 @@ const options = program.admissions.flatMap(item => {
     let manual: HTMLInputElement | null = null;
     const totalKey = () => active.basis + '-total-' + combo.map(s => s.id).join(',');
 
+    let completionTimer: number | undefined;
     function update() {
+      window.clearTimeout(completionTimer);
       const { score, comparable, dvi } = active;
-      const invalid = inputs.find(({ input }) => !input.validity.valid && !input.validity.valueMissing);
+      const invalid = inputs.find(({ input }) => !input.validity.valid && (!input.validity.valueMissing || input.validity.badInput));
       const exams = inputs.filter(({ input }) => input.required);
       const below = exams.filter(({ input, min }) => min !== null && input.value && input.valueAsNumber < min);
       const complete = exams.every(({ input }) => input.validity.valid);
@@ -91,9 +93,14 @@ const options = program.admissions.flatMap(item => {
         result.textContent = 'Введи целое число от 0' + (invalid.input.max ? ' до ' + invalid.input.max : '') + '.';
         return;
       }
+      if ((complete && exams.length) || (manual?.value && !below.length)) {
+        completionTimer = window.setTimeout(() => {
+          fields.dispatchEvent(new Event('score-checked', { bubbles: true }));
+        }, 450);
+      }
       if (below.length) {
         title.textContent = 'Ниже минимума';
-        result.textContent = below.map(field => field.label + ' — нужно от ' + field.min).join('. ');
+        result.textContent = below.map(field => field.label + ' — не хватает ' + (field.min! - field.input.valueAsNumber) + ' до минимума ' + field.min).join('. ');
         return;
       }
       if (total !== null && score !== null) {
@@ -103,6 +110,19 @@ const options = program.admissions.flatMap(item => {
           (diff > 0 ? 'Выше' : 'Ниже') + ' проходного на ' + Math.abs(diff) + '.';
         if (!exams.length || !complete) result.textContent += ' Минимумы не проверены.';
         else result.textContent += unknown ? ' Часть минимумов неизвестна.' : ' Минимумы выполнены.';
+      } else if (score !== null && comparable && exams.some(field => field.input.value)) {
+        const current = inputs.reduce((sum, { input }) => sum + Number(input.value), 0);
+        const remaining = exams.filter(field => !field.input.value);
+        const gap = Math.max(0, score - current);
+        title.textContent = 'Уже набрано — ' + current;
+        result.textContent = gap ? 'До проходного за ' + year + ' год осталось набрать ' + gap + '.' : 'Сумма уже достигла проходного. Проверь оставшиеся минимумы.';
+        if (remaining.length === 1 && remaining[0].min !== null) {
+          const field = remaining[0];
+          const target = Math.max(gap, field.min!);
+          const max = field.input.max ? Number(field.input.max) : Infinity;
+          result.textContent = target > max ? 'При указанных достижениях даже с максимумом за последний экзамен не хватает ' + (target - max) + '.'
+            : field.label + ' — нужно от ' + target + ', чтобы выполнить минимум и набрать не меньше проходного.';
+        }
       } else if (complete && exams.length) {
         title.textContent = unknown ? 'Известные минимумы выполнены' : 'Минимумы выполнены';
         result.textContent = unknown ? 'Остальные требования уточни в вузе.' : 'По этим баллам можно было участвовать в конкурсе ' + year + ' года.';

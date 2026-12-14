@@ -32,29 +32,29 @@ export function examCombinations(combos: string[][]) {
   });
 }
 
-export function examPreview(choices: Choice[], subjectName: (id: string) => string) {
+export type ExamRow = { label: string; subjects: string[]; alternative: boolean };
+
+export function examPreview(choices: Choice[]): ExamRow[] {
   const budget = choices.find(choice => choice.basis === 'budget')?.combos ?? [];
   const paid = choices.find(choice => choice.basis === 'paid')?.combos ?? [];
-  if (budget.length && paid.length) {
-    const key = (combos: string[][]) => combos.map(combo => combo.join(',')).sort().join('|');
-    if (key(budget) !== key(paid)) {
-      return 'Бюджет · ' + formatCombinations(budget, subjectName) + ' · Платное · ' + formatCombinations(paid, subjectName);
-    }
+  if (budget.length && paid.length && JSON.stringify(budget) !== JSON.stringify(paid)) {
+    return [...examRows(budget, 'Бюджет'), ...examRows(paid, 'Платное')];
   }
-  return formatCombinations(budget.length ? budget : paid, subjectName);
+  return examRows(budget.length ? budget : paid, '');
 }
 
-function formatCombinations(combos: string[][], subjectName: (id: string) => string) {
-  if (!combos.length) return '';
+function examRows(combos: string[][], basis: string): ExamRow[] {
+  if (!combos.length) return [];
   const [first, ...others] = combos;
-  const names = (ids: string[]) => ids.map(subjectName).join(' + ');
-  if (!others.length) return 'ЕГЭ · ' + names(first);
+  const label = (name: string) => basis ? basis + ' · ' + name : name;
   const common = first.filter(id => others.every(combo => combo.includes(id)));
-  if (common.length > 0 && combos.every(combo => combo.length === common.length + 1)) {
-    const alternatives = combos.map(combo => subjectName(combo.find(id => !common.includes(id))!));
-    return 'ЕГЭ · ' + names(common) + ' + (' + alternatives.join(' или ') + ')';
+  if (others.length && common.length && combos.every(combo => combo.length === common.length + 1)) {
+    return [
+      { label: label('Обязательно'), subjects: common, alternative: false },
+      { label: label('Один на выбор'), subjects: combos.map(combo => combo.find(id => !common.includes(id))!), alternative: true },
+    ];
   }
-  return 'Наборы ЕГЭ · ' + combos.map(names).join(' / ');
+  return combos.map((subjects, i) => ({ label: label(others.length ? 'Набор ' + (i + 1) : 'ЕГЭ'), subjects, alternative: false }));
 }
 
 export type SubjectMatch = {
