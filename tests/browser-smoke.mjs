@@ -47,6 +47,13 @@ try {
   await searchPage.locator('#other-subjects summary').click();
   await searchPage.locator('[name=exam][value=lit]').check();
   await searchPage.locator('[name=exam][value=hist]').check();
+  // Some business-informatics programs really accept history as an elective;
+  // require only relevant alternatives, not an artificial empty result.
+  assert.equal(await searchPage.locator('#exact-group .result:not([hidden])').count(),0);
+  const suggestions=searchPage.locator('#possible-group .result:not([hidden]), #alternative-group .result:not([hidden])');
+  assert.ok(await suggestions.count()<30);
+  assert.ok(await suggestions.evaluateAll(cards=>cards.every(card=>JSON.parse(card.dataset.program).some(choice=>choice.combos.some(combo=>combo.includes('hist')||combo.includes('lit'))))));
+  await searchPage.locator('#selection-search').fill('не_существующий_вуз_123456789');
   assert.ok(await searchPage.locator('#empty-state').isVisible());
   const main=await go(context,'/');
   await main.locator('#selection input[value=rus]').waitFor();

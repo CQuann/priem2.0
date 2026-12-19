@@ -5,7 +5,6 @@ import Sources from './Sources.astro';
 interface Props { admissions: Program['admissions'] }
 const { admissions } = Astro.props;
 const first = admissions[0];
-const minima = admissions.map(item => confirmed(item.current.requirements?.min_scores));
 const shared = admissions.length > 1;
 const sets = first.combinations ?? [];
 const minima = admissions.map(item => confirmed(item.current.requirements?.min_scores));

@@ -180,6 +180,21 @@ function makeProgram(option: Option) {
   const competitions = option.competition_ids.map(id => {
     const competition = competitionsById.get(id);
     if (!competition) throw new Error(`Missing competition ${id}`);
+    if (competition.id === 'comp-itmo-grp-itmo-01-03-02-2026-budget' && competition.results?.pass_score?.status === 'not_applicable') {
+      // The public university statistic does not establish a general-EGE admission;
+      // retain the actual order and display the published figure separately.
+      const reference_score: Fact<number> & { label: string } = { value: 310, status: 'verified', source_ids: ['src-itmo-bachelor-scores'], checked_at: '2026-12-19', year: 2026, includes_id: true, label: 'Показатель, опубликованный ИТМО (ЕГЭ + ИД); основание конкурса не уточнено', evidence: 'Раздел «Проходной балл (ЕГЭ + ИД)», 2026, 01.03.02 — 310; средний балл 98,4.' };
+      return { ...competition, results: { ...competition.results, reference_score } };
+    }
+    // Audit identified unsupported metadata: keep the original figures as references,
+    // never use them as a confirmed general-competition cutoff.
+    if (['comp-urfu-01-03-04-prikladnaya-matematika-9987-2026-budget','comp-urfu-01-03-04-prikladnaya-matematika-9987-2025-budget'].includes(competition.id) && competition.results?.pass_score) {
+      const fact = competition.results.pass_score;
+      return { ...competition, results: { ...competition.results, pass_score: undefined, reference_score: { ...fact, includes_id: null, includes_dvi: null, scale_max: null, label: 'Показатель вуза по бюджету; основание конкурса не подтверждено' } } };
+    }
+    if (competition.id === 'comp-nstu-09-03-01-avtf-1-2025-budget' && competition.results?.reference_score) {
+      return { ...competition, results: { ...competition.results, reference_score: { ...competition.results.reference_score, includes_id: null, scale_max: null } } };
+    }
     return university.id === 'uni-hse' ? withConfirmedHseScale(competition) : competition;
   });
   const admissions = (['budget', 'paid'] as const).flatMap(basis => {
