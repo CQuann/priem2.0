@@ -95,6 +95,7 @@ import { referenceYear } from '../data/catalog';
   window.addEventListener('storage', render);
   window.addEventListener('priem-list-change', render);
   window.addEventListener('hashchange', () => { readHash(); render(); });
+  window.addEventListener('pageshow', () => { readHash(); render(); });
   readHash();
   fetch('/compare.json').then(response => { if (!response.ok) throw Error(); return response.json(); }).then(data => { catalog = data; ready = true; render(); }).catch(() => { status.textContent = 'Не удалось загрузить данные. Обнови страницу.'; });
 </script>

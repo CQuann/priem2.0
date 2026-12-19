@@ -1,6 +1,5 @@
 ---
 import { basisNames, confirmed, sourceLinks, subjectName, type Program } from '../data/catalog';
-import { subjectComparator } from '../data/selection';
 import Sources from './Sources.astro';
 
 interface Props { admissions: Program['admissions'] }
@@ -9,10 +8,6 @@ const first = admissions[0];
 const shared = admissions.length > 1;
 const sets = first.combinations ?? [];
 const minima = admissions.map(item => confirmed(item.current.requirements?.min_scores));
-const subjects = [...new Set(sets.flat().concat(minima.flatMap(values => Object.keys(values ?? {}))))]
-  .filter(id => id !== 'dvi').sort(subjectComparator(sets));
-const same = shared && minima.every(values => values && subjects.every(id => values[id] === minima[0]?.[id]));
-const columns = same ? admissions.slice(0, 1) : admissions;
 const sources = sourceLinks(admissions.flatMap(({ current: { requirements: r } }) => [r?.exam_combinations, r?.min_scores, r?.dvi]));
 const notes = admissions.map(({ dvi }, i) => {
   if (!dvi) return 'Уточни в вузе, нужен ли дополнительный экзамен.';
@@ -41,13 +36,4 @@ const notes = admissions.map(({ dvi }, i) => {
   .exam-summary { margin: 0; }
   .exam-summary li { font-size: 1.03rem; font-weight: 500; }
   .dvi-note { margin: .65rem 0; font-weight: 650; }
-  table { width: 100%; border-collapse: collapse; line-height: 1.35; }
-  th, td { padding: .35rem .15rem; text-align: center; }
-  th { font-weight: 450; text-align: left; }
-  thead th { font-size: .9375rem; color: var(--muted); }
-  thead th + th { text-align: center; }
-  tbody tr { border-top: 1px solid var(--line); }
-  td { font-weight: 700; font-variant-numeric: tabular-nums; }
-  @media(max-width: 860px) { .shared { grid-template-columns: minmax(0, 1fr); } }
-  @media(max-width: 390px) { table { font-size: .925rem; } thead th { font-size: .875rem; } }
 </style>

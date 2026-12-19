@@ -2,10 +2,12 @@ export const compareLimit = 25;
 export type ListKind = 'favorite' | 'compare';
 const keys: Record<ListKind, string> = { favorite: 'priem-favorites-v1', compare: 'priem-comparison-v1' };
 const memory = new Map<ListKind, string[]>();
+const failedWrites = new Set<ListKind>();
 export function normalizeRoutes(value: unknown, kind: ListKind): string[] {
   return Array.isArray(value) ? [...new Set(value.filter((path): path is string => typeof path === 'string' && /^\/vuz\/[^/?#]+\/[^/?#]+\/$/u.test(path)))].slice(0, kind === 'compare' ? compareLimit : 2000) : [];
 }
 export function readList(kind: ListKind): string[] {
+  if (failedWrites.has(kind)) return memory.get(kind) ?? [];
   try {
     let saved = localStorage.getItem(keys[kind]);
     if (kind === 'compare' && saved === null) {
@@ -25,7 +27,7 @@ export function writeList(kind: ListKind, routes: string[]) {
   const result = normalizeRoutes(routes, kind);
   memory.set(kind, result);
   let persisted = true;
-  try { localStorage.setItem(keys[kind], JSON.stringify(result)); } catch { persisted = false; }
+  try { localStorage.setItem(keys[kind], JSON.stringify(result)); failedWrites.delete(kind); } catch { persisted = false; failedWrites.add(kind); }
   window.dispatchEvent(new CustomEvent('priem-list-change', { detail: { kind, persisted } }));
   return persisted;
 }

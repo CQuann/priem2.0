@@ -70,7 +70,7 @@ const programSchema = summary || description ? {
     <div class="program-topics">{programTopics(program).map(topic => <a href={topic.route}>{topic.name}</a>)}</div>
     <div class="program-actions">
       <button type="button" class="favorite-toggle" data-favorite={program.route} aria-label={'Избранное — ' + program.name} hidden></button>
-            <button type="button" class="compare-toggle" data-compare={program.route} hidden></button>
+      <button type="button" class="compare-toggle" data-compare={program.route} hidden></button>
       {programUrl && <a class="button secondary" href={programUrl} target="_blank" rel="noopener noreferrer" data-analytics-goal="university_outbound">Программа на сайте вуза</a>}
       {admissionsUrl && admissionsUrl !== programUrl && <a class={programUrl ? 'admissions-link' : 'button secondary'} href={admissionsUrl} target="_blank" rel="noopener noreferrer" data-analytics-goal="university_outbound">Приёмная комиссия</a>}
     </div>

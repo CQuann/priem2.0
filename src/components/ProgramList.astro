@@ -50,7 +50,7 @@ const { items = programs, filterable = false, selectedSubjects }: { items?: Prog
             </div>}
             {seats !== null ? <div data-basis-tag={filterable ? 'budget' : undefined}>
               <dt>Бюджетные места</dt><dd>{number.format(seats)} <span>с квотами</span></dd>
-            </div> : openSeats !== null && <div data-basis-tag={filterable ? 'budget' : undefined}>
+            </div> : openSeats !== null ? <div data-basis-tag={filterable ? 'budget' : undefined}>
               <dt>Места основного конкурса</dt><dd>{number.format(openSeats)}</dd>
             </div> : budget && <div data-basis-tag={filterable ? 'budget' : undefined}><dt>Бюджетные места</dt><dd>Нет данных</dd></div>}
             {paid && <div data-basis-tag={filterable ? 'paid' : undefined}><dt>Стоимость</dt><dd>{price ?? 'Нет данных'}</dd></div>}

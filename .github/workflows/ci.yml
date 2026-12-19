@@ -23,12 +23,19 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
+      - run: node --experimental-strip-types --test tests/*.test.mjs
       - run: npm run build
       - name: Check SprintHost files
         run: |
           set -e
           test -s dist/index.html
           test -s dist/privacy/index.html
+          test -s dist/about/index.html
+          test -s dist/compare/index.html
+          test -s dist/favorites/index.html
+          test -s dist/calendar/index.html
+          test -s dist/compare.json
+          node tests/check-built.mjs
           test -s dist/404.html
           test -s dist/robots.txt
           test -s dist/sitemap.xml

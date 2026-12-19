@@ -22,7 +22,7 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
           <label for="selection-search">Поиск по каталогу</label>
           <div class="search-box">
             <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
-            <input class="ym-disable-keys" id="selection-search" name="q" type="search" placeholder="Вуз, программа или код" autocomplete="off" />
+            <input class="ym-disable-keys" id="selection-search" type="search" placeholder="Вуз, программа или код" autocomplete="off" />
           </div>
         </div>
         <div class="city-filter"><span id="city-label">Города</span><details id="selection-city" class="city-picker"><summary id="city-summary">Все города</summary><div role="group" aria-labelledby="city-label">{cities.map(city => <label><input type="checkbox" name="city" value={city} /> {city}</label>)}</div></details></div>
@@ -45,7 +45,7 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
         </details>
         <p id="extra-names" class="field-help" hidden></p>
       </fieldset>
-      <fieldset class="search-score-fields ym-disable-keys ym-hide-content"><legend>Мои ожидаемые баллы (необязательно)</legend><div class="form-grid"><label class="city-filter">Сумма трёх ЕГЭ<input name="sum" type="number" min="0" max="300" step="1" inputmode="numeric" placeholder="Например, 250" autocomplete="off" /></label><label class="city-filter">Дополнительные баллы<input name="achievements" type="number" min="0" max="10" step="1" inputmode="numeric" placeholder="0" autocomplete="off" /></label></div><p class="field-help">Сравниваем только сопоставимые конкурсы без ДВИ за {referenceYear} год. Выбери три предмета. Минимумы и условия уточняй отдельно; прошлые баллы не гарантируют поступление.</p></fieldset>
+      <fieldset class="search-score-fields ym-disable-keys ym-hide-content"><legend>Мои ожидаемые баллы (необязательно)</legend><div class="form-grid"><label class="city-filter">Сумма трёх ЕГЭ<input id="selection-sum" type="number" min="0" max="300" step="1" inputmode="numeric" placeholder="Например, 250" autocomplete="off" /></label><label class="city-filter">Дополнительные баллы<input id="selection-achievements" type="number" min="0" max="10" step="1" inputmode="numeric" placeholder="0" autocomplete="off" /></label></div><label class="dvi-toggle"><input type="checkbox" id="selection-above" disabled /> Только с суммой не ниже прошлого проходного</label><p class="field-help">Сравниваем только сопоставимые конкурсы без ДВИ за {referenceYear} год. Выбери три предмета. Минимумы и условия уточняй отдельно; прошлые баллы не гарантируют поступление.</p></fieldset>
       <div class="selection-bottom">
         <label class="dvi-toggle"><input name="dvi" type="checkbox" /> Включить программы с дополнительным экзаменом (ДВИ)</label>
         <div class="selection-actions">
@@ -105,9 +105,10 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
   const basis = form.querySelector<HTMLSelectElement>('[name="basis"]')!;
   const tagFilter = form.querySelector<HTMLSelectElement>('[name="tag"]')!;
   const sort = form.querySelector<HTMLSelectElement>('[name="sort"]')!;
-  const sum = form.querySelector<HTMLInputElement>('[name="sum"]')!;
-  const achievements = form.querySelector<HTMLInputElement>('[name="achievements"]')!;
-  const query = form.querySelector<HTMLInputElement>('[name="q"]')!;
+  const sum = form.querySelector<HTMLInputElement>('#selection-sum')!;
+  const achievements = form.querySelector<HTMLInputElement>('#selection-achievements')!;
+  const above = form.querySelector<HTMLInputElement>('#selection-above')!;
+  const query = form.querySelector<HTMLInputElement>('#selection-search')!;
   const dvi = form.querySelector<HTMLInputElement>('[name="dvi"]')!;
   const extraCount = document.getElementById('extra-count')!;
   const extraNames = document.getElementById('extra-names')!;
@@ -213,6 +214,8 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
     const validSum = sum.value !== '' && sum.validity.valid && achievements.validity.valid;
     const mySum = validSum ? sum.valueAsNumber : NaN;
     const extra = achievements.value === '' ? 0 : achievements.valueAsNumber;
+    above.disabled = !validSum || chosen.size !== 3;
+    if (above.disabled) above.checked = false;
 
     for (const card of cards) {
       card.element.hidden = true;
@@ -240,6 +243,7 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
         const diff = matched && validSum ? compareHistoricalScore(metric, 3, mySum, extra) : null;
         return diff === null ? [] : [{ metric, diff }];
       });
+      if (above.checked && !comparable.some(item => item.diff >= 0)) continue;
       card.scoreNote.hidden = !validSum;
       card.scoreNote.textContent = comparable.length ? comparable.map(({metric, diff}) => (metric.basis === 'budget' ? 'Бюджет: ' : 'Платное: ') + (diff >= 0 ? '+' : '−') + Math.abs(diff) + ' к проходному').join(' · ') : 'Нет сопоставимого балла';
       card.scoreNote.dataset.state = comparable.length && comparable.every(item => item.diff >= 0) ? 'above' : 'neutral';
@@ -337,7 +341,7 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
     const fromEmpty = empty.contains(document.activeElement);
     for (const field of subjectFields) field.checked = field.value === 'rus';
     for (const field of cityFields) field.checked = false;
-    dvi.checked = false;
+    dvi.checked = above.checked = false;
     form.querySelectorAll('details').forEach(details => details.open = false);
     basis.value = query.value = tagFilter.value = sort.value = sum.value = achievements.value = '';
     updateResults();
