@@ -6,14 +6,17 @@ import ProgramList from '../components/ProgramList.astro';
   <section class="page-heading"><h1>Избранное</h1><p>Твои сохранённые направления в этом браузере.</p></section>
   <p id="favorites-status" role="status">Загружаем список…</p>
   <p id="favorites-empty" hidden><a class="button primary" href="/#selection">Подобрать направления</a></p>
-  <div id="favorites-list" hidden><ProgramList /></div>
+  <div id="favorites-list" hidden><div class="result-grid"></div></div>
+  <template id="favorites-cards"><ProgramList /></template>
   <noscript>Включи JavaScript для работы с избранным.</noscript>
 </Layout>
 <script>
   import { readList } from '../data/saved-programs';
   const root = document.getElementById('favorites-list')!;
   const grid = root.querySelector('.result-grid')!;
-  const cards = new Map([...grid.querySelectorAll<HTMLElement>('[data-program-route]')].map(card => [card.dataset.programRoute!, card]));
+  const template = document.querySelector<HTMLTemplateElement>('#favorites-cards')!;
+  const cards = new Map([...template.content.querySelectorAll<HTMLElement>('[data-program-route]')].map(card => [card.dataset.programRoute!, card]));
+  template.remove();
   const status = document.getElementById('favorites-status')!;
   const empty = document.getElementById('favorites-empty')!;
   function render() {
@@ -22,7 +25,7 @@ import ProgramList from '../components/ProgramList.astro';
     root.hidden = !selected.length;
     empty.hidden = !!selected.length;
     status.textContent = selected.length ? 'Сохранено: ' + selected.length : 'Пока нет сохранённых направлений.';
-    // Global controls are refreshed by the shared list event/storage listeners.
+    document.dispatchEvent(new Event('priem-cards-rendered'));
   }
   window.addEventListener('storage', render);
   window.addEventListener('priem-list-change', render);

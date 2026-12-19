@@ -23,6 +23,7 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
+      - run: node tests/validate-catalog.mjs
       - run: node --experimental-strip-types --test tests/*.test.mjs
       - run: npm run build
       - name: Check SprintHost files

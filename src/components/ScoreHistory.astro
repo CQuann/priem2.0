@@ -26,7 +26,7 @@ const showChart = available.length > 0 && comparable;
 const title = budget ? 'Бюджет' : 'Платное';
 const headingId = 'score-' + item.basis;
 const chartLabel = 'Проходные баллы. ' + available.map(row => row.year + ' год — ' + row.value).join('. ');
-const chartCaption = knownScale !== null && available.every(row => row.scale !== null) ? 'Максимум — ' + knownScale + '.' : '';
+const chartCaption = knownScale !== null && available.every(row => row.scale !== null) ? 'Максимум — ' + knownScale + '.' : 'Максимальная шкала не подтверждена для всех лет.';
 ---
 <section class="panel score-panel" aria-labelledby={headingId}>
   <h3 id={headingId}>{title}</h3>
@@ -61,7 +61,7 @@ const chartCaption = knownScale !== null && available.every(row => row.scale !==
           <td>
             {row.value === null
               ? missingScore(row.fact)
-              : <><strong>{scoreText(row.value, row.scale)}</strong>{row.scope !== 'program' && row.scope !== 'unknown' && <small class="metric-label">{scopeLabel(row.scope)}</small>}{row.fact?.status === 'derived' && <small class="metric-label">Расчёт по документам вуза</small>}</>}
+              : <><strong>{scoreText(row.value, row.scale)}</strong>{row.scope !== 'program' && row.scope !== 'unknown' && <small class="metric-label">{scopeLabel(row.scope)}</small>}{row.fact?.status === 'derived' && <small class="metric-label">Расчёт по документам вуза</small>}{row.fact?.includes_id === true && <small class="metric-label">С индивидуальными достижениями</small>}{row.fact?.includes_dvi === true && <small class="metric-label">С ДВИ</small>}</>}
             {row.referenceValue !== null && <small class="metric-label">
               {row.reference?.label} · {scoreText(row.referenceValue, scoreScale(row.reference))}
             </small>}

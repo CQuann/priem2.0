@@ -60,6 +60,7 @@ try {
   await main.locator('#selection-city summary').click();
   assert.deepEqual(new URL(main.url()).searchParams.getAll('city'),['Москва','Санкт-Петербург']);
   const exact=main.locator('#exact-group .result:not([hidden])');
+  assert.ok(await main.locator('#catalog .result').count()<100,'Too many mounted cards before pagination');
   assert.ok(await exact.count()>0,'No exact matches');
   assert.ok(await exact.evaluateAll(cards=>cards.every(card=>['Москва','Санкт-Петербург'].includes(card.dataset.city))));
   const initial=await exact.count();

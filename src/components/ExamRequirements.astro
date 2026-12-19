@@ -5,6 +5,7 @@ import Sources from './Sources.astro';
 interface Props { admissions: Program['admissions'] }
 const { admissions } = Astro.props;
 const first = admissions[0];
+const minima = admissions.map(item => confirmed(item.current.requirements?.min_scores));
 const shared = admissions.length > 1;
 const sets = first.combinations ?? [];
 const minima = admissions.map(item => confirmed(item.current.requirements?.min_scores));
@@ -24,6 +25,7 @@ const notes = admissions.map(({ dvi }, i) => {
     {notes.every(note => note === notes[0])
       ? notes[0] && <p class="dvi-note">{notes[0]}</p>
       : notes.map((note, i) => note && <p class="dvi-note">{basisNames[admissions[i].basis]} · {note}</p>)}
+    {minima.some(values => values && Object.keys(values).length) && <details class="minimum-details"><summary>Минимальные баллы для допуска</summary>{admissions.map((item, index) => minima[index] && <div><strong>{basisNames[item.basis]}</strong><p>{Object.entries(minima[index]!).map(([id,value]) => subjectName(id) + ': ' + value).join(' · ')}</p></div>)}<p class="meta">Это порог участия в конкурсе, а не проходной балл.</p></details>}
     <Sources links={sources} />
   </div>
 
@@ -36,4 +38,8 @@ const notes = admissions.map(({ dvi }, i) => {
   .exam-summary { margin: 0; }
   .exam-summary li { font-size: 1.03rem; font-weight: 500; }
   .dvi-note { margin: .65rem 0; font-weight: 650; }
+  .minimum-details { margin-top:.65rem; }
+  .minimum-details summary { min-height:40px; align-content:center; }
+  .minimum-details div { margin:.4rem 0; }
+  .minimum-details p { overflow-wrap:anywhere; }
 </style>

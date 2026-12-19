@@ -71,7 +71,9 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
     </div>
     <section id="exact-group" aria-labelledby="exact-title">
       <h3 id="exact-title" class="result-group-title" hidden>Подходят по предметам</h3>
-      <ProgramList filterable />
+      <ProgramList items={programs.slice(0,24)} filterable />
+      <template id="catalog-rest"><ProgramList items={programs.slice(24)} filterable /></template>
+      <noscript><p class="meta">Показаны первые 24 программы. <a href="/vuz/">Все направления по вузам</a>.</p></noscript>
       <div class="more-results"><button class="button secondary" id="show-more" type="button" hidden>Показать ещё</button></div>
     </section>
     <section id="possible-group" aria-labelledby="possible-title" hidden>
@@ -136,7 +138,8 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
   const exact = group('exact-group');
   const possible = group('possible-group');
   const alternative = group('alternative-group');
-  const cards = [...exact.grid.querySelectorAll<HTMLElement>('[data-program]')].map(element => ({
+  const rest = document.querySelector<HTMLTemplateElement>('#catalog-rest')!;
+  const cards = [...exact.grid.querySelectorAll<HTMLElement>('[data-program]'), ...rest.content.querySelectorAll<HTMLElement>('[data-program]')].map(element => ({
     element,
     choices: JSON.parse(element.dataset.program!) as Choice[],
     metrics: JSON.parse(element.dataset.metrics ?? '[]') as SearchScore[],
@@ -147,6 +150,7 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
     note: element.querySelector<HTMLElement>('[data-match-note]')!,
     examPreview: element.querySelector<HTMLElement>('[data-exam-preview]'),
   }));
+  rest.remove();
   const filterKeys = ['exam', 'city', 'basis', 'q', 'dvi', 'tag', 'sort'];
 
   function readUrl() {
@@ -177,17 +181,17 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
   }
 
   function showGroup(target: ReturnType<typeof group>) {
-    for (const [index, card] of target.matches.entries()) card.hidden = index >= target.limit;
+    const visible = target.matches.slice(0, target.limit);
+    for (const card of visible) card.hidden = false;
+    target.grid.replaceChildren(...visible);
     target.section.hidden = target.matches.length === 0;
     target.more.hidden = target.matches.length <= target.limit;
+    document.dispatchEvent(new Event('priem-cards-rendered'));
   }
 
   function setGroup(target: ReturnType<typeof group>, matches: HTMLElement[]) {
     target.limit = batchSize;
     target.matches = matches;
-    const fragment = document.createDocumentFragment();
-    for (const card of matches) fragment.append(card);
-    target.grid.append(fragment);
     showGroup(target);
   }
 
@@ -201,6 +205,7 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
     if (chosen.size === 1 && chosen.has('rus')) chosen.clear();
     const selectedCities = cityFields.filter(input => input.checked).map(input => input.value);
     citySummary.textContent = selectedCities.length === 0 ? 'Все города' : selectedCities.length === 1 ? selectedCities[0] : 'Выбрано: ' + selectedCities.length;
+    for (const group of [exact, possible, alternative]) group.grid.replaceChildren();
     const selectedExtras = subjectFields.filter(input => input.checked && input.closest('.other-subjects'));
     const terms = searchTerms(query.value);
     extraCount.hidden = extraNames.hidden = selectedExtras.length === 0;
