@@ -6,7 +6,7 @@ import { calendarPath } from '../data/admissions-calendar';
 
 const { campus, city }: { campus?: Campus; city?: string } = Astro.props;
 const achievements = campus?.individual_achievements;
-const years = [targetYear, referenceYear];
+const years = [targetYear];
 const year = years.find(candidate =>
   (achievements?.max_total?.year === candidate && confirmed(achievements?.max_total) !== null)
   || (achievements?.examples?.year === candidate && confirmed(achievements?.examples)?.length));
@@ -35,7 +35,7 @@ const admissionsUrl = publicUrl(confirmed(campus?.admissions_contacts)?.url);
         </details>}
         <Sources links={achievementSources} />
       </>
-    ) : <p class="meta">Баллы уточняй в вузе.</p>}
+    ) : <p class="meta">Подтверждённых правил на {targetYear} год пока нет. Уточняй условия в вузе.</p>}
   </article>
   <article class="panel campus-fact">
     <h3>Общежитие{city ? ' · ' + city : ''}</h3>
@@ -48,7 +48,7 @@ const admissionsUrl = publicUrl(confirmed(campus?.admissions_contacts)?.url);
     <Sources links={dormitorySources} />
   </article>
 </div>
-<p class="campus-links"><a href={campus ? calendarPath(campus.id) : '/calendar/'}>Календарь приёма</a>{admissionsUrl && <> · <a href={admissionsUrl} data-analytics-goal="university_outbound">Сайт приёмной комиссии</a></>}</p>
+<p class="campus-links"><a href={campus ? calendarPath(campus.id) : '/calendar/'}>Календарь приёма</a>{admissionsUrl && <> · <a href={admissionsUrl} target="_blank" rel="noopener noreferrer" data-analytics-goal="university_outbound">Сайт приёмной комиссии</a></>}</p>
 
 <style>
   .campus-guide { margin-top: .75rem; }

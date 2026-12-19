@@ -67,8 +67,8 @@ const programSchema = summary || description ? {
     <div class="program-actions">
       <a class="button primary" href="#comparison" data-jump-score hidden>Проверить баллы</a>
       <button type="button" class="compare-toggle" data-compare={program.route} hidden></button>
-      {programUrl && <a class="button secondary" href={programUrl} data-analytics-goal="university_outbound">Программа на сайте вуза</a>}
-      {admissionsUrl && admissionsUrl !== programUrl && <a class={programUrl ? 'admissions-link' : 'button secondary'} href={admissionsUrl} data-analytics-goal="university_outbound">Приёмная комиссия</a>}
+      {programUrl && <a class="button secondary" href={programUrl} target="_blank" rel="noopener noreferrer" data-analytics-goal="university_outbound">Программа на сайте вуза</a>}
+      {admissionsUrl && admissionsUrl !== programUrl && <a class={programUrl ? 'admissions-link' : 'button secondary'} href={admissionsUrl} target="_blank" rel="noopener noreferrer" data-analytics-goal="university_outbound">Приёмная комиссия</a>}
     </div>
   </section>
   <p class="program-year"><strong>Условия {referenceYear} года</strong> · Правила на {targetYear} год уточняй в вузе</p>
@@ -115,7 +115,7 @@ const programSchema = summary || description ? {
   </section>}
   <ScoreComparison program={program} />
   <section class="program-section" aria-labelledby="campus-title">
-    <h2 id="campus-title">Подготовка к поступлению</h2>
+    <h2 id="campus-title">Условия и возможности вуза</h2>
     <CampusGuide campus={campus} />
   </section>
   {similar.length > 0 && <section class="program-section"><h2>Похожие программы</h2><ul class="link-list">{similar.map(item => <li><a href={item.route}>{item.university.short_name} · {item.name}</a></li>)}</ul></section>}

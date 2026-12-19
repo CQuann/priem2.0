@@ -25,7 +25,7 @@ const { items = programs, filterable = false, selectedSubjects }: { items?: Prog
           <p class="result-university">{program.university.short_name} <span>· {program.city}</span></p>
           <p>{program.code} · {referenceYear}</p>
         </header>
-        <h3 class="result-title"><a href={program.route}>{program.name}</a></h3>
+        <h3 class="result-title"><a href={program.route} target="_blank" rel="noopener">{program.name}</a></h3>
         <ul class="result-bases" aria-label="Варианты поступления">
           <li>{program.level}</li>
           {admissions.map(item => <li data-basis-tag={filterable ? item.basis : undefined}>{basisNames[item.basis]}{item.dvi?.required ? ' · ДВИ' : !item.dvi ? ' · ДВИ уточняется' : ''}</li>)}

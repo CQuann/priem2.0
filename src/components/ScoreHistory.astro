@@ -22,7 +22,7 @@ const axisMax = knownScale ?? Math.max(50, Math.ceil(largestValue / 50) * 50);
 const comparable = scopes.size === 1 && scales.size < 2 && largestValue <= axisMax
   && new Set(available.flatMap(row => row.fact?.includes_id == null ? [] : [row.fact.includes_id])).size < 2
   && new Set(available.flatMap(row => row.fact?.includes_dvi == null ? [] : [row.fact.includes_dvi])).size < 2;
-const showChart = available.length > 1 && comparable;
+const showChart = available.length > 0 && comparable;
 const title = budget ? 'Бюджет' : 'Платное';
 const headingId = 'score-' + item.basis;
 const chartLabel = 'Проходные баллы. ' + available.map(row => row.year + ' год — ' + row.value).join('. ');
@@ -46,6 +46,7 @@ const chartCaption = knownScale !== null && available.every(row => row.scale !==
         </div>
       </div>
       {chartCaption && <p class="meta score-caption">{chartCaption}</p>}
+      {available.length === 1 && <p class="meta score-caption">Подтверждён результат только одного года; динамику оценить нельзя.</p>}
     </>
   ) : !comparable && available.length > 1 && (
     <p class="meta score-caption">Условия конкурса менялись.</p>

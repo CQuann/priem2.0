@@ -23,13 +23,13 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
             <input class="ym-disable-keys" id="selection-search" name="q" type="search" placeholder="Вуз, программа или код" autocomplete="off" />
           </div>
         </div>
-        <div class="city-filter"><label for="selection-city">Город</label><select id="selection-city" name="city"><option value="">Все города</option>{cities.map(city => <option value={city}>{city}</option>)}</select></div>
+        <div class="city-filter"><span id="city-label">Города</span><details id="selection-city" class="city-picker"><summary id="city-summary">Все города</summary><div role="group" aria-labelledby="city-label">{cities.map(city => <label><input type="checkbox" name="city" value={city} /> {city}</label>)}</div></details></div>
         <div class="city-filter"><label for="selection-basis">Обучение</label><select id="selection-basis" name="basis"><option value="">Любое</option><option value="budget">Бюджет</option><option value="paid">Платное</option></select></div>
       </div>
       <fieldset>
         <legend>Мои предметы ЕГЭ</legend>
         <div class="subject-grid">
-          {mainSubjects.map(subject => <label class="subject"><input name="exam" type="checkbox" value={subject.id} data-name={subject.name} /><span>{subject.name}</span></label>)}
+          {mainSubjects.map(subject => <label class="subject"><input name="exam" type="checkbox" value={subject.id} data-name={subject.name} checked={subject.id === 'rus'} disabled={subject.id === 'rus'} /><span>{subject.name}</span></label>)}
         </div>
         <details class="other-subjects" id="other-subjects">
           <summary>Другие предметы <span id="extra-count" class="subject-count" hidden></span></summary>
@@ -91,7 +91,8 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
   const form = document.querySelector<HTMLFormElement>('#selection')!;
   const subjectFields = [...form.querySelectorAll<HTMLInputElement>('[name="exam"]')];
   const subjectNames = new Map(subjectFields.map(input => [input.value, input.dataset.name!]));
-  const city = form.querySelector<HTMLSelectElement>('[name="city"]')!;
+  const cityFields = [...form.querySelectorAll<HTMLInputElement>('[name="city"]')];
+  const citySummary = document.getElementById('city-summary')!;
   const basis = form.querySelector<HTMLSelectElement>('[name="basis"]')!;
   const query = form.querySelector<HTMLInputElement>('[name="q"]')!;
   const dvi = form.querySelector<HTMLInputElement>('[name="dvi"]')!;
@@ -133,8 +134,9 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
   function readUrl() {
     const params = new URLSearchParams(location.search);
     const exams = new Set(params.getAll('exam'));
-    for (const field of subjectFields) field.checked = exams.has(field.value);
-    city.value = [...city.options].some(option => option.value === params.get('city')) ? params.get('city')! : '';
+    for (const field of subjectFields) field.checked = field.value === 'rus' || exams.has(field.value);
+    const selectedCities = new Set(params.getAll('city'));
+    for (const field of cityFields) field.checked = selectedCities.has(field.value);
     basis.value = ['budget', 'paid'].includes(params.get('basis') ?? '') ? params.get('basis')! : '';
     query.value = params.get('q') ?? history.state?.catalogQuery ?? '';
     dvi.checked = params.get('dvi') === '1';
@@ -144,7 +146,7 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
     const url = new URL(location.href);
     for (const key of filterKeys) url.searchParams.delete(key);
     for (const subject of chosen) url.searchParams.append('exam', subject);
-    if (city.value) url.searchParams.set('city', city.value);
+    for (const field of cityFields) if (field.checked) url.searchParams.append('city', field.value);
     if (basis.value) url.searchParams.set('basis', basis.value);
     if (dvi.checked) url.searchParams.set('dvi', '1');
     if (url.href !== location.href || query.value !== history.state?.catalogQuery) {
@@ -173,6 +175,10 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
 
   function updateResults(updateAddress = true) {
     const chosen = new Set(subjectFields.filter(input => input.checked).map(input => input.value));
+    // Russian is preselected, but on its own means no subject filter yet.
+    if (chosen.size === 1 && chosen.has('rus')) chosen.clear();
+    const selectedCities = cityFields.filter(input => input.checked).map(input => input.value);
+    citySummary.textContent = selectedCities.length === 0 ? 'Все города' : selectedCities.length === 1 ? selectedCities[0] : 'Выбрано: ' + selectedCities.length;
     const selectedExtras = subjectFields.filter(input => input.checked && input.closest('.other-subjects'));
     const terms = searchTerms(query.value);
     extraCount.hidden = extraNames.hidden = selectedExtras.length === 0;
@@ -186,7 +192,7 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
 
     for (const card of cards) {
       card.element.hidden = true;
-      if ((city.value && city.value !== card.element.dataset.city)
+      if ((selectedCities.length && !selectedCities.includes(card.element.dataset.city ?? ''))
         || !terms.every(term => card.searchable.includes(term))) continue;
 
       const options = card.choices.flatMap(choice => {
@@ -254,7 +260,7 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
     setGroup(exact, exactCards);
     setGroup(possible, possibleCards);
     setGroup(alternative, alternativeCards);
-    exactTitle.hidden = chosen.size === 0;
+    exactTitle.hidden = !possibleCards.length && !alternativeCards.length;
     const total = exactCards.length + possibleCards.length + alternativeCards.length;
     empty.hidden = total > 0;
     emptyDescription.textContent = hasDviSuggestions
@@ -286,10 +292,11 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
   form.addEventListener('reset', event => {
     event.preventDefault();
     const fromEmpty = empty.contains(document.activeElement);
-    for (const field of subjectFields) field.checked = false;
+    for (const field of subjectFields) field.checked = field.value === 'rus';
+    for (const field of cityFields) field.checked = false;
     dvi.checked = false;
-    form.querySelector('details')!.open = false;
-    city.value = basis.value = query.value = '';
+    form.querySelectorAll('details').forEach(details => details.open = false);
+    basis.value = query.value = '';
     updateResults();
     if (fromEmpty) query.focus();
   });
@@ -313,6 +320,28 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
     });
   }
 
+  // Keep the manual control as a keyboard and unsupported-browser fallback.
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        const target = [exact, possible, alternative].find(group => group.more === entry.target);
+        if (target && !target.more.hidden && !target.section.hidden) {
+          target.limit += batchSize;
+          showGroup(target);
+        }
+      }
+    });
+    for (const target of [exact, possible, alternative]) observer.observe(target.more);
+  }
   readUrl();
   updateResults(false);
 </script>
+
+<style>
+  .city-picker { position: relative; font-weight: 450; }
+  .city-picker summary { min-height: 48px; align-content: center; padding: 8px 10px; border: 1px solid var(--line); border-radius: 9px; background: white; cursor: pointer; }
+  .city-picker div { position: absolute; z-index: 4; width: max(100%, 12rem); max-width: 90vw; max-height: 17rem; overflow: auto; padding: .5rem; border: 1px solid var(--line); border-radius: .65rem; background: white; box-shadow: 0 5px 16px #1045a725; }
+  .city-picker label { display: flex; align-items: center; gap: .45rem; min-height: 40px; padding: .3rem; cursor: pointer; }
+  .city-picker input { accent-color: var(--blue); }
+</style>
