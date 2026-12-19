@@ -1,4 +1,5 @@
 import catalogData from './catalog.json';
+import susuPrices from './susu-prices-2026.json';
 import landingData from './landing-pages.json';
 import { examCombinations, type Choice } from './selection';
 import { universityNames, universityTitle } from './university-names';
@@ -139,7 +140,7 @@ export function publicUrl(value?: string | null) {
 export function sourceLinks(facts: (Fact<unknown> | undefined)[]) {
   const ids = new Set(facts.flatMap(fact => fact?.source_ids ?? []));
   return [...ids].flatMap(id => {
-    const source = sourcesById.get(id);
+    const source = sourcesById.get(id) ?? (id === susuPrices.source.id ? susuPrices.source : undefined);
     const href = publicUrl(source?.url);
     return source && href ? [{ href, name: source.title.trim() || source.publisher || 'Документ вуза' }] : [];
   }).filter((source, index, sources) => sources.findIndex(item => item.href === source.href) === index);
@@ -206,6 +207,11 @@ function makeProgram(option: Option) {
     if (option.id === 'opt-itmo-01-03-02-prikladnaya-matematika-i-informatika' && basis === 'budget' && current.id === 'comp-itmo-grp-itmo-01-03-02-2026-budget') {
       const min_scores: Fact<Record<string, number>> = { value: { rus: 60, math: 75, inf: 75 }, status: 'verified', source_ids: ['src-itmo-min-2026'], checked_at: '2026-12-19', year: 2026, evidence: 'Сноска для программы «Компьютерные технологии»: Русский язык 60, Математика 75, Информатика и ИКТ 75; бюджет и договор.' };
       current = { ...current, requirements: { ...current.requirements, min_scores } };
+    }
+    const pricePatch = (susuPrices.prices as Record<string, { competition_id: string; value: number; evidence: string }>)[option.id];
+    if (basis === 'paid' && current.year === 2026 && current.id === pricePatch?.competition_id && confirmed(current.cost?.price) === null) {
+      const price: Fact<number> = { value: pricePatch.value, status: 'verified', source_ids: [susuPrices.source.id], checked_at: susuPrices.source.checked_at, year: 2026, unit: 'RUB/год', period: '2026/2027', evidence: pricePatch.evidence };
+      current = { ...current, cost: { ...current.cost, price } };
     }
     const places = basis === 'budget' ? current.places?.kcp_total : current.places?.planned;
     if (basis === 'paid' && confirmed(places) === 0) return [];
