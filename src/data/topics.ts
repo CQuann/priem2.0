@@ -12,10 +12,18 @@ const extra = [
   { id: 'microelectronics', name: 'Микроэлектроника', pattern: /микроэлектроник|наноэлектроник|микросхем/u },
   { id: 'automation', name: 'Автоматизация', pattern: /автоматизац|автоматизированн[а-я]* систем/u },
 ];
-const definitions = [...catalog.topics, ...extra.map(({ id, name }) => ({ id, name }))];
+// Broad fields use the direction code in the 2026 catalog, independent of profile wording.
+const fields = [
+  { id: 'aerospace', name: 'Авиация и космонавтика', code: /^24\./ },
+  { id: 'biotech-systems', name: 'Биотехнические системы', code: /^12\.03\.04$/ },
+  { id: 'instrumentation', name: 'Приборостроение', code: /^12\.03\.01$/ },
+  { id: 'engineering-physics', name: 'Техническая физика', code: /^16\.03\.01$/ },
+  { id: 'innovation', name: 'Инноватика', code: /^27\.03\.05$/ },
+];
+const definitions = [...catalog.topics, ...[...fields, ...extra].map(({ id, name }) => ({ id, name }))];
 function ids(program: Program) {
   const evidence = [program.name, copy(program.record.official_name), ...(copy(program.record.disciplines) ?? []), ...(copy(program.record.graduate_roles) ?? [])].join(' ').toLocaleLowerCase('ru').replace(/ё/g, 'е');
-  return new Set([...(program.record.topic_ids ?? []), ...extra.filter(item => item.pattern.test(evidence)).map(item => item.id)]);
+  return new Set([...(program.record.topic_ids ?? []), ...fields.filter(item => item.code.test(program.code)).map(item => item.id), ...extra.filter(item => item.pattern.test(evidence)).map(item => item.id)]);
 }
 const tagged = new Map(programs.map(program => [program.id, ids(program)]));
 export const topics = definitions.map(topic => {

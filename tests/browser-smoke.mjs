@@ -144,23 +144,29 @@ try {
   await about.locator('#start-selection details summary').click();
   await about.locator('#start-selection input[value="Москва"]').check();
   await about.locator('#start-selection input[value="Санкт-Петербург"]').check();
+  await about.locator('#start-selection input[value="Самара"]').check();
   await about.locator('#start-selection select[name=basis]').selectOption('budget');
   await about.locator('#start-selection button[type=submit]').click();
   await about.waitForURL(/exam=/);
   assert.ok(new URL(about.url()).searchParams.getAll('exam').includes('inf'));
-  assert.deepEqual(new URL(about.url()).searchParams.getAll('city').sort(),['Москва','Санкт-Петербург']);
+  assert.deepEqual(new URL(about.url()).searchParams.getAll('city').sort(),['Москва','Самара','Санкт-Петербург']);
   for (let attempt=0;attempt<2;attempt++) {
     if (attempt) await about.reload();
     await about.waitForSelector('#exact-group .result:not([hidden])');
     assert.equal(await about.locator('#selection-basis').inputValue(),'budget');
     assert.equal(await about.locator('#selection [name=exam]:checked').count(),3);
-    assert.equal(await about.locator('#selection [name=city]:checked').count(),2);
+    assert.equal(await about.locator('#selection [name=city]:checked').count(),3);
     assert.ok(await about.locator('#exact-group .result').evaluateAll(cards=>cards.length>0&&cards.every(card=>
-      ['Москва','Санкт-Петербург'].includes(card.dataset.city) && !card.querySelector('[data-basis-tag=paid]:not([hidden])'))));
+      ['Москва','Санкт-Петербург','Самара'].includes(card.dataset.city) && !card.querySelector('[data-basis-tag=paid]:not([hidden])'))));
   }
   const calendar=await go(context,'/calendar/#campus-hse-moscow');
   assert.equal(await calendar.locator('#campus').inputValue(),'campus-hse-moscow');
   assert.ok(await calendar.locator('.timeline').isVisible());
+  await calendar.locator('#campus').selectOption({index:2});
+  const campusId=await calendar.locator('#campus').inputValue();
+  await calendar.reload();
+  assert.equal(await calendar.locator('.calendar-item:visible').getAttribute('id'),campusId);
+  assert.match(await calendar.locator('#extra-intake').innerText(),/28 и 29 августа/);
   const aboutPage=await go(context,'/about/');
   for (const [page,name] of [[main,'catalog'],[detail,'program'],[compare,'compare'],[favorites,'favorites'],[calendar,'calendar'],[aboutPage,'about']]){
     for (const width of [1440,390,320]) await fits(page,width,name);

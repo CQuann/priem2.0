@@ -20,36 +20,6 @@ export const pendingCalendars = [
   },
 ];
 
-export const archivedCalendars: Calendar[] = [
-  {
-    campus: 'campus-hse-moscow', name: 'НИУ ВШЭ · Москва', year: 2026,
-    source: 'https://ba.hse.ru/faq', document: 'НИУ ВШЭ · сроки приёма за 2026 год',
-    entries: [
-      { date: '2026-06-20', label: 'Начало приёма документов' },
-      { date: '2026-07-14', label: 'Окончание подачи на бюджет со вступительными испытаниями вуза' },
-      { date: '2026-07-25', label: 'Окончание подачи на бюджет по результатам ЕГЭ' },
-    ],
-  },
-  {
-    campus: 'campus-itmo-spb', name: 'Университет ИТМО', year: 2026,
-    source: 'https://abit.itmo.ru/faq', document: 'ИТМО · сроки подачи документов',
-    entries: [
-      { date: '2026-06-20', label: 'Начало приёма документов' },
-      { date: '2026-07-10', time: '17:00', label: 'Окончание подачи со вступительными испытаниями вуза' },
-      { date: '2026-07-25', time: '17:00', label: 'Окончание подачи по результатам ЕГЭ или без вступительных испытаний по олимпиадам' },
-    ],
-  },
-  {
-    campus: 'campus-msu-moscow', name: 'МГУ имени М. В. Ломоносова', year: 2026,
-    source: 'https://www.cpk.msu.ru/files/2026/rules.pdf#page=18', document: 'МГУ · правила приёма 2026, пункт 24',
-    entries: [
-      { date: '2026-06-20', label: 'Начало приёма документов' },
-      { date: '2026-07-15', label: 'Окончание подачи на программы с ДВИ' },
-      { date: '2026-07-25', time: '17:00', label: 'Окончание подачи для категорий, поступающих без вступительных испытаний по пункту 24 правил' },
-    ],
-  },
-];
-
 export function calendarPath(campusId: string) {
   return '/calendar/#' + campusId;
 }

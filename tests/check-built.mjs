@@ -30,7 +30,7 @@ const cards = [...main.matchAll(/<article\b[^>]*\bdata-program-route="([^"]+)"[^
   .map(([mark,route])=>[mark,mark.match(/data-topics="([^"]*)"/)?.[1] ?? '',route]);
 const missing = cards.filter(([,tags])=>!tags).map(([,,route])=>catalog.find(entry=>entry.route===route)?.rows[0].split(' · ').at(-1));
 console.log('Coverage: unclassified codes',JSON.stringify([...new Set(missing)]));
-const metrics = cards.map(([mark])=>JSON.parse(mark.match(/data-metrics="([^"]+)"/)[1].replaceAll('&quot;','"')));
+const metrics = cards.map(([mark])=>JSON.parse(mark.match(/data-metrics="([^"]+)"/)[1].replaceAll(/&(?:quot|#34);/g,'"')));
 console.log('Coverage: comparable scale and composition',metrics.filter(list=>list.some(m=>m.score!=null&&m.dvi===false&&m.includesDvi===false&&m.includesId!==null&&m.scale===(m.includesId?310:300))).length);
 assert.equal(cards.length, catalog.length);
 const counts = new Map();
@@ -46,3 +46,7 @@ for (const [id, patch] of Object.entries(prices)) {
   assert.ok(entry?.rows.some(row=>row.replace(/\s/g,'').includes(String(patch.value))),id);
 }
 console.log('Verified rendered price overrides:',Object.keys(prices).length);
+
+assert.deepEqual(missing, [], 'New program codes need topic review');
+import { execFileSync } from 'node:child_process';
+execFileSync('python3',['tests/seo.py','dist'],{stdio:'inherit'});
