@@ -16,6 +16,10 @@ function entry(program: typeof programs[number]) {
     const subjects = rows.some(row => row.alternative) ? sets[0] + ' + (' + sets[1] + ')' : sets.join(' / ');
     return (subjects || 'Уточни в вузе') + (!item.dvi ? ' · ДВИ уточняется' : item.dvi.required ? ' + ДВИ' : '');
   });
+  const scoreFact = budget?.score;
+  const scoreComposition = !budget || score === null ? '—' : [budget.dvi?.required === true ? 'С ДВИ' : scoreFact?.includes_dvi === false ? 'Без ДВИ' : 'Учёт ДВИ не подтверждён', scoreFact?.includes_id === true ? 'с ИД' : scoreFact?.includes_id === false ? 'без ИД' : 'учёт ИД не подтверждён', scoreScale(scoreFact) ? 'максимум ' + scoreScale(scoreFact) : 'шкала не подтверждена'].join(' · ');
+  const price = confirmed(paid?.price);
+  const annual = price !== null && paid?.price?.unit === 'RUB/семестр' && paid.price.period ? number.format(price * 2) + ' ₽ / 2 семестра (ориентир)' : priceText(paid?.price) ?? 'Нет данных';
   return {
     id: program.id, route: program.route, university: program.university.short_name, name: program.name,
     rows: [
@@ -24,8 +28,9 @@ function entry(program: typeof programs[number]) {
       admissions.map(item => basisNames[item.basis]).join(' · '),
       exams.every(exam => exam === exams[0]) ? exams[0] : exams.map((exam,i) => basisNames[admissions[i].basis] + ' — ' + exam).join('\n'),
       !budget ? '—' : score === null ? 'Нет данных' : scoreText(score, scoreScale(budget?.score)),
+      scoreComposition,
       !budget ? '—' : seats === null ? 'Нет данных' : number.format(seats) + (['direction','enlarged_group'].includes(budget.current.scope) ? ' · ' + scopeLabel(budget.current.scope) : ''),
-      !paid ? '—' : priceText(paid.price) ?? 'Нет данных',
+      !paid ? '—' : annual,
       copy(record.disciplines)?.slice(0, 4).join(', ') || 'Уточни в вузе',
     ],
   };

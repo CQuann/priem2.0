@@ -1,6 +1,6 @@
 ---
 import { basisNames, confirmed, number, priceText, programChoices, programs, referenceYear, scoreScale, scoreText, subjectName, type Program } from '../data/catalog';
-import { examPreview } from '../data/selection';
+import { examPreview, universitySearchAliases } from '../data/selection';
 import { programTopics } from '../data/topics';
 import type { SearchScore } from '../data/search-scores';
 
@@ -21,10 +21,10 @@ const { items = programs, filterable = false, selectedSubjects }: { items?: Prog
     const preview = examPreview(choices);
     const topics = programTopics(program);
     const metrics: SearchScore[] = admissions.map(item => ({ basis: item.basis, score: confirmed(item.score), scale: scoreScale(item.score), includesId: item.score?.includes_id ?? null, dvi: item.dvi?.required ?? null, includesDvi: item.score?.includes_dvi ?? null, seats: confirmed(item.current.places?.kcp_total), price: ['RUB/год', 'RUB/year'].includes(item.price?.unit ?? '') ? confirmed(item.price) : null }));
-    const searchText = [program.name, confirmed(program.record.official_name), program.code, program.university.full_name, program.university.short_name, program.university.source_short_name, program.city].join(' ');
+    const searchText = [program.name, confirmed(program.record.official_name), program.code, program.university.full_name, program.university.short_name, program.university.source_short_name, program.city, universitySearchAliases(program.university.slug)].join(' ');
     return (
       <article class="result panel" data-program-route={program.route} data-program={filterable ? JSON.stringify(choices) : undefined}
-        data-topics={filterable ? topics.map(topic => topic.id).join(' ') : undefined} data-metrics={filterable ? JSON.stringify(metrics) : undefined} data-city={filterable ? program.city : undefined} data-search={filterable ? searchText : undefined}>
+        data-topics={filterable ? topics.map(topic => topic.id).join(' ') : undefined} data-metrics={filterable ? JSON.stringify(metrics) : undefined} data-code={filterable ? program.code : undefined} data-city={filterable ? program.city : undefined} data-search={filterable ? searchText : undefined}>
         <header class="result-top">
           <p class="result-university">{program.university.short_name} <span>· {program.city}</span></p>
           <p>{program.code} · {referenceYear}</p>

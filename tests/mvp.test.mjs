@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { compareHistoricalScore } from '../src/data/search-scores.ts';
 import { normalizeRoutes, compareLimit } from '../src/data/saved-programs.ts';
-import { matchChoice } from '../src/data/selection.ts';
+import { matchChoice, matchesSearch, searchTerms, universitySearchAliases } from '../src/data/selection.ts';
 const base = { basis:'budget',score:250,scale:310,includesId:true,dvi:false,includesDvi:false,seats:50,price:null };
 test('score compares exactly like-for-like: EGE plus eligible achievements', () => {
   assert.equal(compareHistoricalScore(base,3,245,8),3);
@@ -26,3 +26,14 @@ test('matching preserves incomplete and exact alternatives', () => {
   assert.equal(matchChoice(choice,new Set(['rus','math','inf']),'').kind,'exact');
   assert.equal(matchChoice(choice,new Set(['rus','math','inf']),'paid'),null);
 });
+
+ test('irrelevant profiles are not matched only by mandatory Russian',()=>{
+ const choice={basis:'budget',dvi:false,combos:[['rus','math','inf']]};
+ assert.equal(matchChoice(choice,new Set(['rus','lit','hist']),''),null);
+ assert.equal(matchChoice(choice,new Set(['rus','math','inf','phys']),'').kind,'exact');
+ });
+ test('university aliases and incomplete codes',()=>{
+ assert.ok(matchesSearch(universitySearchAliases('bmstu'),searchTerms('бауманка'),'09.03.04'));
+ assert.ok(matchesSearch(universitySearchAliases('itmo'),searchTerms('itmo 0903'),'09.03.04'));
+ assert.ok(!matchesSearch('итмо',searchTerms('0103'),'09.03.04'));
+ });

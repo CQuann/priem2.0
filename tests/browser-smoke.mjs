@@ -36,6 +36,18 @@ try {
     await page.screenshot({path:'test-results/'+name+'-'+width+'.png',fullPage:false});
     assert.ok(sizes.body<=sizes.viewport+2,name+' overflow '+JSON.stringify(sizes));
   }
+  const searchPage=await go(context,'/');
+  for(const query of ['МГУ','itmo','бауманка','0903']) {
+    await searchPage.locator('#selection-search').fill(query);
+    assert.ok(await searchPage.locator('#exact-group .result:not([hidden])').count()>0,query+' returned no results');
+  }
+  await searchPage.locator('#selection-search').fill('МГУ');
+  assert.ok(await searchPage.locator('#exact-group .result:not([hidden])').evaluateAll(cards=>cards.every(card=>card.querySelector('.match-note')?.textContent.includes('ДВИ'))));
+  await searchPage.locator('#selection-search').fill('');
+  await searchPage.locator('#other-subjects summary').click();
+  await searchPage.locator('[name=exam][value=lit]').check();
+  await searchPage.locator('[name=exam][value=hist]').check();
+  assert.ok(await searchPage.locator('#empty-state').isVisible());
   const main=await go(context,'/');
   await main.locator('#selection input[value=rus]').waitFor();
   assert.ok(await main.locator('#selection input[value=rus]').isChecked());

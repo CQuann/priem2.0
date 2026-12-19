@@ -15,6 +15,7 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
     <div class="hero-copy">
       <h1 id="intro-title">Куда поступить с моими ЕГЭ?</h1>
       <span class="selection-year">Условия {referenceYear} года</span>
+      <p class="catalog-intro">ИТ и смежные инженерные направления в {cities.length} городах. Сравни условия и выбери, куда подать документы.</p>
     </div>
     <form id="selection" class="selection panel">
       <div class="form-grid">
@@ -93,7 +94,7 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
 </Layout>
 
 <script>
-  import { compareMatches, examPreview, matchChoice, searchTerms, type Choice, type SubjectMatch } from '../data/selection';
+  import { compareMatches, examPreview, matchChoice, searchTerms, matchesSearch, type Choice, type SubjectMatch } from '../data/selection';
 
   import { compareHistoricalScore, type SearchScore } from '../data/search-scores';
 
@@ -221,12 +222,12 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
       card.element.hidden = true;
       if ((selectedCities.length && !selectedCities.includes(card.element.dataset.city ?? ''))
         || (tagFilter.value && !card.topics.includes(tagFilter.value))
-        || !terms.every(term => card.searchable.includes(term))) continue;
+        || !matchesSearch(card.searchable, terms, card.element.dataset.code ?? '')) continue;
 
       const options = card.choices.flatMap(choice => {
         const match = matchChoice(choice, chosen, basis.value);
         if (!match) return [];
-        if (choice.dvi === true && !dvi.checked) {
+        if (choice.dvi === true && !dvi.checked && !terms.length) {
           hasDviSuggestions ||= match.kind !== 'alternative';
           return [];
         }
@@ -255,9 +256,9 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
         tag.hidden = !relevant.some(option => option.choice.basis === tag.dataset.basisTag);
       }
 
-      card.note.hidden = best.kind === 'exact';
-      card.note.textContent = 'Не хватает — ' + formatSubjects(best.missing)
-        + (best.anotherMissing ? ' или ' + formatSubjects(best.anotherMissing) : '');
+      const requiresDvi = best.choice.dvi === true;
+      card.note.hidden = best.kind === 'exact' && !requiresDvi;
+      card.note.textContent = [best.kind === 'exact' ? '' : 'Не хватает: ' + formatSubjects(best.missing) + (best.anotherMissing ? ' или ' + formatSubjects(best.anotherMissing) : ''), requiresDvi ? 'Нужен дополнительный экзамен (ДВИ)' : ''].filter(Boolean).join(' · ');
       if (card.examPreview) {
         const applicable = relevant.map(option => ({
           ...option.choice,
@@ -313,6 +314,7 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
 
     const countForm = plural.select(total);
     const unit = countForm === 'one' ? 'программу' : countForm === 'few' ? 'программы' : 'программ';
+    submit.disabled = total === 0;
     submit.textContent = total ? 'Показать ' + total + ' ' + unit : 'Нет результатов';
     status.textContent = !total ? '' : !chosen.size ? 'Найдено программ — ' + total
       : [exactCards.length && 'По твоим ЕГЭ — ' + exactCards.length,
@@ -320,6 +322,7 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
         alternativeCards.length && 'С заменой предметов — ' + alternativeCards.length].filter(Boolean).join(' · ');
 
     if (updateAddress) writeUrl(chosen);
+    document.dispatchEvent(new CustomEvent('priem-results-updated', { detail: { empty: total === 0, comparable: validSum && cards.some(card => !card.element.hidden && card.scoreNote.textContent?.includes('к проходному')) } }));
   }
 
   form.addEventListener('change', event => {

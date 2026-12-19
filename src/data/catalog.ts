@@ -184,8 +184,14 @@ function makeProgram(option: Option) {
   });
   const admissions = (['budget', 'paid'] as const).flatMap(basis => {
     if (basis === 'budget' && option.has_budget_2026 === false) return [];
-    const current = competitions.find(competition => competition.basis === basis && competition.year === referenceYear);
+    let current = competitions.find(competition => competition.basis === basis && competition.year === referenceYear);
     if (!current) return [];
+    // ITMO 01.03.02 shares budget places/history across programs, but published minimums differ.
+    // Source: https://abit.itmo.ru/page/73, 2026 footnote explicitly naming Computer Technologies.
+    if (option.id === 'opt-itmo-01-03-02-prikladnaya-matematika-i-informatika' && basis === 'budget' && current.id === 'comp-itmo-grp-itmo-01-03-02-2026-budget') {
+      const min_scores: Fact<Record<string, number>> = { value: { rus: 60, math: 75, inf: 75 }, status: 'verified', source_ids: ['src-itmo-min-2026'], checked_at: '2026-12-19', year: 2026, evidence: 'Сноска для программы «Компьютерные технологии»: Русский язык 60, Математика 75, Информатика и ИКТ 75; бюджет и договор.' };
+      current = { ...current, requirements: { ...current.requirements, min_scores } };
+    }
     const places = basis === 'budget' ? current.places?.kcp_total : current.places?.planned;
     if (basis === 'paid' && confirmed(places) === 0) return [];
     const combos = confirmed(current.requirements?.exam_combinations);

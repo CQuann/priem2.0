@@ -3,7 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import { referenceYear } from '../data/catalog';
 ---
 <Layout title="Сравнение направлений — Приём 2.0" description="Сравни условия поступления и сохрани ссылку." indexable={false}>
-  <section class="page-heading"><h1>Сравнение направлений</h1><p>Условия {referenceYear} года. Прошлые баллы — ориентир, а не гарантия зачисления.</p></section>
+  <section class="page-heading"><h1>Сравнение направлений</h1><p>Условия {referenceYear} года. Прошлые баллы — ориентир, а не гарантия зачисления. Сравнивай числа только при одинаковом составе балла; годовая оценка из двух семестров отмечена отдельно.</p></section>
   <div class="compare-tools">
     <label><input id="differences" type="checkbox" /> Только различия</label>
     <button class="button secondary" id="share" type="button" disabled>Скопировать ссылку</button>
@@ -17,7 +17,7 @@ import { referenceYear } from '../data/catalog';
 <script>
   import type { ComparisonEntry } from './compare.json';
   import { compareLimit, readList, writeList } from '../data/saved-programs';
-  const labels = ['Город и код', 'Уровень', 'Обучение', 'Экзамены', 'Проходной на бюджет', 'Бюджетные места с квотами', 'Стоимость', 'Примеры дисциплин'];
+  const labels = ['Город и код', 'Уровень', 'Обучение', 'Экзамены', 'Проходной на бюджет', 'Состав конкурсного балла', 'Бюджетные места с квотами', 'Стоимость', 'Примеры дисциплин'];
   const root = document.getElementById('compare-table')!;
   const status = document.getElementById('compare-status')!;
   const only = document.querySelector<HTMLInputElement>('#differences')!;
