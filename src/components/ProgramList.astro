@@ -2,13 +2,15 @@
 import { basisNames, confirmed, number, priceText, programChoices, programs, referenceYear, scoreScale, scoreText, subjectName, type Program } from '../data/catalog';
 import { examPreview, universitySearchAliases } from '../data/selection';
 import { programTopics } from '../data/topics';
+import { scoreDviFlag, type SearchScore } from '../data/search-scores';
+
 function annualCost(price: Program['admissions'][number]['price']) {
   const value = confirmed(price);
   if (!price?.period || value === null) return null;
   if (price.unit === 'RUB/семестр') return value * 2;
   return ['RUB/год', 'RUB/year'].includes(price.unit ?? '') ? value : null;
 }
-import type { SearchScore } from '../data/search-scores';
+
 
 const { items = programs, filterable = false, selectedSubjects }: { items?: Program[]; filterable?: boolean; selectedSubjects?: string[] } = Astro.props;
 ---
@@ -26,10 +28,17 @@ const { items = programs, filterable = false, selectedSubjects }: { items?: Prog
     const price = priceText(paid?.price);
     const preview = examPreview(choices);
     const topics = programTopics(program);
-    const metrics: SearchScore[] = admissions.map(item => ({ basis: item.basis, score: item.current.cohort === 'general_ege' ? confirmed(item.score) : null, scale: scoreScale(item.score), includesId: item.score?.includes_id ?? null, dvi: item.dvi?.required ?? null, includesDvi: item.score?.includes_dvi ?? (
-      item.dvi?.required === false && item.combinations?.length && item.combinations.every(combo=>combo.length===3)
-      && item.score?.includes_id != null && scoreScale(item.score) === (item.score.includes_id ? 310 : 300)
-        ? false : null), seats: confirmed(item.current.places?.kcp_total), price: annualCost(item.price) }));
+    const metrics: SearchScore[] = filterable ? admissions.map(item => {
+      const dvi = item.dvi?.required ?? null;
+      const scale = scoreScale(item.score);
+      const includesId = item.score?.includes_id ?? null;
+      return {
+        basis: item.basis, scale, dvi, includesId,
+        score: item.current.cohort === 'general_ege' ? confirmed(item.score) : null,
+        includesDvi: scoreDviFlag(item.score?.includes_dvi, dvi, item.combinations, scale, includesId),
+        seats: confirmed(item.current.places?.kcp_total), price: annualCost(item.price),
+      };
+    }) : [];
     const searchText = [program.name, confirmed(program.record.official_name), program.code, program.university.full_name, program.university.short_name, program.university.source_short_name, program.city, ...topics.map(topic => topic.name), universitySearchAliases(program.university.slug)].join(' ');
     return (
       <article class="result panel" data-program-route={program.route} data-program={filterable ? JSON.stringify(choices) : undefined}

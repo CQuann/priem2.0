@@ -16,7 +16,7 @@
       if (favorite) button.title = active ? 'Убрать из избранного' : 'В избранное';
       button.hidden = false;
     }
-    tray.hidden = !compare.length || location.pathname === '/compare/';
+    tray.hidden = !compare.length || !document.querySelector('[data-compare]');
     tray.textContent = 'Сравнение · ' + compare.length;
     const nav = document.querySelector('[data-compare-nav]');
     if (nav) nav.textContent = compare.length ? 'Сравнение · ' + compare.length : 'Сравнение';
@@ -37,7 +37,13 @@
   sync();
 </script>
 <style>
-  .tray { position: fixed; right: max(1rem, (100% - 1160px)/2); bottom: max(1rem, env(safe-area-inset-bottom)); z-index: 8; border-radius: 2rem; box-shadow: 0 5px 16px #1045a738; }
-  :global(body:has(.tray:not([hidden]))) { padding-bottom: 4.5rem; }
+  .tray { position: sticky; display: flex; width: fit-content; margin: 1rem max(1rem, (100% - 1160px)/2) 1rem auto; right: max(1rem, (100% - 1160px)/2); bottom: max(1rem, env(safe-area-inset-bottom)); z-index: 8; border-radius: 2rem; box-shadow: 0 5px 16px #1045a738; }
+  @media (max-width: 700px) {
+    .tray { position: static; margin-inline: auto; }
+    :global(body:has(.tray:not([hidden])) .site-header) { position: sticky; top: 0; z-index: 6; }
+    :global(body:has(.tray:not([hidden])) .header-inner) { padding-block: .2rem; }
+    :global(body:has(.tray:not([hidden])) [data-compare-nav]) { color:var(--blue-dark); background:var(--blue-soft); padding-inline:.45rem; border-radius:.6rem; }
+    :global(html:has(.tray:not([hidden]))) { scroll-padding-top: 8rem; }
+  }
   .list-message { position: fixed; z-index: 9; bottom: 5rem; right: 1rem; max-width: min(24rem, 90vw); padding: .75rem; background: white; border: 1px solid var(--line); border-radius: .65rem; box-shadow: 0 3px 12px #17294122; }
 </style>

@@ -30,7 +30,10 @@ const summary = copy(record.short_description);
 const description = copy(record.long_description);
 const admissionNote = confirmed(record.admission_note);
 const profileChoice = confirmed(record.profile_choice)?.trim() ?? (program.profileAfterAdmission ? 'Профиль выбирают после зачисления.' : null);
-const searchDescription = program.name + ' (' + program.code + '), ' + university.short_name + ', ' + program.city + '. ' + (summary ?? 'Условия поступления, баллы и места.');
+const sameTitle = programs.some(other => other.id !== program.id && other.university.id === program.university.id
+  && other.name === program.name && other.code === program.code);
+const pageName = sameTitle ? program.name + ' · ' + program.level : program.name;
+const searchDescription = pageName + ' (' + program.code + '), ' + university.short_name + ', ' + program.city + '. ' + (summary ?? 'Условия поступления, баллы и места.');
 const similar = [...new Set<string>(record.similar_option_ids ?? [])].flatMap(id => {
   const match = programById.get(id);
   return match && match.unit !== program.unit ? [match] : [];
@@ -60,7 +63,7 @@ const programSchema = summary || description ? {
   provider: { '@type': 'CollegeOrUniversity', name: university.full_name },
 } : undefined;
 ---
-<Layout title={program.name + ' (' + program.code + ') · ' + university.short_name + ' — Приём 2.0'} description={searchDescription} structuredData={programSchema}>
+<Layout title={pageName + ' (' + program.code + ') · ' + university.short_name + ' — Приём 2.0'} description={searchDescription} structuredData={programSchema}>
   <Breadcrumbs items={[{ label: 'Вузы', href: '/vuz/' }, { label: university.short_name, href: universityPath(university.slug) }]} current={program.name} />
   <section class="page-heading program-heading" data-program-page>
     <p class="eyebrow">{university.short_name} · {program.city}</p>

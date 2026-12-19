@@ -1,4 +1,5 @@
 import { basisNames, confirmed, copy, number, priceText, programs, scopeLabel, scoreScale, scoreText, subjectName } from '../data/catalog';
+import { scoreDviFlag } from '../data/search-scores';
 import { examPreview } from '../data/selection';
 
 const years = new Intl.NumberFormat('ru', { style: 'unit', unit: 'year', unitDisplay: 'long' });
@@ -17,7 +18,9 @@ function entry(program: typeof programs[number]) {
     return (subjects || 'Уточни в вузе') + (!item.dvi ? ' · ДВИ уточняется' : item.dvi.required ? ' + ДВИ' : '');
   });
   const scoreFact = budget?.score;
-  const scoreComposition = !budget || score === null ? '—' : [scoreFact?.includes_dvi === true ? 'С ДВИ' : scoreFact?.includes_dvi === false ? 'Без ДВИ' : budget.dvi?.required === true ? 'ДВИ требуется; состав балла не подтверждён' : 'Учёт ДВИ не подтверждён', scoreFact?.includes_id === true ? 'с ИД' : scoreFact?.includes_id === false ? 'без ИД' : 'учёт ИД не подтверждён', scoreScale(scoreFact) ? 'максимум ' + scoreScale(scoreFact) : 'шкала не подтверждена'].join(' · ');
+  const includesDvi = scoreDviFlag(scoreFact?.includes_dvi, budget?.dvi?.required ?? null, budget?.combinations,
+    scoreScale(scoreFact), scoreFact?.includes_id ?? null);
+  const scoreComposition = !budget || score === null ? '—' : [includesDvi === true ? 'С ДВИ' : includesDvi === false ? 'Без ДВИ' : budget.dvi?.required === true ? 'ДВИ требуется; состав балла не подтверждён' : 'Учёт ДВИ не подтверждён', scoreFact?.includes_id === true ? 'с достижениями' : scoreFact?.includes_id === false ? 'без достижений' : 'учёт достижений не подтверждён', scoreScale(scoreFact) ? 'максимум ' + scoreScale(scoreFact) : 'шкала не подтверждена'].join(' · ');
   const price = confirmed(paid?.price);
   const annual = price !== null && paid?.price?.unit === 'RUB/семестр' && paid.price.period ? number.format(price * 2) + ' ₽ / 2 семестра (ориентир)' : priceText(paid?.price) ?? 'Нет данных';
   return {

@@ -78,4 +78,4 @@ for path,href in links:
 duplicates = [paths for paths in titles.values() if len(paths)>1]
 print('SEO QA:',len(anchors),'pages,',len(found),'indexed,',len(links),'links, duplicate title groups',len(duplicates),duplicates)
 print('SEO QA: sitemap delta', sorted(indexed ^ found)[:5],'errors',len(errors),errors[:8])
-assert not errors and indexed == found
+assert not errors and indexed == found and not duplicates

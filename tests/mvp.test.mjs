@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { compareHistoricalScore } from '../src/data/search-scores.ts';
+import { compareHistoricalScore, scoreDviFlag } from '../src/data/search-scores.ts';
 import { normalizeRoutes, compareLimit } from '../src/data/saved-programs.ts';
 import { matchChoice, matchesSearch, searchTerms, universitySearchAliases } from '../src/data/selection.ts';
 const base = { basis:'budget',score:250,scale:310,includesId:true,dvi:false,includesDvi:false,seats:50,price:null };
@@ -37,3 +37,13 @@ test('matching preserves incomplete and exact alternatives', () => {
  assert.ok(matchesSearch(universitySearchAliases('itmo'),searchTerms('itmo 0903'),'09.03.04'));
  assert.ok(!matchesSearch('итмо',searchTerms('0103'),'09.03.04'));
  });
+
+test('derive absence of DVI only from consistent three-exam requirements',()=>{
+  const sets=[['math','rus','inf'],['math','rus','phys']];
+  assert.equal(scoreDviFlag(null,false,sets,310,true),false);
+  assert.equal(scoreDviFlag(true,false,sets,310,true),true);
+  for (const [required,combos,scale,id] of [
+    [null,sets,310,true],[true,sets,310,true],[false,[],310,true],[false,sets,300,true],
+    [false,sets,310,null],[false,[...sets,['rus','math']],310,true],[false,[['rus','inf','dvi']],310,true],
+  ]) assert.equal(scoreDviFlag(null,required,combos,scale,id),null);
+});

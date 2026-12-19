@@ -172,6 +172,17 @@ function withConfirmedHseScale(competition: Competition) {
   return { ...competition, results: { ...competition.results, pass_score: { ...score, scale_max: 310, includes_id: true, includes_dvi: false, source_ids } } };
 }
 
+// Distinguish identically named NSTU programs using their catalog descriptions.
+const focusByOption: Record<string, string> = {
+  'opt-nstu-09-03-02-avtf-10': 'обучение на английском',
+  'opt-nstu-27-03-04-avtf-8': 'автоматика',
+  'opt-nstu-27-03-04-fla-9': 'бортовые системы',
+  'opt-nstu-16-03-01-fla-3': 'климатическая и холодильная техника',
+  'opt-nstu-16-03-01-ftf-5': 'геофизика',
+  'opt-nstu-15-03-04-mtf-2': 'машиностроение',
+  'opt-nstu-15-03-04-fma-2': 'нефтегазовый комплекс',
+};
+
 function makeProgram(option: Option) {
   const record = programsById.get(option.program_ids[0]);
   const university = universitiesById.get(option.university_id);
@@ -230,7 +241,7 @@ function makeProgram(option: Option) {
   return {
     id: option.id, route: option.route, slug: option.route.split('/').filter(Boolean).at(-1)!,
     unit: option.selection_unit_id, city, university, record, admissions, campus,
-    name: displayProgramName(record, university.id), code: record.direction_code,
+    name: [displayProgramName(record, university.id), focusByOption[option.id]].filter(Boolean).join(' · '), code: record.direction_code,
     profileAfterAdmission: option.profile_after_admission === true,
     level: ({ specialist: 'Специалитет', basic_higher: 'Базовое высшее образование' } as Record<string, string>)[record.level] ?? 'Бакалавриат',
   };

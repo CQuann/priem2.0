@@ -44,9 +44,11 @@ import { referenceYear } from '../data/catalog';
     const byId = new Map(catalog.map(item => [item.id, item]));
     const byRoute = new Map(catalog.map(item => [item.route, item]));
     visible = snapshot !== null ? snapshot.flatMap(id => byId.get(id) ?? []) : [...routes].flatMap(route => byRoute.get(route) ?? []);
+    only.disabled = visible.length < 2;
+    if (only.disabled) only.checked = false;
     share.disabled = !visible.length;
     clear.disabled = !visible.length && snapshot === null;
-    status.textContent = !visible.length ? 'Добавь направления из каталога.' : 'Программ: ' + visible.length + (visible.length > 2 ? ' · таблицу можно прокручивать вправо' : '');
+    status.textContent = !visible.length ? 'Добавь направления из каталога.' : 'Программ: ' + visible.length + (visible.length > 1 ? ' · таблицу можно прокручивать вправо' : '');
     if (snapshot !== null && snapshot.length !== visible.length) status.textContent += ' · некоторые программы недоступны.';
     root.hidden = !visible.length;
     root.replaceChildren();
@@ -107,5 +109,8 @@ import { referenceYear } from '../data/catalog';
   .compare-scroll :global(th:first-child) { position: sticky; left: 0; background: #f5f8fc; min-width: 8rem; max-width: 10rem; z-index: 1; }
   .compare-scroll :global(.different td) { background: #fff3da; }
   .compare-scroll :global(th button) { display: block; margin-top: .5rem; }
+  .compare-scroll { max-height: 76vh; }
+  .compare-scroll :global(thead th) { position:sticky; top:0; z-index:2; background:white; }
+  .compare-scroll :global(thead th:first-child) { z-index:3; }
   @media(max-width: 480px) { .compare-scroll :global(th:first-child) { min-width: 6rem; max-width: 7rem; font-size: .85rem; } }
 </style>

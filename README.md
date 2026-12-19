@@ -6,7 +6,7 @@
 
 ## Разработка
 
-Используйте Node.js 22. После клонирования репозитория запустите:
+Используйте Node.js 22.23.4 или новее и npm 9.6.5 или новее. После клонирования репозитория запустите:
 
 ```sh
 npm ci
@@ -27,3 +27,18 @@ GitHub Actions проверяет сборку на каждом pull request и
 После копирования workflow сверяет главную, страницу обработки данных и sitemap по HTTPS с файлами архива и проверяет ответ 404. При расхождении релиз получает статус ошибки. Файлы текущей публикации остаются доступны на сервере.
 
 Чтобы вернуть предыдущее содержимое сайта, создай PR с отменой изменений выпуска, дождись CI и опубликуй его через main. Если CI или GitHub недоступны, используй резервную копию SprintHost, указанную выше. Перед ручным восстановлением проверь содержимое архива и сохрани снимок текущего сайта. После возврата версии выполни ту же проверку публичных адресов.
+
+## Проверка выпуска
+
+Для проверки собранного сайта задайте основной домен в переменной окружения сборки. Скрипты запускаются из корня проекта, для проверки HTML нужен Python 3.
+
+```sh
+node tests/validate-catalog.mjs
+node --experimental-strip-types --test tests/*.test.mjs
+PUBLIC_SITE_URL=https://edu-traektoria.online PUBLIC_METRIKA_ENABLED=false npm run build
+node tests/check-built.mjs
+npm install --no-save --package-lock=false --ignore-scripts playwright-core@1.56.1
+CHROME_BIN="$(command -v chromium || command -v google-chrome)" PUBLIC_SITE_URL=https://edu-traektoria.online node tests/browser-smoke.mjs
+```
+
+Браузерный тест создаёт изолированную сборку с примерами статей и удаляет её после проверки. Основная папка dist не меняется. При обновлении SVGO проверьте, можно ли убрать закрепление css-what 8.1.0 в overrides, затем повторите npm audit и тесты.
