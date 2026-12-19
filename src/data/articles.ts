@@ -31,6 +31,7 @@ function validDate(date: string) {
 }
 function validateImage(image: ArticleImage | undefined, slug: string) {
   if (!image) return;
+  check(Object.keys(image).every(key=>['src','width','height','alt'].includes(key)),slug+' image fields');
   check(/^\/articles-media\/[a-z0-9_-]+\.(?:webp|png|jpe?g|avif)$/.test(image.src)
     && image.alt.trim() && [image.width,image.height].every(n=>Number.isSafeInteger(n)&&n>0), slug + ' image');
 }

@@ -147,6 +147,8 @@ try {
   await about.locator('#start-selection input[value="Санкт-Петербург"]').check();
   await about.locator('#start-selection input[value="Самара"]').check();
   await about.locator('#start-selection select[name=basis]').selectOption('budget');
+  await about.locator('#start-selection select[name=tag]').selectOption('software');
+  await about.locator('#start-selection input[name=dvi]').check();
   await about.locator('#start-selection button[type=submit]').click();
   await about.waitForURL(/exam=/);
   assert.ok(new URL(about.url()).searchParams.getAll('exam').includes('inf'));
@@ -155,11 +157,18 @@ try {
     if (attempt) await about.reload();
     await about.waitForSelector('#exact-group .result:not([hidden])');
     assert.equal(await about.locator('#selection-basis').inputValue(),'budget');
+    assert.equal(await about.locator('#selection-tag').inputValue(),'software');
+    assert.ok(await about.locator('#selection [name=dvi]').isChecked());
     assert.equal(await about.locator('#selection [name=exam]:checked').count(),3);
     assert.equal(await about.locator('#selection [name=city]:checked').count(),3);
     assert.ok(await about.locator('#exact-group .result').evaluateAll(cards=>cards.length>0&&cards.every(card=>
-      ['Москва','Санкт-Петербург','Самара'].includes(card.dataset.city) && !card.querySelector('[data-basis-tag=paid]:not([hidden])'))));
+      ['Москва','Санкт-Петербург','Самара'].includes(card.dataset.city) && card.dataset.topics.split(' ').includes('software') && !card.querySelector('[data-basis-tag=paid]:not([hidden])'))));
   }
+  await about.locator('#selection-city summary').click();
+  await about.locator('#clear-cities').click();
+  await about.locator('#apply-cities').click();
+  assert.equal(new URL(about.url()).searchParams.getAll('city').length,0);
+  assert.equal(await about.locator('#selection-tag').inputValue(),'software');
   const calendar=await go(context,'/calendar/#campus-hse-moscow');
   assert.equal(await calendar.locator('#campus').inputValue(),'campus-hse-moscow');
   assert.ok(await calendar.locator('#budget-dates .timeline').isVisible());
@@ -170,8 +179,12 @@ try {
   assert.match(await calendar.locator('#extra-intake').innerText(),/28 и 29 августа/);
   const aboutPage=await go(context,'/about/');
   for (const [page,name] of [[main,'catalog'],[detail,'program'],[compare,'compare'],[favorites,'favorites'],[calendar,'calendar'],[aboutPage,'about']]){
-    for (const width of [1440,390,320]) await fits(page,width,name);
+    for (const width of [1440,1024,768,390,320]) await fits(page,width,name);
   }
+  await aboutPage.locator('#menu-button').click();
+  assert.ok(await aboutPage.locator('#main-nav').isVisible());
+  await aboutPage.keyboard.press('Escape');
+  assert.ok(await aboutPage.locator('#main-nav').isHidden());
   const publicArticles=await go(context,'/articles/');
   if(!await publicArticles.locator('.preview').count()){
     assert.equal(await publicArticles.locator('header a[href="/articles/"]').count(),0);
@@ -180,6 +193,37 @@ try {
   const fixture = preview();
   try {
     dist = resolve(fixture.dist);
+    const isolated=await browser.newContext({viewport:{width:390,height:844}});
+    let sdkRequests=0;
+    await isolated.route('**/*',route=>{
+      const url=route.request().url();
+      if(url.startsWith(origin)) return route.continue();
+      if(url.startsWith('https://mc.yandex.ru/metrika/tag.js')) {
+        sdkRequests++;
+        return route.fulfill({contentType:'application/javascript',body:'/* external SDK blocked */'});
+      }
+      return route.abort();
+    });
+    const consent = await go(isolated,'/?exam=math&exam=inf&city=Москва#selection');
+    const deny = consent.locator('[data-analytics-choice=deny]');
+    await deny.click();
+    assert.equal(sdkRequests,0);
+    await consent.locator('[data-analytics-settings]').click();
+    await consent.locator('[data-analytics-choice=allow]').click();
+    await wait(()=>sdkRequests===1,'Missing consented SDK load');
+    await consent.locator('#selection-sum').fill('247');
+    await wait(()=>consent.evaluate(()=>window.ym.a.some(call=>call[2]==='score_checked')),'No comparison goal');
+    await consent.locator('#selection-search').fill('private-query-788');
+    await wait(()=>consent.evaluate(()=>window.ym.a.some(call=>call[2]==='results_empty')),'No empty search goal');
+    const queue=await consent.evaluate(()=>window.ym.a);
+    assert.equal(queue.find(call=>call[1]==='hit')[2],origin+'/');
+    assert.ok(!JSON.stringify(queue).match(/private-query|247|exam=|city=/));
+    await consent.locator('[data-analytics-settings]').click();
+    await Promise.all([consent.waitForEvent('load'),deny.click()]);
+    assert.equal(sdkRequests,1);
+    assert.equal(await consent.evaluate(()=>typeof window.ym),'undefined');
+    await isolated.close();
+    console.log('Analytics QA: consent, denial, withdrawal, clean hit URL and goals OK (SDK intercepted)');
     const list=await go(context,'/articles/');
     assert.equal(await list.locator('.preview').count(),6);
     await list.locator('.pages a').last().click();
@@ -196,7 +240,9 @@ try {
     assert.equal(new URL(article.url()).hash,'#section-2');
     await article.evaluate(()=>window.scrollTo(0,0));
     await list.goto(origin+'/articles/');
-    for (const width of [1440,390,320]) {
+    for (const page of [list,article]) if(await page.locator('[data-analytics-choice=deny]').isVisible()) await page.locator('[data-analytics-choice=deny]').click();
+
+    for (const width of [1440,1024,768,390,320]) {
       await fits(list,width,'articles');
       await fits(article,width,'article');
     }

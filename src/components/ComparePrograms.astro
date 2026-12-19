@@ -18,6 +18,9 @@
     }
     tray.hidden = !compare.length || !document.querySelector('[data-compare]');
     tray.textContent = 'Сравнение · ' + compare.length;
+    const quick = document.querySelector<HTMLAnchorElement>('.quick-compare')!;
+    quick.hidden = !compare.length || location.pathname === '/compare/';
+    quick.textContent = 'Сравнить · ' + compare.length;
     const nav = document.querySelector('[data-compare-nav]');
     if (nav) nav.textContent = compare.length ? 'Сравнение · ' + compare.length : 'Сравнение';
   }
@@ -33,7 +36,12 @@
   window.addEventListener('storage', () => queueMicrotask(sync));
   window.addEventListener('priem-list-change', () => queueMicrotask(sync));
   window.addEventListener('pageshow', sync);
-  document.addEventListener('priem-cards-rendered', () => queueMicrotask(sync));
+  let scheduled = false;
+  document.addEventListener('priem-cards-rendered', () => {
+    if (scheduled) return;
+    scheduled = true;
+    queueMicrotask(() => { scheduled = false; sync(); });
+  });
   sync();
 </script>
 <style>
@@ -43,7 +51,7 @@
     :global(body:has(.tray:not([hidden])) .site-header) { position: sticky; top: 0; z-index: 6; }
     :global(body:has(.tray:not([hidden])) .header-inner) { padding-block: .2rem; }
     :global(body:has(.tray:not([hidden])) [data-compare-nav]) { color:var(--blue-dark); background:var(--blue-soft); padding-inline:.45rem; border-radius:.6rem; }
-    :global(html:has(.tray:not([hidden]))) { scroll-padding-top: 8rem; }
+    :global(html:has(.tray:not([hidden]))) { scroll-padding-top: 4.5rem; }
   }
   .list-message { position: fixed; z-index: 9; bottom: 5rem; right: 1rem; max-width: min(24rem, 90vw); padding: .75rem; background: white; border: 1px solid var(--line); border-radius: .65rem; box-shadow: 0 3px 12px #17294122; }
 </style>

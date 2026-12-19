@@ -24,7 +24,7 @@ export function preview() {
       };
       writeFileSync(join(folder,item.slug+'.json'),JSON.stringify(item));
     }
-    execFileSync('node',['node_modules/.bin/astro','build','--root',temp],{stdio:['ignore','ignore','inherit']});
+    execFileSync(process.execPath,['node_modules/astro/bin/astro.mjs','build','--root',temp],{stdio:['ignore','ignore','inherit'],env:{...process.env,PUBLIC_METRIKA_ENABLED:'true'}});
     const dist = join(temp,'dist');
     execFileSync('python3',['tests/seo.py',dist],{stdio:'inherit'});
     const sitemap=readFileSync(join(dist,'sitemap.xml'),'utf8');

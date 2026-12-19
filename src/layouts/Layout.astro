@@ -54,7 +54,9 @@ const website = canonical && pathname === '/' ? {
     <header class="site-header">
       <div class="shell header-inner">
         <a class="brand" href="/" aria-label="Приём 2.0, главная"><span class="brand-mark" aria-hidden="true">П</span>Приём <span class="brand-version">2.0</span></a>
-        <nav aria-label="Главная навигация">
+        <a class="quick-compare" href="/compare/" hidden></a>
+        <button id="menu-button" aria-expanded="false" aria-controls="main-nav" type="button" hidden>Меню</button>
+        <nav id="main-nav" aria-label="Главная навигация">
           <a href="/about/" aria-current={pathname === '/about/' ? 'page' : undefined}>О проекте</a>
           <a href="/#selection" aria-current={pathname === '/' ? 'page' : undefined}>Подбор по ЕГЭ</a>
           <a href="/vuz/" aria-current={pathname.startsWith('/vuz/') ? 'true' : undefined}>Вузы</a>
@@ -65,6 +67,27 @@ const website = canonical && pathname === '/' ? {
         </nav>
       </div>
     </header>
+    <script>
+      const menu = document.getElementById('menu-button')!;
+      const nav = document.getElementById('main-nav')!;
+      const header = menu.closest('header')!;
+      function expand(open: boolean) {
+        menu.setAttribute('aria-expanded', String(open));
+        menu.textContent = open ? 'Закрыть' : 'Меню';
+      }
+      menu.hidden = false;
+      menu.addEventListener('click', () => expand(menu.getAttribute('aria-expanded') !== 'true'));
+      nav.addEventListener('click', () => expand(false));
+      header.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') {
+          expand(false);
+          menu.focus();
+        }
+      });
+      document.addEventListener('click', event => {
+        if (!header.contains(event.target as Node)) expand(false);
+      });
+    </script>
     <main id="main-content" tabindex="-1" class="shell"><slot /></main>
     <ComparePrograms />
     <footer class="shell site-footer">

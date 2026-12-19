@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
@@ -30,8 +31,15 @@ const cards = [...main.matchAll(/<article\b[^>]*\bdata-program-route="([^"]+)"[^
   .map(([mark,route])=>[mark,mark.match(/data-topics="([^"]*)"/)?.[1] ?? '',route]);
 const missing = cards.filter(([,tags])=>!tags).map(([,,route])=>catalog.find(entry=>entry.route===route)?.rows[0].split(' · ').at(-1));
 console.log('Coverage: unclassified codes',JSON.stringify([...new Set(missing)]));
-const metrics = cards.map(([mark])=>JSON.parse(mark.match(/data-metrics="([^"]+)"/)[1].replaceAll(/&(?:quot|#34);/g,'"')));
-console.log('Coverage: comparable scale and composition',metrics.filter(list=>list.some(m=>m.score!=null&&m.dvi===false&&m.includesDvi===false&&m.includesId!==null&&m.scale===(m.includesId?310:300))).length);
+const decode = data => JSON.parse(data.replaceAll(/&(?:quot|#34);/g,'"'));
+const comparable = cards.filter(([mark]) => {
+  const metrics = decode(mark.match(/data-metrics="([^"]+)"/)[1]);
+  const choices = decode(mark.match(/data-program="([^"]+)"/)[1]);
+  return metrics.some(m => m.score != null && m.dvi === false && m.includesDvi === false &&
+    m.includesId !== null && m.scale === (m.includesId ? 310 : 300) &&
+    choices.some(choice=>choice.basis === m.basis && choice.combos.some(set=>set.length === 3)));
+});
+console.log('Coverage: comparable three-exam programs',comparable.length);
 assert.equal(cards.length, catalog.length);
 const counts = new Map();
 for (const [, tags] of cards) {
@@ -48,13 +56,4 @@ for (const [id, patch] of Object.entries(prices)) {
 console.log('Verified rendered price overrides:',Object.keys(prices).length);
 
 assert.deepEqual(missing, [], 'New program codes need topic review');
-import { execFileSync } from 'node:child_process';
 execFileSync('python3',['tests/seo.py','dist'],{stdio:'inherit'});
-
-const groups = {};
-for (const list of metrics) for (const m of list) {
-  if (m.score === null) continue;
-  const key = [m.basis,m.scale,m.includesId,m.dvi,m.includesDvi].join('/');
-  groups[key]=(groups[key]??0)+1;
-}
-console.log('Coverage: metrics',JSON.stringify(groups));

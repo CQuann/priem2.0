@@ -26,7 +26,15 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
             <input class="ym-disable-keys" id="selection-search" type="search" placeholder="Вуз, программа, тема или код" autocomplete="off" />
           </div>
         </div>
-        <div class="city-filter"><span id="city-label">Города</span><details id="selection-city" class="city-picker"><summary id="city-summary">Все города</summary><div role="group" aria-labelledby="city-label">{cities.map(city => <label><input type="checkbox" name="city" value={city} /> {city}</label>)}</div></details></div>
+        <div class="city-filter"><span id="city-label">Города</span>
+          <details id="selection-city" class="city-picker">
+            <summary id="city-summary">Все города</summary>
+            <div role="group" aria-labelledby="city-label">
+              {cities.map(city => <label><input type="checkbox" name="city" value={city} /> {city}</label>)}
+              <footer><button type="button" id="clear-cities" class="text-button">Сбросить</button><button type="button" id="apply-cities" class="button primary">Готово</button></footer>
+            </div>
+          </details>
+        </div>
         <div class="city-filter"><label for="selection-basis">Обучение</label><select id="selection-basis" name="basis"><option value="">Любое</option><option value="budget">Бюджет</option><option value="paid">Платное</option></select></div>
       </div>
       <div class="form-grid extra-filters">
@@ -53,7 +61,7 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
           <label class="city-filter">Индивидуальные достижения · до 10<input id="selection-achievements" aria-describedby="score-help" type="number" min="0" max="10" step="1" inputmode="numeric" placeholder="0" autocomplete="off" /></label>
         </div>
         <p id="score-help" role="status" class="field-help"></p>
-        <label class="dvi-toggle"><input type="checkbox" id="selection-above" disabled /> Только программы, где моя сумма не ниже проходного за {referenceYear} год</label>
+        <label class="dvi-toggle"><input type="checkbox" id="selection-above" disabled /> Моя сумма не ниже проходного за {referenceYear} год хотя бы в одном выбранном конкурсе</label>
         <p class="field-help">Учитываем достижения, только если они входили в проходной. Для каждого вуза проверь минимумы и правила начисления баллов. Зачисление не гарантировано.</p>
       </fieldset>
       <div class="selection-bottom">
@@ -144,6 +152,14 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
   document.addEventListener('click', event => {
     if (!cityPicker.contains(event.target as Node)) cityPicker.open = false;
   });
+  document.getElementById('clear-cities')!.addEventListener('click', () => {
+    for (const city of cityFields) city.checked = false;
+    updateResults();
+  });
+  document.getElementById('apply-cities')!.addEventListener('click', () => {
+    cityPicker.open = false;
+    citySummary.focus();
+  });
   cityPicker.addEventListener('keydown', event => {
     if (event.key === 'Escape') {
       cityPicker.open = false;
@@ -202,7 +218,7 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
     if (basis.value) url.searchParams.set('basis', basis.value);
     if (dvi.checked) url.searchParams.set('dvi', '1');
     if (tagFilter.value) url.searchParams.set('tag', tagFilter.value);
-    if (sort.value) url.searchParams.set('sort', sort.value);
+    if (sort.value && sort.value !== 'score') url.searchParams.set('sort', sort.value);
     if (url.href !== location.href || query.value !== history.state?.catalogQuery) {
       history.replaceState({ ...history.state, catalogQuery: query.value }, '', url.href);
     }
@@ -236,7 +252,7 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
     // Russian is preselected, but on its own means no subject filter yet.
     if (chosen.size === 1 && chosen.has('rus')) chosen.clear();
     const selectedCities = cityFields.filter(input => input.checked).map(input => input.value);
-    citySummary.textContent = selectedCities.length === 0 ? 'Все города' : selectedCities.length === 1 ? selectedCities[0] : 'Выбрано: ' + selectedCities.length;
+    citySummary.textContent = !selectedCities.length ? 'Все города' : selectedCities.join(', ');
     renderCard.clear();
     const filters = [formatSubjects([...chosen]), selectedCities.join(', '), basis.value && basis.selectedOptions[0].text, tagFilter.value && tagFilter.selectedOptions[0].text, dvi.checked && 'С ДВИ'];
     activeFilters.textContent = filters.filter(Boolean).join(' · ');
@@ -299,7 +315,7 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
       if (above.checked && !passing.length) continue;
       const budget = relevantMetrics.find(metric => metric.basis === 'budget');
       const paid = relevantMetrics.find(metric => metric.basis === 'paid');
-      const preferred = (above.checked ? passing : comparable).sort((a,b) => Math.abs(a.diff) - Math.abs(b.diff))[0];
+      const preferred = [...(above.checked ? passing : comparable)].sort((a,b) => Math.abs(a.diff) - Math.abs(b.diff))[0];
       rankings.set(card.element, sort.value === 'seats' ? (budget?.seats == null ? null : -budget.seats) : sort.value === 'price' ? paid?.price ?? null : sort.value === 'score' && preferred ? Math.abs(preferred.diff) : null);
       // Defer DOM work until this result is actually displayed.
       renderCard.set(card.element, () => {
@@ -314,7 +330,7 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
         for (const tag of card.tags) {
           tag.hidden = !relevant.some(option => option.choice.basis === tag.dataset.basisTag);
         }
-  
+
         const requiresDvi = best.choice.dvi === true;
         card.note.hidden = best.kind === 'exact' && !requiresDvi;
         card.note.textContent = [best.kind === 'exact' ? '' : 'Не хватает: ' + formatSubjects(best.missing) + (best.anotherMissing ? ' или ' + formatSubjects(best.anotherMissing) : ''), requiresDvi ? 'Нужен дополнительный экзамен (ДВИ)' : ''].filter(Boolean).join(' · ');
@@ -383,7 +399,6 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
 
     const countForm = plural.select(total);
     const unit = countForm === 'one' ? 'программу' : countForm === 'few' ? 'программы' : 'программ';
-    submit.disabled = false;
     submit.textContent = total ? 'Показать ' + total + ' ' + unit : 'Почему нет результатов?';
     status.textContent = !total ? '' : !chosen.size ? 'Найдено программ — ' + total
       : [exactCards.length && 'По твоим ЕГЭ — ' + exactCards.length,
@@ -465,7 +480,10 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
   #score-help { color: var(--blue-dark); margin-block: .6rem; }
   .city-picker { position: relative; font-weight: 450; }
   .city-picker summary { min-height: 48px; align-content: center; padding: 8px 10px; border: 1px solid var(--line); border-radius: 9px; background: white; cursor: pointer; }
-  .city-picker div { position: absolute; z-index: 4; width: max(100%, 12rem); max-width: 90vw; max-height: 17rem; overflow: auto; padding: .5rem; border: 1px solid var(--line); border-radius: .65rem; background: white; box-shadow: 0 5px 16px #1045a725; }
+  .city-picker div { position: absolute; left:0; z-index: 4; width: max(100%, 12rem); max-width: 90vw; max-height: 17rem; overflow: auto; padding: .5rem; border: 1px solid var(--line); border-radius: .65rem; background: white; box-shadow: 0 5px 16px #1045a725; }
   .city-picker label { display: flex; align-items: center; gap: .45rem; min-height: 40px; padding: .3rem; cursor: pointer; }
+  .city-picker footer { display:flex; position:sticky; bottom:-.5rem; padding:.45rem 0; align-items:center; justify-content:space-between; background:white; border-top:1px solid var(--line); }
+  .city-picker footer .button { padding-inline:.65rem; }
+  .city-picker summary { overflow-wrap:anywhere; }
   .city-picker input { accent-color: var(--blue); }
 </style>
