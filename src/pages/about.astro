@@ -1,10 +1,27 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
-import { checkedAt, referenceYear, targetYear, programs, universities, cities, subjects } from '../data/catalog';
+import { checkedAt, referenceYear, targetYear, programs, universities, cities, subjects, programChoices } from '../data/catalog';
 import { feedbackUrl } from '../data/site';
 
+import { topics } from '../data/topics';
+const sample = ['rus', 'math', 'inf'];
+const examples = ['Москва', 'Санкт-Петербург'].map(city => ({
+  city,
+  count: programs.filter(program => program.city === city && programChoices(program, sample).length > 0).length,
+}));
+const exampleLink = '/?' + new URLSearchParams([
+  ...sample.map(id => ['exam', id]), ...examples.map(item => ['city', item.city]),
+]).toString() + '#catalog';
 const questions = [
+  {
+    question: 'Что покажет сравнение по баллам?',
+    answer: 'Выбери три ЕГЭ и укажи их сумму в каталоге. Достижения можно добавить отдельно. Сравнение работает для конкурсов без ДВИ с известным составом балла. Если проходной неизвестен, программу всё равно можно изучить.',
+  },
+  {
+    question: 'Как сохранить и отправить подборку?',
+    answer: 'Нажми на сердечко, чтобы сохранить программу в этом браузере. Чтобы отправить несколько вариантов, добавь их в сравнение и скопируй ссылку. В неё войдут только выбранные программы.',
+  },
   {
     question: 'Откуда берутся данные?',
     answer: 'Мы сверяем сведения с официальными страницами и документами вузов. Источники и год указаны в карточках. У рассчитанных по приказам баллов есть отметка о расчёте.',
@@ -32,48 +49,93 @@ const faq = {
 ---
 <Layout title="О проекте — Приём 2.0" description="Бесплатный сервис подбора ИТ и инженерных направлений по ЕГЭ. Сравни программы, сохрани интересные варианты и проверь первоисточники." structuredData={faq}>
   <Breadcrumbs current="О проекте" />
-  <section class="page-heading about-intro">
-    <p class="eyebrow">Приём 2.0 · открытый сервис для абитуриентов</p>
-    <h1>Выбрать, куда поступать, проще, когда всё в одном месте</h1>
-    <p>Собрали ИТ и инженерные программы вузов, требования по ЕГЭ, бюджетные места, стоимость и историю проходных баллов. Найди варианты под свои предметы, сохрани понравившиеся и сравни их без регистрации.</p>
-    <dl class="catalog-counts"><div><dt>Программы</dt><dd>{programs.length}</dd></div><div><dt>Вузы</dt><dd>{universities.length}</dd></div><div><dt>Города</dt><dd>{cities.length}</dd></div></dl>
-    <a class="button primary" href="#start-selection">Подобрать направления</a>
+  <section class="intro">
+    <div>
+      <p class="eyebrow">Приём 2.0 · Бесплатно и без регистрации</p>
+      <h1>Выбери ИТ‑программу под свои ЕГЭ</h1>
+      <p>Посмотри, куда можно подать документы с твоими предметами. Сравни вузы по проходным баллам, бюджетным местам и стоимости обучения.</p>
+      <a class="button primary" href="#start-selection">Подобрать направления</a>
+    </div>
+    <aside class="sample panel" aria-label="Пример подбора">
+      <h2>Пример подбора</h2>
+      <p>Русский язык, профильная математика и информатика</p>
+      <dl>{examples.map(({city,count}) => <div><dt>{city}</dt><dd>{count}</dd></div>)}</dl>
+      <p class="meta">Программы без ДВИ · {referenceYear} год</p>
+      <a href={exampleLink}>Открыть эти варианты →</a>
+    </aside>
   </section>
-  <section class="program-section"><h2>Как пользоваться сервисом</h2><div class="detail-grid about-steps">
-    <article class="panel"><h3>1. Подбери</h3><p>Выбери предметы и города, укажи ориентир по баллам.</p></article>
-    <article class="panel"><h3>2. Изучи</h3><p>Посмотри условия, историю баллов и официальные источники.</p></article>
-    <article class="panel"><h3>3. Сравни</h3><p>Сохрани интересные программы и поделись подборкой с близкими.</p></article>
-  </div></section>
-  <section class="program-section study-section"><h2>Кто делает проект</h2>
-    <p>Один из создателей «Приёма 2.0» — образовательный центр Geekz. Команда помогает школьникам и родителям разобраться в ИТ-профессиях, выбрать направление обучения и подготовиться к ЕГЭ.</p>
-    <p>В проекте соединяем экспертизу в поступлении и удобную работу с открытыми данными. Тигран Басеян — генеральный директор Geekz; Алексей Хабибуллин участвует в развитии сервиса и аналитики поступления.</p>
-    <p><a href="https://geekz.ru/" target="_blank" rel="noopener noreferrer">О центре Geekz</a> · <a href="https://drive.google.com/file/d/1FzSrzKvMvox5zJqoe2UtUaFFL28RMEcH/view" target="_blank" rel="noopener noreferrer">Образовательная лицензия (документ на сайте Geekz)</a></p>
+  <dl class="catalog-counts"><div><dt>Программы</dt><dd>{programs.length}</dd></div><div><dt>Вузы</dt><dd>{universities.length}</dd></div><div><dt>Города</dt><dd>{cities.length}</dd></div></dl>
+  <section class="program-section about-steps" aria-label="Как пользоваться сервисом">
+    <article><h2>01 · Подбор</h2><p>Выбери несколько городов и предметы. Если какого-то экзамена не хватает, мы покажем, что добавить.</p></article>
+    <article><h2>02 · Сравнение</h2><p>Проверь требования вузов, добавь интересные варианты в сравнение и включи «Только различия».</p></article>
+    <article><h2>03 · Поступление</h2><p>Сверь условия с документами вуза и загляни в <a href="/calendar/">календарь приёма</a>, чтобы успеть подать заявление.</p></article>
   </section>
-  <section class="program-section" id="start-selection"><h2>Начни подбор</h2><p class="meta">Укажи предметы и города — откроется каталог с выбранными параметрами.</p>
+  <section class="program-section team panel">
+    <div><h2>Кто делает проект</h2>
+      <p>«Приём 2.0» создан при участии образовательного центра <a href="https://geekz.ru/" target="_blank" rel="noopener noreferrer">Geekz</a>. Команда помогает школьникам выбрать ИТ‑профессию и подготовиться к ЕГЭ.</p>
+      <p><a href="https://drive.google.com/file/d/1FzSrzKvMvox5zJqoe2UtUaFFL28RMEcH/view" target="_blank" rel="noopener noreferrer">Выписка о лицензии Geekz № 041269 ↗</a></p>
+    </div>
+    <div><h2>Как проверяем условия</h2>
+      <p>Сверяем сведения с документами вузов. В карточках можно открыть источники и посмотреть год набора. Последняя сверка каталога — {checkedAt}.</p>
+      <p>Пока вузы уточняют правила на {targetYear} год, используй данные {referenceYear} года как ориентир.</p>
+    </div>
+  </section>
+  <section class="program-section faq"><h2>Частые вопросы</h2>
+    {questions.map(({ question, answer }) => <details><summary>{question}</summary><p>{answer}</p></details>)}
+    <p>Нашёл ошибку? <a href={feedbackUrl}>Напиши нам</a> и приложи ссылку на карточку.</p>
+  </section>
+  <section class="program-section" id="start-selection">
+    <h2>Какие ЕГЭ ты сдаёшь?</h2>
+    <p class="meta">Выбери параметры. В каталоге их можно изменить и добавить ожидаемые баллы.</p>
     <form action="/#catalog" method="get" class="selection panel about-picker">
       <fieldset><legend>Предметы ЕГЭ</legend><div class="subject-grid">
         {subjects.map(subject => <label class="subject"><input type="checkbox" name="exam" value={subject.id} checked={subject.id === 'rus'} disabled={subject.id === 'rus'} /><span>{subject.name}</span></label>)}
       </div><input type="hidden" name="exam" value="rus" /></fieldset>
-      <details><summary>Города (если не выбрать, показываем все)</summary><div class="subject-grid">{cities.map(city => <label class="subject"><input type="checkbox" name="city" value={city} /><span>{city}</span></label>)}</div></details>
-      <label class="city-filter">Обучение<select name="basis"><option value="">Любое</option><option value="budget">Бюджет</option><option value="paid">Платное</option></select></label>
-      <button class="button primary" type="submit">Показать программы</button>
+      <details><summary>Города · <span id="about-cities">все</span></summary>
+        <div class="subject-grid">{cities.map(city => <label class="subject"><input type="checkbox" name="city" value={city} /><span>{city}</span></label>)}</div>
+      </details>
+      <div class="filters">
+        <label class="city-filter">Обучение<select name="basis"><option value="">Любое</option><option value="budget">Бюджет</option><option value="paid">Платное</option></select></label>
+        <label class="city-filter">Тематика<select name="tag"><option value="">Любая</option>{topics.map(topic => <option value={topic.id}>{topic.name}</option>)}</select></label>
+      </div>
+      <label class="dvi-toggle"><input type="checkbox" value="1" name="dvi" /> Включить программы с дополнительным экзаменом (ДВИ)</label>
+      <div class="selection-actions"><button type="submit" class="button primary">Показать программы</button><button type="reset" class="text-button">Сбросить</button></div>
     </form>
   </section>
-  <section class="program-section study-section"><h2>Как устроены данные</h2><p>Дата сверки выпуска — {checkedAt}. Исторические результаты не являются прогнозом поступления.</p></section>
-  {questions.map(({ question, answer }) => <section class="program-section study-section"><h2>{question}</h2><p>{answer}</p></section>)}
-  <section class="program-section study-section">
-    <h2>Нашли ошибку?</h2>
-    <p><a href={feedbackUrl}>Напишите команде каталога</a> и приложите ссылку на карточку. Если есть документ с уточнёнными данными, добавьте его ссылку.</p>
-  </section>
 </Layout>
-
+<script>
+  const picker = document.querySelector<HTMLFormElement>('.about-picker')!;
+  function showCities() {
+    const chosen = new FormData(picker).getAll('city');
+    document.getElementById('about-cities')!.textContent = chosen.join(', ') || 'все';
+  }
+  picker.addEventListener('change', showCities);
+  picker.addEventListener('reset', () => requestAnimationFrame(showCities));
+  window.addEventListener('pageshow', showCities);
+</script>
 <style>
-  .about-intro { max-width: 820px; }
-  .about-intro .button { margin-top: 1rem; }
-  .about-steps { grid-template-columns: repeat(3,minmax(0,1fr)); margin-top: .75rem; }
-  .about-steps article { padding: 1rem; }
-  .about-picker { display: grid; gap: .85rem; margin-top: .75rem; }
-  .about-picker .city-filter { max-width: 20rem; }
-  .about-picker .button { justify-self: start; }
-  @media(max-width: 720px) { .about-steps { grid-template-columns: minmax(0,1fr); } }
+  .intro, .team, .about-steps, .filters { display: grid; gap: clamp(1rem,3vw,2.4rem); grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .intro { margin-block: 1.25rem; padding: clamp(1rem,4vw,3rem); background: linear-gradient(115deg,#e3f0ff,#eff6ff 65%,#d4ebff); border-radius: 1.5rem; align-items: center; grid-template-columns: 1.4fr 1fr; }
+  .intro h1 { margin-block: .6rem 1rem; text-wrap: balance; }
+  .intro .button { margin-top: 1.35rem; }
+  .sample, .team { padding: clamp(1rem,2.5vw,2rem); }
+  .sample { box-shadow: 0 12px 32px rgb(23 41 65 / 6%); }
+  .sample dl div { display: flex; justify-content: space-between; gap: .5rem; padding: .65rem 0; border-top: 1px solid var(--line); }
+  .sample dd { margin: 0; color: var(--blue-dark); font-weight: 750; }
+  .sample a { display: inline-block; margin-top: .75rem; font-weight: 650; }
+  .sample h2, .team h2, .about-steps h2 { font-size: 1.3rem; }
+  .about-steps { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .about-steps h2 { color: var(--blue-dark); }
+  .about-steps p, .team p, .sample p, .faq p, #start-selection p { margin-top: .6rem; color: var(--muted); }
+  .faq details { border-bottom: 1px solid var(--line); padding-block: .85rem; }
+  .faq p { max-width: 76ch; }
+  summary { font-weight: 650; padding-block: .35rem; }
+  .about-picker { display: grid; gap: 1rem; margin-top: 1rem; }
+  .about-picker fieldset { margin: 0; }
+  .about-picker details { background: #f5f8fc; border-radius: .75rem; padding: .5rem .85rem; }
+  .about-picker .selection-actions { justify-content: flex-start; }
+  @media(max-width: 760px) {
+    .intro, .team, .about-steps, .filters { grid-template-columns: minmax(0,1fr); }
+    .intro h1 { font-size: clamp(1.75rem,7vw,2.45rem); }
+  }
 </style>

@@ -26,7 +26,12 @@ assert.match(read('about/index.html'),/start-selection/);
 assert.match(read('calendar/index.html'),/27 июля/);
 console.log('MVP built routes, sitemap and static UI: OK, programs:',catalog.length);
 
-const cards = [...main.matchAll(/<article\b[^>]*\bdata-topics="([^"]*)"[^>]*>/g)];
+const cards = [...main.matchAll(/<article\b[^>]*\bdata-program-route="([^"]+)"[^>]*>/g)]
+  .map(([mark,route])=>[mark,mark.match(/data-topics="([^"]*)"/)?.[1] ?? '',route]);
+const missing = cards.filter(([,tags])=>!tags).map(([,,route])=>catalog.find(entry=>entry.route===route)?.rows[0].split(' · ').at(-1));
+console.log('Coverage: unclassified codes',JSON.stringify([...new Set(missing)]));
+const metrics = cards.map(([mark])=>JSON.parse(mark.match(/data-metrics="([^"]+)"/)[1].replaceAll('&quot;','"')));
+console.log('Coverage: comparable scale and composition',metrics.filter(list=>list.some(m=>m.score!=null&&m.dvi===false&&m.includesDvi===false&&m.includesId!==null&&m.scale===(m.includesId?310:300))).length);
 assert.equal(cards.length, catalog.length);
 const counts = new Map();
 for (const [, tags] of cards) {
