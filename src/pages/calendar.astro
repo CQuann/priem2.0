@@ -29,20 +29,31 @@ const federal = [
   ['7 августа','Приказы на основном этапе'],
   ['9 августа','Согласие на дополнительном этапе (если проводится) — до 12:00 мск'],
   ['11 августа','Приказы на дополнительном этапе (если проводится)'],
+  ['До 12 августа','Вузы определяют число мест для дополнительного приёма, если такие места остались'],
 ];
 const orderUrl = 'https://www.consultant.ru/document/cons_doc_LAW_491807/';
 ---
 <Layout title="Календарь поступления в вуз 2027 — Приём 2.0" description="Федеральные этапы приёмной кампании 2027, сроки подачи документов, конкурсных списков и согласия на зачисление.">
   <Breadcrumbs current="Календарь приёма" />
-  <section class="page-heading"><h1>Календарь приёма · {targetYear}</h1><p>Основные этапы поступления на бакалавриат и специалитет. Федеральные сроки и правила конкретного вуза — не одно и то же.</p></section>
-  <section class="program-section">
+  <section class="page-heading"><h1>Календарь приёма · {targetYear}</h1><p>От выбора направления до приказа о зачислении. Основные этапы поступления на бакалавриат и специалитет, даты для бюджета и платного обучения и ссылки на приёмные комиссии.</p></section>
+  <nav class="calendar-nav" aria-label="Содержание календаря"><a href="#preparation">Подготовка</a><a href="#budget-dates">Бюджет</a><a href="#paid-dates">Платное</a><a href="#application">Подача заявления</a><a href="#campus-dates">Сроки вузов</a></nav>
+  <section class="program-section study-section" id="preparation"><h2>До начала приёма</h2><p>Выбери направления и проверь наборы ЕГЭ, необходимость ДВИ, стоимость и наличие бюджетных мест. Сохрани несколько вариантов, сравни их и уточни правила выбранных вузов на год поступления.</p><p><a class="button secondary" href="/#selection">Подобрать направления</a></p></section>
+  <section class="program-section" id="budget-dates">
     <h2>Бюджет: федеральный график</h2>
     <p class="meta">По п. 130 приказа Минобрнауки № 821 от 27.11.2024 в редакции от 25.11.2026. Сверено 19.12.2026. Для базового высшего образования, особых категорий и вузов со специальным порядком проверяй применимые правила.</p>
     <dl class="panel timeline">{federal.map(([date,label]) => <div><dt>{date}</dt><dd>{label}</dd></div>)}</dl>
     <Sources links={[{href:orderUrl,name:'Приказ Минобрнауки № 821, глава XI, пункты 129–132'}]} />
   </section>
-  <section class="program-section study-section"><h2>Платное обучение</h2><p>По п. 132 того же порядка приём документов начинается 20 июня; окончание приёма и вступительных испытаний — не позднее 20 сентября, завершение зачисления — не позднее 30 сентября. Конкретные даты устанавливает вуз.</p><Sources links={[{href:orderUrl,name:'Приказ Минобрнауки № 821, пункт 132'}]} /></section>
-  <section class="program-section study-section"><h2>Что делать абитуриенту</h2><ol class="plain-list"><li>Подобрать программы и проверить правила выбранных вузов.</li><li>Подать заявления и документы, указать приоритеты, при необходимости записаться на вступительные испытания.</li><li>Следить за конкурсными списками, вовремя подать согласие на зачисление или заключить договор.</li><li>Проверить приказы о зачислении.</li></ol><p><a class="button primary" href="https://www.gosuslugi.ru/vuzonline" target="_blank" rel="noopener noreferrer">Поступление в вуз онлайн на Госуслугах</a></p></section>
+  <section class="program-section study-section" id="paid-dates"><h2>Платное обучение</h2><p>По п. 132 того же порядка приём документов начинается 20 июня; окончание приёма и вступительных испытаний — не позднее 20 сентября, завершение зачисления — не позднее 30 сентября. Конкретные даты устанавливает вуз.</p><Sources links={[{href:orderUrl,name:'Приказ Минобрнауки № 821, пункт 132'}]} /></section>
+  <section class="program-section" id="application"><h2>Как подать документы и поступить</h2>
+    <div class="calendar-actions">
+      <article class="panel"><h3>1. Подать заявления</h3><p>Используй Госуслуги или другой способ, указанный вузом. Подготовь документ об образовании, сведения о результатах ЕГЭ и документы, подтверждающие особые права и достижения, если они есть.</p></article>
+      <article class="panel"><h3>2. Указать приоритеты</h3><p>Расположи конкурсные группы в порядке предпочтения и проверь, что заявление принято. Если необходимы испытания вуза, следи за их расписанием.</p></article>
+      <article class="panel"><h3>3. Следить за конкурсом</h3><p>После публикации списков проверяй свою позицию, наличие согласия и сроки. Позиция в списке меняется; прошлогодний балл не гарантирует зачисление.</p></article>
+      <article class="panel"><h3>4. Подтвердить выбор</h3><p>Для бюджетного конкурса вовремя представь согласие на зачисление. Для платного проверь условия заключения договора и оплаты. Окончательный результат подтверждает приказ вуза.</p></article>
+    </div>
+    <p class="calendar-cta"><a class="button primary" href="https://www.gosuslugi.ru/vuzonline" target="_blank" rel="noopener noreferrer">Открыть суперсервис поступления на Госуслугах</a></p>
+  </section>
   <section class="program-section" aria-labelledby="campus-dates"><h2 id="campus-dates">Сроки конкретных вузов</h2>
     <div class="panel picker">
       <div class="city-filter" hidden id="campus-picker">
@@ -110,6 +121,13 @@ const orderUrl = 'https://www.consultant.ru/document/cons_doc_LAW_491807/';
   showCampus();
 </script>
 <style>
+  .calendar-nav { display:flex; flex-wrap:wrap; gap:.5rem; margin-top:1rem; }
+  .calendar-nav a { padding:.35rem .7rem; border:1px solid var(--line); background:white; border-radius:2rem; text-decoration:none; }
+  .calendar-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.8rem; margin-top:.75rem; }
+  .calendar-actions article { padding:1rem; }
+  .calendar-actions p { margin-top:.5rem; }
+  .calendar-cta { margin-top:1rem; }
+  @media(max-width:640px) { .calendar-actions { grid-template-columns:minmax(0,1fr); } }
   .timeline, .picker { padding: clamp(.85rem,3vw,1.5rem); margin-block: .75rem; }
   .timeline div, .picker dl div { display: grid; grid-template-columns: minmax(7rem, 11rem) 1fr; gap: .75rem; padding: .65rem 0; border-top: 1px solid var(--line); }
   dt { font-weight: 650; } dd { margin: 0; }

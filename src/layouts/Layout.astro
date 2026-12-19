@@ -3,7 +3,7 @@ import '../styles/global.css';
 import { articles } from '../data/articles';
 import ComparePrograms from '../components/ComparePrograms.astro';
 import Analytics from '../components/Analytics.astro';
-import { feedbackUrl, projectEmail, siteUrl, structuredJson } from '../data/site';
+import { feedbackUrl, projectEmail, siteUrl, structuredJson, metricsEnabled } from '../data/site';
 
 const { title, description, indexable = true, structuredData } = Astro.props;
 const pathname = Astro.url.pathname;
@@ -48,6 +48,7 @@ const website = canonical && pathname === '/' ? {
   </head>
   <body>
     <a class="skip-link" href="#main-content">К содержанию</a>
+    <Analytics />
     <header class="site-header">
       <div class="shell header-inner">
         <a class="brand" href="/" aria-label="Приём 2.0, главная"><span class="brand-mark" aria-hidden="true">П</span>Приём <span class="brand-version">2.0</span></a>
@@ -69,7 +70,7 @@ const website = canonical && pathname === '/' ? {
       <nav aria-label="О проекте">
         <a href="/about/">О проекте</a>
         <a href="/privacy/">Обработка данных</a>
-        <Analytics />
+        {metricsEnabled && <button class="text-button" type="button" data-analytics-settings hidden>Настройки аналитики</button>}
         <a href={feedbackUrl}>Сообщить об ошибке</a>
         <a href={'mailto:' + projectEmail}>{projectEmail}</a>
       </nav>

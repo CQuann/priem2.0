@@ -104,5 +104,5 @@ export function universitySearchAliases(slug: string): string {
 }
 export function matchesSearch(text: string, terms: string[], code: string): boolean {
   const digits = code.replaceAll('.', '');
-  return terms.every(term => /^\d{2,6}$/.test(term) ? digits.startsWith(term) : text.includes(term));
+  return terms.every(term => /^\d{2,6}$/.test(term) ? digits.startsWith(term) : term === 'мгу' ? text.split(/[^\p{L}\p{N}]+/u).includes(term) : text.includes(term));
 }

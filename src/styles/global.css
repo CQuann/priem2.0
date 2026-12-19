@@ -319,3 +319,8 @@ summary { color: var(--blue-dark); font-weight: 680; }
 .selection fieldset { max-width: 100%; min-inline-size: 0; }
 .header-inner nav { min-width: 0; max-width: 100%; }
 @media (max-width: 480px) { .search-score-fields .form-grid { grid-template-columns: minmax(0,1fr); } .result-grid { grid-template-columns: minmax(0,1fr); } }
+
+.catalog-intro { flex-basis:100%; color:var(--muted); max-width:70ch; font-size:1rem; }
+.selection-bottom .primary:disabled { background:#e5eaf2; color:var(--muted); cursor:default; }
+.result-topic-text { min-width:0; overflow-wrap:anywhere; }
+.result .match-note { font-weight:550; }
