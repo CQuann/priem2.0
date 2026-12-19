@@ -1,0 +1,19 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Sources from '../../components/Sources.astro';
+import { articles, type Article } from '../../data/articles';
+export function getStaticPaths() { return articles.map(article => ({ params:{slug:article.slug},props:{article} })); }
+const {article}: {article:Article} = Astro.props;
+---
+<Layout title={article.title + ' — Приём 2.0'} description={article.subtitle}>
+  <Breadcrumbs items={[{label:'Статьи',href:'/articles/'}]} current={article.title} />
+  <article class="article-content">
+    <section class="page-heading"><h1>{article.title}</h1><p>{article.subtitle}</p><time datetime={article.updatedAt ?? article.publishedAt}>{article.updatedAt ?? article.publishedAt}</time></section>
+    {article.image && <img src={article.image.src} alt={article.image.alt} />}
+    {article.sections.map(section => <section class="program-section study-section"><h2>{section.heading}</h2>{section.paragraphs.map(paragraph => <p>{paragraph}</p>)}</section>)}
+    {article.sources?.length && <Sources links={article.sources} />}
+    <p><a class="button primary" href="/#selection">Подобрать программы</a></p>
+  </article>
+</Layout>
+<style>.article-content { max-width: 820px; }.article-content img { max-width: 100%; height:auto; border-radius:.6rem; }</style>

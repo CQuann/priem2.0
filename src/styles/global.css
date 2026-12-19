@@ -272,16 +272,18 @@ summary { color: var(--blue-dark); font-weight: 680; }
 @supports (grid-template-rows: subgrid) {
   @media (min-width: 641px) {
     .result-grid:has(.result) { row-gap: 0; }
-    .result { display: grid; grid-row: span 8; grid-template-rows: subgrid; grid-template-columns: minmax(0, 1fr); margin-bottom: 14px; align-items: start; }
+    .result { display: grid; grid-row: span 10; grid-template-rows: subgrid; grid-template-columns: minmax(0, 1fr); margin-bottom: 14px; align-items: start; }
     .result-top { grid-row: 1; }
     .result-title { grid-row: 2; }
     .result-bases { grid-row: 3; }
     .result-exams { grid-row: 4; }
     .result .match-note { grid-row: 5; }
+    .result-topic-text { grid-row: 6; }
+    .score-match { grid-row: 7; }
     .result-bottom { display: contents; }
-    .result-facts { grid-row: 6; align-self: stretch; }
-    .competition-note { grid-row: 7; }
-    .card-end { grid-row: 8; }
+    .result-facts { grid-row: 8; align-self: stretch; }
+    .competition-note { grid-row: 9; }
+    .card-end { grid-row: 10; }
   }
 }
 @media (min-width: 1051px) {

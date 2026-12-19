@@ -1,7 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
-import { checkedAt, referenceYear, targetYear } from '../data/catalog';
+import { checkedAt, referenceYear, targetYear, programs, universities, cities, subjects, unitCount } from '../data/catalog';
 import { feedbackUrl } from '../data/site';
 
 const questions = [
@@ -30,15 +30,50 @@ const faq = {
   })),
 };
 ---
-<Layout title="О данных каталога — Приём 2.0" description="Откуда берутся проходные баллы и условия поступления, что означают места КЦП и как работает подбор по ЕГЭ." structuredData={faq}>
-  <Breadcrumbs current="О данных" />
-  <section class="page-heading">
-    <h1>О данных каталога</h1>
-    <p>«Приём 2.0» — открытый каталог ИТ-программ вузов на edu-traektoria.online. Дата сверки выпуска данных — {checkedAt}.</p>
+<Layout title="О проекте — Приём 2.0" description="Бесплатный сервис подбора ИТ и инженерных направлений по ЕГЭ. Сравни программы, сохрани интересные варианты и проверь первоисточники." structuredData={faq}>
+  <Breadcrumbs current="О проекте" />
+  <section class="page-heading about-intro">
+    <p class="eyebrow">Приём 2.0 · открытый сервис для абитуриентов</p>
+    <h1>Выбрать, куда поступать, проще, когда всё в одном месте</h1>
+    <p>Собрали ИТ и инженерные программы вузов, требования по ЕГЭ, бюджетные места, стоимость и историю проходных баллов. Найди варианты под свои предметы, сохрани понравившиеся и сравни их без регистрации.</p>
+    <dl class="catalog-counts"><div><dt>Программы</dt><dd>{programs.length}</dd></div><div><dt>Вузы</dt><dd>{universities.length}</dd></div><div><dt>Города</dt><dd>{cities.length}</dd></div></dl>
+    <a class="button primary" href="#start-selection">Подобрать направления</a>
   </section>
+  <section class="program-section"><h2>Как пользоваться сервисом</h2><div class="detail-grid about-steps">
+    <article class="panel"><h3>1. Подбери</h3><p>Выбери предметы и города, укажи ориентир по баллам.</p></article>
+    <article class="panel"><h3>2. Изучи</h3><p>Посмотри условия, историю баллов и официальные источники.</p></article>
+    <article class="panel"><h3>3. Сравни</h3><p>Сохрани интересные программы и поделись подборкой с близкими.</p></article>
+  </div></section>
+  <section class="program-section study-section"><h2>Кто делает проект</h2>
+    <p>Один из создателей «Приёма 2.0» — образовательный центр Geekz. Команда помогает школьникам и родителям разобраться в ИТ-профессиях, выбрать направление обучения и подготовиться к ЕГЭ.</p>
+    <p>В проекте соединяем экспертизу в поступлении и удобную работу с открытыми данными. Тигран Басеян — генеральный директор Geekz; Алексей Хабибуллин участвует в развитии сервиса и аналитики поступления.</p>
+    <p><a href="https://geekz.ru/" target="_blank" rel="noopener noreferrer">О центре Geekz</a> · <a href="https://drive.google.com/file/d/1FzSrzKvMvox5zJqoe2UtUaFFL28RMEcH/view" target="_blank" rel="noopener noreferrer">Образовательная лицензия (документ на сайте Geekz)</a></p>
+  </section>
+  <section class="program-section" id="start-selection"><h2>Начни подбор</h2><p class="meta">Укажи предметы и города — откроется каталог с выбранными параметрами.</p>
+    <form action="/#catalog" method="get" class="selection panel about-picker">
+      <fieldset><legend>Предметы ЕГЭ</legend><div class="subject-grid">
+        {subjects.map(subject => <label class="subject"><input type="checkbox" name="exam" value={subject.id} checked={subject.id === 'rus'} disabled={subject.id === 'rus'} /><span>{subject.name}</span></label>)}
+      </div><input type="hidden" name="exam" value="rus" /></fieldset>
+      <details><summary>Города (если не выбрать, показываем все)</summary><div class="subject-grid">{cities.map(city => <label class="subject"><input type="checkbox" name="city" value={city} /><span>{city}</span></label>)}</div></details>
+      <label class="city-filter">Обучение<select name="basis"><option value="">Любое</option><option value="budget">Бюджет</option><option value="paid">Платное</option></select></label>
+      <button class="button primary" type="submit">Показать программы</button>
+    </form>
+  </section>
+  <section class="program-section study-section"><h2>Как устроены данные</h2><p>Дата сверки выпуска — {checkedAt}. Исторические результаты не являются прогнозом поступления.</p></section>
   {questions.map(({ question, answer }) => <section class="program-section study-section"><h2>{question}</h2><p>{answer}</p></section>)}
   <section class="program-section study-section">
     <h2>Нашли ошибку?</h2>
     <p><a href={feedbackUrl}>Напишите команде каталога</a> и приложите ссылку на карточку. Если есть документ с уточнёнными данными, добавьте его ссылку.</p>
   </section>
 </Layout>
+
+<style>
+  .about-intro { max-width: 820px; }
+  .about-intro .button { margin-top: 1rem; }
+  .about-steps { grid-template-columns: repeat(3,minmax(0,1fr)); margin-top: .75rem; }
+  .about-steps article { padding: 1rem; }
+  .about-picker { display: grid; gap: .85rem; margin-top: .75rem; }
+  .about-picker .city-filter { max-width: 20rem; }
+  .about-picker .button { justify-self: start; }
+  @media(max-width: 720px) { .about-steps { grid-template-columns: minmax(0,1fr); } }
+</style>

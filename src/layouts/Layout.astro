@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import { articles } from '../data/articles';
 import ComparePrograms from '../components/ComparePrograms.astro';
 import Analytics from '../components/Analytics.astro';
 import { feedbackUrl, projectEmail, siteUrl, structuredJson } from '../data/site';
@@ -51,9 +52,11 @@ const website = canonical && pathname === '/' ? {
       <div class="shell header-inner">
         <a class="brand" href="/" aria-label="Приём 2.0, главная"><span class="brand-mark" aria-hidden="true">П</span>Приём <span class="brand-version">2.0</span></a>
         <nav aria-label="Главная навигация">
+          <a href="/about/" aria-current={pathname === '/about/' ? 'page' : undefined}>О проекте</a>
           <a href="/#selection" aria-current={pathname === '/' ? 'page' : undefined}>Подбор по ЕГЭ</a>
           <a href="/vuz/" aria-current={pathname.startsWith('/vuz/') ? 'true' : undefined}>Вузы</a>
           <a href="/calendar/" aria-current={pathname === '/calendar/' ? 'page' : undefined}>Календарь</a>
+          {articles.length > 0 && <a href="/articles/" aria-current={pathname.startsWith('/articles/') ? 'true' : undefined}>Статьи</a>}
           <a href="/favorites/" aria-current={pathname === '/favorites/' ? 'page' : undefined}>Избранное</a>
           <a href="/compare/" data-compare-nav aria-current={pathname === '/compare/' ? 'page' : undefined}>Сравнение</a>
         </nav>
@@ -64,7 +67,7 @@ const website = canonical && pathname === '/' ? {
     <footer class="shell site-footer">
       <a href="/" class="footer-brand">Приём 2.0</a>
       <nav aria-label="О проекте">
-        <a href="/about/">О данных</a>
+        <a href="/about/">О проекте</a>
         <a href="/privacy/">Обработка данных</a>
         <Analytics />
         <a href={feedbackUrl}>Сообщить об ошибке</a>

@@ -20,7 +20,7 @@ const { items = programs, filterable = false, selectedSubjects }: { items?: Prog
     const price = priceText(paid?.price);
     const preview = examPreview(choices);
     const topics = programTopics(program);
-    const metrics: SearchScore[] = admissions.map(item => ({ basis: item.basis, score: confirmed(item.score), scale: scoreScale(item.score), includesId: item.score?.includes_id ?? null, dvi: item.dvi?.required ?? null, includesDvi: item.score?.includes_dvi ?? null, seats: confirmed(item.current.places?.kcp_total) ?? confirmed(item.current.places?.open_competition), price: ['RUB/год', 'RUB/year'].includes(item.price?.unit ?? '') ? confirmed(item.price) : null }));
+    const metrics: SearchScore[] = admissions.map(item => ({ basis: item.basis, score: confirmed(item.score), scale: scoreScale(item.score), includesId: item.score?.includes_id ?? null, dvi: item.dvi?.required ?? null, includesDvi: item.score?.includes_dvi ?? null, seats: confirmed(item.current.places?.kcp_total), price: ['RUB/год', 'RUB/year'].includes(item.price?.unit ?? '') ? confirmed(item.price) : null }));
     const searchText = [program.name, confirmed(program.record.official_name), program.code, program.university.full_name, program.university.short_name, program.university.source_short_name, program.city].join(' ');
     return (
       <article class="result panel" data-program-route={program.route} data-program={filterable ? JSON.stringify(choices) : undefined}
@@ -45,15 +45,15 @@ const { items = programs, filterable = false, selectedSubjects }: { items?: Prog
         {filterable && <p class="score-match" data-score-match hidden></p>}
         <div class="result-bottom">
           <dl class="result-facts">
-            {score !== null && <div data-basis-tag={filterable ? 'budget' : undefined}>
-              <dt>Проходной на бюджет</dt><dd>{scoreText(score, scale)}</dd>
+            {budget && <div data-basis-tag={filterable ? 'budget' : undefined}>
+              <dt>Проходной на бюджет</dt><dd>{score === null ? 'Нет данных' : scoreText(score, scale)}</dd>
             </div>}
             {seats !== null ? <div data-basis-tag={filterable ? 'budget' : undefined}>
               <dt>Бюджетные места</dt><dd>{number.format(seats)} <span>с квотами</span></dd>
             </div> : openSeats !== null && <div data-basis-tag={filterable ? 'budget' : undefined}>
               <dt>Места основного конкурса</dt><dd>{number.format(openSeats)}</dd>
-            </div>}
-            {price && <div data-basis-tag={filterable ? 'paid' : undefined}><dt>Стоимость</dt><dd>{price}</dd></div>}
+            </div> : budget && <div data-basis-tag={filterable ? 'budget' : undefined}><dt>Бюджетные места</dt><dd>Нет данных</dd></div>}
+            {paid && <div data-basis-tag={filterable ? 'paid' : undefined}><dt>Стоимость</dt><dd>{price ?? 'Нет данных'}</dd></div>}
           </dl>
           {shared && <span class="competition-note" data-basis-tag={filterable ? 'budget' : undefined}>
             {budget.current.scope === 'direction' ? 'Общий конкурс по направлению' : 'Общий конкурс по группе направлений'}

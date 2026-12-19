@@ -79,6 +79,8 @@ export function setupAnalytics() {
     search();
     reach('results_requested');
     if (document.getElementById('empty-state')?.hidden === false) reach('results_empty');
+    const score = document.querySelector<HTMLInputElement>('#selection [name=sum]');
+    if (score?.value && score.validity.valid && document.querySelector('#catalog [data-score-match]:not([hidden])')) once('score_checked');
   });
   document.querySelector('#campus')?.addEventListener('change', event => {
     if ((event.target as HTMLSelectElement).value) reach('calendar_campus_selected');
@@ -87,7 +89,7 @@ export function setupAnalytics() {
     if (event.target instanceof HTMLInputElement && event.target.matches('#selection input[name=exam]:checked')) once('ege_selection');
   });
   document.addEventListener('input', event => {
-    if (event.target instanceof HTMLInputElement && event.target.matches('.comparison input') && event.target.value) once('score_started');
+    if (event.target instanceof HTMLInputElement && event.target.matches('.comparison input, #selection [name=sum]') && event.target.value) once('score_started');
   }, { capture: true });
   document.addEventListener('score-checked', () => {
     if (recorded.has('score_started')) once('score_checked');

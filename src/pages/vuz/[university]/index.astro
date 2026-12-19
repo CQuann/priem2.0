@@ -24,11 +24,11 @@ const links = [...new Map(items.flatMap(item => {
     <h1>{university.short_name}</h1>
     {university.full_name !== university.short_name && <p>{university.full_name}</p>}
     <div class="university-links"><a class="button primary" href="#university-programs">К программам · {items.length}</a>{links.map(([url, city]) =>
-      <a class="button secondary" href={url} data-analytics-goal="university_outbound">{links.length > 1 ? 'Приёмная комиссия · ' + city : 'Приёмная комиссия'}</a>
+      <a class="button secondary" href={url} target="_blank" rel="noopener noreferrer" data-analytics-goal="university_outbound">{links.length > 1 ? 'Приёмная комиссия · ' + city : 'Приёмная комиссия'}</a>
     )}</div>
   </section>
   {campuses.length > 0 && <section class="program-section" aria-labelledby="university-guide">
-    <h2 id="university-guide">Подготовка к поступлению</h2>
+    <h2 id="university-guide">Условия и возможности вуза</h2>
     {campuses.map(item => <CampusGuide campus={item.campus} city={campuses.length > 1 ? item.city : undefined} />)}
   </section>}
   <section class="catalog" aria-labelledby="university-programs">
