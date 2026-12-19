@@ -25,3 +25,19 @@ assert.ok(itmo.includes('Математика (профиль): 75') && itmo.inc
 assert.match(read('about/index.html'),/start-selection/);
 assert.match(read('calendar/index.html'),/27 июля/);
 console.log('MVP built routes, sitemap and static UI: OK, programs:',catalog.length);
+
+const cards = [...main.matchAll(/<article\b[^>]*\bdata-topics="([^"]*)"[^>]*>/g)];
+assert.equal(cards.length, catalog.length);
+const counts = new Map();
+for (const [, tags] of cards) {
+  for (const tag of tags.split(' ').filter(Boolean)) counts.set(tag,(counts.get(tag) ?? 0)+1);
+}
+console.log('Tags:',JSON.stringify(Object.fromEntries(counts)), 'untagged:',cards.filter(([,tags])=>!tags).length,
+  'indexable:',sitemap.match(/<loc>[^<]+\/tags\//g)?.length);
+console.log('Cities:',[...new Set(cards.map(([mark])=>mark.match(/data-city="([^"]+)"/)?.[1]))].join(', '));
+const prices = JSON.parse(readFileSync('src/data/susu-prices-2026.json','utf8')).prices;
+for (const [id, patch] of Object.entries(prices)) {
+  const entry = catalog.find(item => item.id === id);
+  assert.ok(entry?.rows.some(row=>row.replace(/\s/g,'').includes(String(patch.value))),id);
+}
+console.log('Verified rendered price overrides:',Object.keys(prices).length);

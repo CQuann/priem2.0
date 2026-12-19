@@ -56,6 +56,15 @@ for(const comp of catalog.competitions){
   if(verified(score)){assert.ok(Number.isFinite(score.value)&&score.value>=0,comp.id+' invalid score');if(score.scale_max!=null)assert.ok(score.value<=score.scale_max,comp.id+' score exceeds scale');}
   const price=comp.cost?.price;if(verified(price))assert.ok(Number.isFinite(price.value)&&price.value>=0,comp.id+' invalid cost');
 }
+const {prices, source} = JSON.parse(readFileSync(new URL('../src/data/susu-prices-2026.json',import.meta.url),'utf8'));
+assert.equal(new URL(source.url).hostname, 'abit.susu.ru');
+for (const [optionId, patch] of Object.entries(prices)) {
+  const option = maps.admission_options.get(optionId);
+  const competition = maps.competitions.get(patch.competition_id);
+  assert.ok(option?.readiness.publishable && option.competition_ids.includes(competition?.id),optionId);
+  assert.ok(competition.year === 2026 && competition.basis === 'paid',optionId);
+  assert.ok(Number.isInteger(patch.value) && patch.value > 0 && patch.evidence.trim(),optionId);
+}
 const coverage={};
 for(const option of catalog.admission_options.filter(o=>o.readiness.publishable)){
   const city=maps.cities.get(option.city_id).name;
@@ -65,7 +74,7 @@ for(const option of catalog.admission_options.filter(o=>o.readiness.publishable)
   const budget=option.has_budget_2026===false?null:comps.find(c=>c.year===2026&&c.basis==='budget');
   const paid=comps.find(c=>c.year===2026&&c.basis==='paid'&&c.places?.planned?.value!==0);
   if(budget){row.budget++;if(verified(budget.results?.pass_score))row.budgetScore++;}
-  if(paid){row.paid++;if(verified(paid.cost?.price))row.price++;}
+  if(paid){row.paid++;if(verified(paid.cost?.price) || prices[option.id]?.competition_id === paid.id)row.price++;}
   if(verified(maps.campuses.get(maps.programs.get(option.program_ids[0]).campus_id)?.dormitory))row.housing++;
 }
 console.table(coverage);

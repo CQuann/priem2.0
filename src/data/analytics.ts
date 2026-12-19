@@ -114,11 +114,8 @@ export function setupAnalytics() {
     if (event.target instanceof HTMLInputElement && event.target.matches('#selection input[name=exam]:checked')) once('ege_selection');
   });
   document.addEventListener('input', event => {
-    if (event.target instanceof HTMLInputElement && event.target.matches('.comparison input, #selection-sum') && event.target.value) once('score_started');
+    if (event.target instanceof HTMLInputElement && event.target.matches('#selection-sum, #selection-achievements') && event.target.value) once('score_started');
   }, { capture: true });
-  document.addEventListener('score-checked', () => {
-    if (recorded.has('score_started')) once('score_checked');
-  });
   const recordOutbound = (event: MouseEvent) => {
     if (!(event.target instanceof Element)) return;
     if (event.target.closest('#catalog [data-program] a')) search();

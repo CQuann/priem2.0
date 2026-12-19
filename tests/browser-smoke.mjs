@@ -78,6 +78,10 @@ try {
   }
   await main.locator('#selection-sum').fill('250');
   await main.locator('#selection-achievements').fill('5');
+  await main.locator('#selection input[value=phys]').check();
+  assert.ok(await main.locator('#selection-above').isDisabled());
+  assert.match(await main.locator('#score-help').innerText(),/больше трёх/);
+  await main.locator('#selection input[value=phys]').uncheck();
   await main.locator('#selection-sort').selectOption('score');
   const comparable=await main.locator('[data-score-match]:not([hidden])').evaluateAll(nodes=>nodes.filter(node=>node.closest('article:not([hidden])')&&node.textContent.includes('к проходному')).length);
   assert.ok(comparable>0,'Expected comparable historical scores for this test selection');
@@ -139,10 +143,21 @@ try {
   await about.locator('#start-selection input[value=inf]').check();
   await about.locator('#start-selection details summary').click();
   await about.locator('#start-selection input[value="Москва"]').check();
+  await about.locator('#start-selection input[value="Санкт-Петербург"]').check();
+  await about.locator('#start-selection select[name=basis]').selectOption('budget');
   await about.locator('#start-selection button[type=submit]').click();
   await about.waitForURL(/exam=/);
   assert.ok(new URL(about.url()).searchParams.getAll('exam').includes('inf'));
-  assert.equal(new URL(about.url()).searchParams.get('city'),'Москва');
+  assert.deepEqual(new URL(about.url()).searchParams.getAll('city').sort(),['Москва','Санкт-Петербург']);
+  for (let attempt=0;attempt<2;attempt++) {
+    if (attempt) await about.reload();
+    await about.waitForSelector('#exact-group .result:not([hidden])');
+    assert.equal(await about.locator('#selection-basis').inputValue(),'budget');
+    assert.equal(await about.locator('#selection [name=exam]:checked').count(),3);
+    assert.equal(await about.locator('#selection [name=city]:checked').count(),2);
+    assert.ok(await about.locator('#exact-group .result').evaluateAll(cards=>cards.length>0&&cards.every(card=>
+      ['Москва','Санкт-Петербург'].includes(card.dataset.city) && !card.querySelector('[data-basis-tag=paid]:not([hidden])'))));
+  }
   const calendar=await go(context,'/calendar/#campus-hse-moscow');
   assert.equal(await calendar.locator('#campus').inputValue(),'campus-hse-moscow');
   assert.ok(await calendar.locator('.timeline').isVisible());
