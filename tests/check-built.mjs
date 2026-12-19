@@ -50,3 +50,11 @@ console.log('Verified rendered price overrides:',Object.keys(prices).length);
 assert.deepEqual(missing, [], 'New program codes need topic review');
 import { execFileSync } from 'node:child_process';
 execFileSync('python3',['tests/seo.py','dist'],{stdio:'inherit'});
+
+const groups = {};
+for (const list of metrics) for (const m of list) {
+  if (m.score === null) continue;
+  const key = [m.basis,m.scale,m.includesId,m.dvi,m.includesDvi].join('/');
+  groups[key]=(groups[key]??0)+1;
+}
+console.log('Coverage: metrics',JSON.stringify(groups));

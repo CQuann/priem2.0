@@ -1,9 +1,4 @@
 ---
-import Layout from '../../layouts/Layout.astro';
-import { articles } from '../../data/articles';
+import ArticleIndex from '../../components/ArticleIndex.astro';
 ---
-<Layout title="Статьи о поступлении — Приём 2.0" description="Материалы о выборе вуза и стратегии поступления." indexable={articles.length > 0}>
-  <section class="page-heading"><h1>Статьи о поступлении</h1><p>Инструкции, разборы и стратегии для абитуриентов.</p></section>
-  {articles.length ? <div class="detail-grid">{articles.map(article => <article class="panel article-preview">{article.image && <img src={article.image.src} alt={article.image.alt} loading="lazy" />}<h2><a href={'/articles/' + article.slug + '/'}>{article.title}</a></h2><p>{article.subtitle}</p><time datetime={article.publishedAt}>{article.publishedAt}</time></article>)}</div> : <p class="meta">Материалы готовятся.</p>}
-</Layout>
-<style>.article-preview { padding: 1rem; }.article-preview img { width: 100%; height: auto; border-radius: .6rem; }</style>
+<ArticleIndex page={1} />

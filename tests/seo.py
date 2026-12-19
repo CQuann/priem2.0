@@ -76,6 +76,6 @@ for path,href in links:
     elif url.fragment and dest in anchors and unquote(url.fragment) not in anchors[dest]:
         errors.append((path,'missing anchor',href))
 duplicates = [paths for paths in titles.values() if len(paths)>1]
-print('SEO QA:',len(anchors),'pages,',len(found),'indexed,',len(links),'links, duplicate title groups',len(duplicates),duplicates[:2])
+print('SEO QA:',len(anchors),'pages,',len(found),'indexed,',len(links),'links, duplicate title groups',len(duplicates),duplicates)
 print('SEO QA: sitemap delta', sorted(indexed ^ found)[:5],'errors',len(errors),errors[:8])
 assert not errors and indexed == found

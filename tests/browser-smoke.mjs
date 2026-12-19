@@ -4,7 +4,8 @@ import { readFile, mkdir } from 'node:fs/promises';
 import { extname, resolve, sep } from 'node:path';
 import { chromium } from 'playwright-core';
 
-const dist = resolve('dist');
+import { preview } from './article-preview.mjs';
+let dist = resolve('dist');
 const types = {'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.ico':'image/x-icon'};
 const server = createServer(async (req,res) => {
   try {
@@ -161,7 +162,7 @@ try {
   }
   const calendar=await go(context,'/calendar/#campus-hse-moscow');
   assert.equal(await calendar.locator('#campus').inputValue(),'campus-hse-moscow');
-  assert.ok(await calendar.locator('.timeline').isVisible());
+  assert.ok(await calendar.locator('#budget-dates .timeline').isVisible());
   await calendar.locator('#campus').selectOption({index:2});
   const campusId=await calendar.locator('#campus').inputValue();
   await calendar.reload();
@@ -171,6 +172,36 @@ try {
   for (const [page,name] of [[main,'catalog'],[detail,'program'],[compare,'compare'],[favorites,'favorites'],[calendar,'calendar'],[aboutPage,'about']]){
     for (const width of [1440,390,320]) await fits(page,width,name);
   }
+  const publicArticles=await go(context,'/articles/');
+  if(!await publicArticles.locator('.preview').count()){
+    assert.equal(await publicArticles.locator('header a[href="/articles/"]').count(),0);
+    assert.match(await publicArticles.locator('meta[name=robots]').getAttribute('content'),/noindex/);
+  }
+  const fixture = preview();
+  try {
+    dist = resolve(fixture.dist);
+    const list=await go(context,'/articles/');
+    assert.equal(await list.locator('.preview').count(),6);
+    await list.locator('.pages a').last().click();
+    await list.waitForURL('**/articles/page/2/');
+    assert.equal(await list.locator('.preview').count(),1);
+    await list.locator('.preview h2 a').click();
+    await list.waitForURL('**/articles/sample-1/');
+    assert.equal(await list.locator('.reader header + img').count(),0);
+    const article=await go(context,'/articles/sample-7/');
+    assert.equal(await article.locator('meta[property="og:type"]').getAttribute('content'),'article');
+    assert.equal(await article.locator('.reader img').count(),2);
+    assert.ok(await article.locator('script[type="application/ld+json"]').evaluateAll(nodes=>nodes.some(node=>JSON.parse(node.textContent)['@type']==='Article')));
+    await article.locator('.contents a').last().click();
+    assert.equal(new URL(article.url()).hash,'#section-2');
+    await article.evaluate(()=>window.scrollTo(0,0));
+    await list.goto(origin+'/articles/');
+    for (const width of [1440,390,320]) {
+      await fits(list,width,'articles');
+      await fits(article,width,'article');
+    }
+    console.log('Article QA: two list pages, 7 articles, covers, navigation, schema, mobile OK');
+  } finally { fixture.dispose(); }
   assert.deepEqual(errors,[],'Browser page errors');
   console.log('Browser smoke OK: cities, Russian default, pagination, scores ('+comparable+' visible comparable), tags, new tab, favorites, comparison 25, share link, landing, calendar, mobile widths');
 } catch(error) {
