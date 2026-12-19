@@ -1,6 +1,8 @@
 ---
 import { basisNames, confirmed, number, priceText, programChoices, programs, referenceYear, scoreScale, scoreText, subjectName, type Program } from '../data/catalog';
 import { examPreview } from '../data/selection';
+import { programTopics } from '../data/topics';
+import type { SearchScore } from '../data/search-scores';
 
 const { items = programs, filterable = false, selectedSubjects }: { items?: Program[]; filterable?: boolean; selectedSubjects?: string[] } = Astro.props;
 ---
@@ -17,10 +19,12 @@ const { items = programs, filterable = false, selectedSubjects }: { items?: Prog
     const shared = budget && ['direction', 'enlarged_group'].includes(budget.current.scope);
     const price = priceText(paid?.price);
     const preview = examPreview(choices);
+    const topics = programTopics(program);
+    const metrics: SearchScore[] = admissions.map(item => ({ basis: item.basis, score: confirmed(item.score), scale: scoreScale(item.score), includesId: item.score?.includes_id ?? null, dvi: item.dvi?.required ?? null, includesDvi: item.score?.includes_dvi ?? null, seats: confirmed(item.current.places?.kcp_total) ?? confirmed(item.current.places?.open_competition), price: ['RUB/год', 'RUB/year'].includes(item.price?.unit ?? '') ? confirmed(item.price) : null }));
     const searchText = [program.name, confirmed(program.record.official_name), program.code, program.university.full_name, program.university.short_name, program.university.source_short_name, program.city].join(' ');
     return (
       <article class="result panel" data-program-route={program.route} data-program={filterable ? JSON.stringify(choices) : undefined}
-        data-city={filterable ? program.city : undefined} data-search={filterable ? searchText : undefined}>
+        data-topics={filterable ? topics.map(topic => topic.id).join(' ') : undefined} data-metrics={filterable ? JSON.stringify(metrics) : undefined} data-city={filterable ? program.city : undefined} data-search={filterable ? searchText : undefined}>
         <header class="result-top">
           <p class="result-university">{program.university.short_name} <span>· {program.city}</span></p>
           <p>{program.code} · {referenceYear}</p>
@@ -37,6 +41,8 @@ const { items = programs, filterable = false, selectedSubjects }: { items?: Prog
           </div>)}
         </div>
         {filterable && <p class="match-note" data-match-note hidden></p>}
+        <p class="result-topic-text">{topics.slice(0, 3).map(topic => topic.name).join(' · ')}</p>
+        {filterable && <p class="score-match" data-score-match hidden></p>}
         <div class="result-bottom">
           <dl class="result-facts">
             {score !== null && <div data-basis-tag={filterable ? 'budget' : undefined}>

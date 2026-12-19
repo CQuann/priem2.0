@@ -30,8 +30,8 @@
     message.textContent = result.full ? 'Убери программу из сравнения, чтобы добавить другую.' : result.persisted ? '' : 'Хранилище браузера недоступно: список сохранён только на этой странице.';
     sync();
   });
-  window.addEventListener('storage', sync);
-  window.addEventListener('priem-list-change', sync);
+  window.addEventListener('storage', () => queueMicrotask(sync));
+  window.addEventListener('priem-list-change', () => queueMicrotask(sync));
   window.addEventListener('pageshow', sync);
   sync();
 </script>

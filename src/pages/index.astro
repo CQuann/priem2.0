@@ -3,6 +3,8 @@ import Layout from '../layouts/Layout.astro';
 import ProgramList from '../components/ProgramList.astro';
 import { cities, landings, programs, referenceYear, subjects } from '../data/catalog';
 
+import { topics } from '../data/topics';
+
 const mainSubjectIds = ['math', 'rus', 'inf', 'phys'];
 const mainSubjects = mainSubjectIds.map(id => subjects.find(subject => subject.id === id)!);
 const otherSubjects = subjects.filter(subject => !mainSubjectIds.includes(subject.id));
@@ -26,6 +28,10 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
         <div class="city-filter"><span id="city-label">Города</span><details id="selection-city" class="city-picker"><summary id="city-summary">Все города</summary><div role="group" aria-labelledby="city-label">{cities.map(city => <label><input type="checkbox" name="city" value={city} /> {city}</label>)}</div></details></div>
         <div class="city-filter"><label for="selection-basis">Обучение</label><select id="selection-basis" name="basis"><option value="">Любое</option><option value="budget">Бюджет</option><option value="paid">Платное</option></select></div>
       </div>
+      <div class="form-grid extra-filters">
+        <div class="city-filter"><label for="selection-tag">Тематика</label><select name="tag" id="selection-tag"><option value="">Любая</option>{topics.map(topic => <option value={topic.id}>{topic.name}</option>)}</select></div>
+        <div class="city-filter"><label for="selection-sort">Сортировка</label><select name="sort" id="selection-sort"><option value="">По соответствию ЕГЭ</option><option value="score">По близости к моим баллам</option><option value="seats">По числу бюджетных мест</option><option value="price">По стоимости за год</option></select></div>
+      </div>
       <fieldset>
         <legend>Мои предметы ЕГЭ</legend>
         <div class="subject-grid">
@@ -39,6 +45,7 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
         </details>
         <p id="extra-names" class="field-help" hidden></p>
       </fieldset>
+      <fieldset class="search-score-fields ym-disable-keys ym-hide-content"><legend>Мои ожидаемые баллы (необязательно)</legend><div class="form-grid"><label class="city-filter">Сумма трёх ЕГЭ<input name="sum" type="number" min="0" max="300" step="1" inputmode="numeric" placeholder="Например, 250" autocomplete="off" /></label><label class="city-filter">Дополнительные баллы<input name="achievements" type="number" min="0" max="10" step="1" inputmode="numeric" placeholder="0" autocomplete="off" /></label></div><p class="field-help">Сравниваем только сопоставимые конкурсы без ДВИ за {referenceYear} год. Выбери три предмета. Минимумы и условия уточняй отдельно; прошлые баллы не гарантируют поступление.</p></fieldset>
       <div class="selection-bottom">
         <label class="dvi-toggle"><input name="dvi" type="checkbox" /> Включить программы с дополнительным экзаменом (ДВИ)</label>
         <div class="selection-actions">
@@ -88,12 +95,18 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
 <script>
   import { compareMatches, examPreview, matchChoice, searchTerms, type Choice, type SubjectMatch } from '../data/selection';
 
+  import { compareHistoricalScore, type SearchScore } from '../data/search-scores';
+
   const form = document.querySelector<HTMLFormElement>('#selection')!;
   const subjectFields = [...form.querySelectorAll<HTMLInputElement>('[name="exam"]')];
   const subjectNames = new Map(subjectFields.map(input => [input.value, input.dataset.name!]));
   const cityFields = [...form.querySelectorAll<HTMLInputElement>('[name="city"]')];
   const citySummary = document.getElementById('city-summary')!;
   const basis = form.querySelector<HTMLSelectElement>('[name="basis"]')!;
+  const tagFilter = form.querySelector<HTMLSelectElement>('[name="tag"]')!;
+  const sort = form.querySelector<HTMLSelectElement>('[name="sort"]')!;
+  const sum = form.querySelector<HTMLInputElement>('[name="sum"]')!;
+  const achievements = form.querySelector<HTMLInputElement>('[name="achievements"]')!;
   const query = form.querySelector<HTMLInputElement>('[name="q"]')!;
   const dvi = form.querySelector<HTMLInputElement>('[name="dvi"]')!;
   const extraCount = document.getElementById('extra-count')!;
@@ -124,12 +137,15 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
   const cards = [...exact.grid.querySelectorAll<HTMLElement>('[data-program]')].map(element => ({
     element,
     choices: JSON.parse(element.dataset.program!) as Choice[],
+    metrics: JSON.parse(element.dataset.metrics ?? '[]') as SearchScore[],
+    scoreNote: element.querySelector<HTMLElement>('[data-score-match]')!,
+    topics: (element.dataset.topics ?? '').split(' '),
     searchable: searchTerms(element.dataset.search ?? '').join(' '),
     tags: [...element.querySelectorAll<HTMLElement>('[data-basis-tag]')],
     note: element.querySelector<HTMLElement>('[data-match-note]')!,
     examPreview: element.querySelector<HTMLElement>('[data-exam-preview]'),
   }));
-  const filterKeys = ['exam', 'city', 'basis', 'q', 'dvi'];
+  const filterKeys = ['exam', 'city', 'basis', 'q', 'dvi', 'tag', 'sort'];
 
   function readUrl() {
     const params = new URLSearchParams(location.search);
@@ -140,6 +156,8 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
     basis.value = ['budget', 'paid'].includes(params.get('basis') ?? '') ? params.get('basis')! : '';
     query.value = params.get('q') ?? history.state?.catalogQuery ?? '';
     dvi.checked = params.get('dvi') === '1';
+    tagFilter.value = [...tagFilter.options].some(option => option.value === params.get('tag')) ? params.get('tag')! : '';
+    sort.value = [...sort.options].some(option => option.value === params.get('sort')) ? params.get('sort')! : '';
   }
 
   function writeUrl(chosen: Set<string>) {
@@ -149,6 +167,8 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
     for (const field of cityFields) if (field.checked) url.searchParams.append('city', field.value);
     if (basis.value) url.searchParams.set('basis', basis.value);
     if (dvi.checked) url.searchParams.set('dvi', '1');
+    if (tagFilter.value) url.searchParams.set('tag', tagFilter.value);
+    if (sort.value) url.searchParams.set('sort', sort.value);
     if (url.href !== location.href || query.value !== history.state?.catalogQuery) {
       history.replaceState({ ...history.state, catalogQuery: query.value }, '', url.href);
     }
@@ -189,10 +209,15 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
     const incomplete: { element: HTMLElement; match: SubjectMatch }[] = [];
     const alternatives: typeof incomplete = [];
     let hasDviSuggestions = false;
+    const rankings = new Map<HTMLElement, number | null>();
+    const validSum = sum.value !== '' && sum.validity.valid && achievements.validity.valid;
+    const mySum = validSum ? sum.valueAsNumber : NaN;
+    const extra = achievements.value === '' ? 0 : achievements.valueAsNumber;
 
     for (const card of cards) {
       card.element.hidden = true;
       if ((selectedCities.length && !selectedCities.includes(card.element.dataset.city ?? ''))
+        || (tagFilter.value && !card.topics.includes(tagFilter.value))
         || !terms.every(term => card.searchable.includes(term))) continue;
 
       const options = card.choices.flatMap(choice => {
@@ -209,6 +234,19 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
       if (!best) continue;
       const relevant = options.filter(option => compareMatches(best, option) === 0
         && option.missing.every(subject => best.missing.includes(subject)));
+      const relevantMetrics = card.metrics.filter(metric => relevant.some(option => option.choice.basis === metric.basis));
+      const comparable = relevantMetrics.flatMap(metric => {
+        const matched = relevant.some(option => option.choice.basis === metric.basis && option.kind === 'exact' && option.required.length === 3 && chosen.size === 3);
+        const diff = matched && validSum ? compareHistoricalScore(metric, 3, mySum, extra) : null;
+        return diff === null ? [] : [{ metric, diff }];
+      });
+      card.scoreNote.hidden = !validSum;
+      card.scoreNote.textContent = comparable.length ? comparable.map(({metric, diff}) => (metric.basis === 'budget' ? 'Бюджет: ' : 'Платное: ') + (diff >= 0 ? '+' : '−') + Math.abs(diff) + ' к проходному').join(' · ') : 'Нет сопоставимого балла';
+      card.scoreNote.dataset.state = comparable.length && comparable.every(item => item.diff >= 0) ? 'above' : 'neutral';
+      const budget = relevantMetrics.find(metric => metric.basis === 'budget');
+      const paid = relevantMetrics.find(metric => metric.basis === 'paid');
+      const preferred = comparable.find(item => item.metric.basis === 'budget') ?? comparable[0];
+      rankings.set(card.element, sort.value === 'seats' ? (budget?.seats == null ? null : -budget.seats) : sort.value === 'price' ? paid?.price ?? null : sort.value === 'score' && preferred ? Math.abs(preferred.diff) : null);
       for (const tag of card.tags) {
         tag.hidden = !relevant.some(option => option.choice.basis === tag.dataset.basisTag);
       }
@@ -254,7 +292,9 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
       else alternatives.push({ element: card.element, match: best });
     }
 
-    const rankedCards = (items: typeof incomplete) => items.sort((a, b) => compareMatches(a.match, b.match)).map(item => item.element);
+    const byRank = (a: HTMLElement, b: HTMLElement) => (rankings.get(a) ?? Infinity) - (rankings.get(b) ?? Infinity) || 0;
+    if (sort.value) exactCards.sort(byRank);
+    const rankedCards = (items: typeof incomplete) => items.sort((a, b) => compareMatches(a.match, b.match) || (sort.value ? byRank(a.element, b.element) : 0)).map(item => item.element);
     const possibleCards = rankedCards(incomplete);
     const alternativeCards = exactCards.length === 0 ? rankedCards(alternatives) : [];
     setGroup(exact, exactCards);
@@ -280,11 +320,14 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
 
   form.addEventListener('change', event => {
     // The search input is already handled live. Its blur must not move cards before a link click.
-    if (event.target !== query) updateResults();
+    if (![query, sum, achievements].includes(event.target as HTMLInputElement)) updateResults();
   });
   query.addEventListener('input', () => updateResults());
+  sum.addEventListener('input', () => updateResults());
+  achievements.addEventListener('input', () => updateResults());
   form.addEventListener('submit', event => {
     event.preventDefault();
+    if (!sum.validity.valid || !achievements.validity.valid) return;
     updateResults();
     catalogTitle.focus();
     catalogTitle.scrollIntoView({ block: 'start' });
@@ -296,7 +339,7 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
     for (const field of cityFields) field.checked = false;
     dvi.checked = false;
     form.querySelectorAll('details').forEach(details => details.open = false);
-    basis.value = query.value = '';
+    basis.value = query.value = tagFilter.value = sort.value = sum.value = achievements.value = '';
     updateResults();
     if (fromEmpty) query.focus();
   });

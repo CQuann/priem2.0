@@ -1,4 +1,5 @@
 ---
+import { programTopics } from '../../../data/topics';
 import Layout from '../../../layouts/Layout.astro';
 import Breadcrumbs from '../../../components/Breadcrumbs.astro';
 import ExamRequirements from '../../../components/ExamRequirements.astro';
@@ -64,6 +65,7 @@ const programSchema = summary || description ? {
     <h1>{program.name}</h1>
     <p>{program.code} · {program.level} · Очная форма{duration ? ' · ' + durationFormat.format(duration) : ''}</p>
     {summary && <p class="program-summary">{summary}</p>}
+    <div class="program-topics">{programTopics(program).map(topic => <a href={topic.route}>{topic.name}</a>)}</div>
     <div class="program-actions">
       <a class="button primary" href="#comparison" data-jump-score hidden>Проверить баллы</a>
       <button type="button" class="favorite-toggle" data-favorite={program.route} aria-label={'Избранное — ' + program.name} hidden></button>
