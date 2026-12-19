@@ -66,7 +66,8 @@ const programSchema = summary || description ? {
     {summary && <p class="program-summary">{summary}</p>}
     <div class="program-actions">
       <a class="button primary" href="#comparison" data-jump-score hidden>Проверить баллы</a>
-      <button type="button" class="compare-toggle" data-compare={program.route} hidden></button>
+      <button type="button" class="favorite-toggle" data-favorite={program.route} aria-label={'Избранное — ' + program.name} hidden></button>
+            <button type="button" class="compare-toggle" data-compare={program.route} hidden></button>
       {programUrl && <a class="button secondary" href={programUrl} target="_blank" rel="noopener noreferrer" data-analytics-goal="university_outbound">Программа на сайте вуза</a>}
       {admissionsUrl && admissionsUrl !== programUrl && <a class={programUrl ? 'admissions-link' : 'button secondary'} href={admissionsUrl} target="_blank" rel="noopener noreferrer" data-analytics-goal="university_outbound">Приёмная комиссия</a>}
     </div>

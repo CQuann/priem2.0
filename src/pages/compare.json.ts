@@ -17,7 +17,7 @@ function entry(program: typeof programs[number]) {
     return (subjects || 'Уточни в вузе') + (!item.dvi ? ' · ДВИ уточняется' : item.dvi.required ? ' + ДВИ' : '');
   });
   return {
-    route: program.route, university: program.university.short_name, name: program.name,
+    id: program.id, route: program.route, university: program.university.short_name, name: program.name,
     rows: [
       program.city + ' · ' + program.code,
       program.level + (duration ? ' · ' + years.format(duration) : ''),

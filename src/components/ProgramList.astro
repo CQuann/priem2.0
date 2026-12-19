@@ -19,7 +19,7 @@ const { items = programs, filterable = false, selectedSubjects }: { items?: Prog
     const preview = examPreview(choices);
     const searchText = [program.name, confirmed(program.record.official_name), program.code, program.university.full_name, program.university.short_name, program.university.source_short_name, program.city].join(' ');
     return (
-      <article class="result panel" data-program={filterable ? JSON.stringify(choices) : undefined}
+      <article class="result panel" data-program-route={program.route} data-program={filterable ? JSON.stringify(choices) : undefined}
         data-city={filterable ? program.city : undefined} data-search={filterable ? searchText : undefined}>
         <header class="result-top">
           <p class="result-university">{program.university.short_name} <span>· {program.city}</span></p>
@@ -53,6 +53,7 @@ const { items = programs, filterable = false, selectedSubjects }: { items?: Prog
             {budget.current.scope === 'direction' ? 'Общий конкурс по направлению' : 'Общий конкурс по группе направлений'}
           </span>}
           <div class="card-end">
+            <button type="button" class="favorite-toggle" data-favorite={program.route} aria-label={'Избранное — ' + program.name} hidden></button>
             <button type="button" class="compare-toggle" data-compare={program.route} aria-label={'Сравнить — ' + program.university.short_name + ', ' + program.name} hidden></button>
             <span>О программе</span>
           </div>

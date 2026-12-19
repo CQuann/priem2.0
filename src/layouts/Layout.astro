@@ -54,6 +54,8 @@ const website = canonical && pathname === '/' ? {
           <a href="/#selection" aria-current={pathname === '/' ? 'page' : undefined}>Подбор по ЕГЭ</a>
           <a href="/vuz/" aria-current={pathname.startsWith('/vuz/') ? 'true' : undefined}>Вузы</a>
           <a href="/calendar/" aria-current={pathname === '/calendar/' ? 'page' : undefined}>Календарь</a>
+          <a href="/favorites/" aria-current={pathname === '/favorites/' ? 'page' : undefined}>Избранное</a>
+          <a href="/compare/" data-compare-nav aria-current={pathname === '/compare/' ? 'page' : undefined}>Сравнение</a>
         </nav>
       </div>
     </header>

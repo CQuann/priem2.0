@@ -296,3 +296,7 @@ summary { color: var(--blue-dark); font-weight: 680; }
 .catalog-counts { margin: .65rem 0 0; display: flex; flex-wrap: wrap; gap: .45rem 1.15rem; }
 .catalog-counts div { display: flex; align-items: center; gap: .55rem; }
 .catalog-counts dd { margin: 0; padding: .08rem .55rem; font-weight: 700; color: var(--blue-dark); background: #e3edff; border-radius: .45rem; }
+
+/* Shared saved-program actions: above the stretched card link. */
+.favorite-toggle { position: relative; z-index: 1; background: var(--white); color: var(--blue-dark); border: 1px solid #bdd0eb; border-radius: .65rem; min-height: 42px; min-width: 42px; font-size: 1.3rem; padding: .3rem .6rem; line-height: 1; }
+.favorite-toggle:hover, .favorite-toggle[aria-pressed=true] { background: var(--blue-soft); border-color: #80a7df; }
