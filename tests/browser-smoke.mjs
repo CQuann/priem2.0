@@ -1,0 +1,141 @@
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { readFile, mkdir } from 'node:fs/promises';
+import { extname, resolve, sep } from 'node:path';
+import { chromium } from 'playwright-core';
+
+const dist = resolve('dist');
+const types = {'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.ico':'image/x-icon'};
+const server = createServer(async (req,res) => {
+  try {
+    let path = decodeURIComponent(new URL(req.url,'http://localhost').pathname);
+    if (path.endsWith('/')) path += 'index.html';
+    const file = resolve(dist,'.'+path);
+    if (!file.startsWith(dist+sep)) throw Error('Invalid path');
+    const data = await readFile(file);
+    res.writeHead(200,{'Content-Type':types[extname(file)] ?? 'application/octet-stream'}); res.end(data);
+  } catch { res.writeHead(404); res.end('Not found'); }
+});
+await new Promise(resolve => server.listen(0,'127.0.0.1',resolve));
+const origin = 'http://127.0.0.1:'+server.address().port;
+await mkdir('test-results',{recursive:true});
+let browser;
+const errors = [];
+let last;
+try {
+  browser = await chromium.launch({ executablePath:process.env.CHROME_BIN || undefined, headless:true,args:['--no-sandbox'] });
+  const context = await browser.newContext({viewport:{width:1440,height:900}});
+  await context.route('**/*',route => route.request().url().startsWith(origin) ? route.continue() : route.abort());
+  function watch(page) { page.on('pageerror',error => errors.push(error.message)); last=page; return page; }
+  async function go(context,path) { const page=watch(await context.newPage()); await page.goto(origin+path); return page; }
+  async function wait(fn, message) { for(let i=0;i<60;i++){if(await fn())return; await new Promise(resolve=>setTimeout(resolve,100));} throw Error(message); }
+  async function fits(page,width,name) {
+    await page.setViewportSize({width,height:900});
+    await page.waitForTimeout(100);
+    const sizes=await page.evaluate(()=>({body:document.documentElement.scrollWidth,viewport:innerWidth}));
+    assert.ok(sizes.body<=sizes.viewport+2,name+' overflow '+JSON.stringify(sizes));
+    await page.screenshot({path:'test-results/'+name+'-'+width+'.png',fullPage:false});
+  }
+  const main=await go(context,'/');
+  await main.locator('#selection input[value=rus]').waitFor();
+  assert.ok(await main.locator('#selection input[value=rus]').isChecked());
+  assert.ok(await main.locator('#selection input[value=rus]').isDisabled());
+  await main.locator('#selection input[value=math]').check();
+  await main.locator('#selection input[value=inf]').check();
+  await main.locator('#selection-city summary').click();
+  await main.locator('[name=city][value="Москва"]').check();
+  await main.locator('[name=city][value="Санкт-Петербург"]').check();
+  await main.locator('#selection-city summary').click();
+  assert.deepEqual(new URL(main.url()).searchParams.getAll('city'),['Москва','Санкт-Петербург']);
+  const exact=main.locator('#exact-group .result:not([hidden])');
+  assert.ok(await exact.count()>0,'No exact matches');
+  assert.ok(await exact.evaluateAll(cards=>cards.every(card=>['Москва','Санкт-Петербург'].includes(card.dataset.city))));
+  const initial=await exact.count();
+  const more=main.locator('#show-more');
+  if(await more.isVisible()){
+    await more.scrollIntoViewIfNeeded();
+    await wait(async()=>await exact.count()>initial,'Automatic pagination did not expand');
+  }
+  await main.locator('#selection-sum').fill('250');
+  await main.locator('#selection-achievements').fill('5');
+  await main.locator('#selection-sort').selectOption('score');
+  const comparable=await main.locator('[data-score-match]:not([hidden])').evaluateAll(nodes=>nodes.filter(node=>node.closest('article:not([hidden])')&&node.textContent.includes('к проходному')).length);
+  assert.ok(comparable>0,'Expected comparable historical scores for this test selection');
+  assert.ok(!new URL(main.url()).searchParams.has('sum'));
+  assert.ok(!new URL(main.url()).searchParams.has('achievements'));
+  await main.locator('#selection-above').check();
+  assert.ok(await main.locator('#exact-group .result:not([hidden])').evaluateAll(cards=>cards.every(card=>card.querySelector('[data-score-match]')?.textContent.includes('к проходному'))));
+  await main.locator('#selection-above').uncheck();
+  await main.locator('#selection-tag').selectOption({index:1});
+  assert.ok(await main.locator('#exact-group .result:not([hidden])').evaluateAll(cards=>cards.every(card=>card.dataset.topics.split(' ').includes(document.querySelector('#selection-tag').value))));
+  await main.locator('#selection-tag').selectOption('');
+  await main.locator('#selection-sort').selectOption('');
+  const card=exact.first();
+  const route=await card.getAttribute('data-program-route');
+  const detail=watch(await Promise.all([context.waitForEvent('page'),card.locator('h3 a').click()]).then(result=>result[0]));
+  await detail.waitForLoadState();
+  assert.equal(new URL(detail.url()).pathname,route);
+  await detail.locator('[data-favorite]').click();
+  await wait(async()=>await card.locator('[data-favorite]').getAttribute('aria-pressed')==='true','Favorite not synchronized between tabs');
+  await detail.locator('[data-compare]').click();
+  await wait(async()=>await card.locator('[data-compare]').getAttribute('aria-pressed')==='true','Comparison not synchronized');
+  const favorites=await go(context,'/favorites/');
+  await favorites.locator('#favorites-list .result').waitFor();
+  assert.equal(await favorites.locator('#favorites-list .result').count(),1);
+  assert.equal(await favorites.locator('[data-favorite]').getAttribute('aria-pressed'),'true');
+  await favorites.locator('[data-favorite]').click();
+  await wait(async()=>await favorites.locator('#favorites-empty').isVisible(),'Favorite deletion did not update');
+  await wait(async()=>await detail.locator('[data-favorite]').getAttribute('aria-pressed')==='false','Favorite deletion not synchronized');
+  const second=exact.nth(1);
+  await second.locator('[data-compare]').click();
+  const compare=await go(context,'/compare/');
+  await compare.locator('#compare-table table').waitFor();
+  assert.equal(await compare.locator('#compare-table thead th').count(),3);
+  await compare.locator('#differences').check();
+  assert.equal(await compare.locator('#compare-table tbody tr:not(.different)').count(),0);
+  await compare.locator('#differences').uncheck();
+  await compare.bringToFront();
+  await context.grantPermissions(['clipboard-read','clipboard-write'],{origin});
+  await compare.locator('#share').click();
+  await wait(async()=>await compare.locator('#compare-status').textContent()==='Ссылка скопирована.'||await compare.locator('#compare-status input').count()>0,'Share link not generated');
+  const shareUrl=await compare.locator('#compare-status input').count()?await compare.locator('#compare-status input').inputValue():await compare.evaluate(()=>navigator.clipboard.readText());
+  assert.equal(new URLSearchParams(new URL(shareUrl).hash.slice(1)).getAll('p').length,2);
+  const other=await browser.newContext({viewport:{width:390,height:844}});
+  await other.route('**/*',route=>route.request().url().startsWith(origin)?route.continue():route.abort());
+  const shared=watch(await other.newPage());await shared.goto(shareUrl);
+  await shared.locator('#compare-table table').waitFor();
+  assert.equal(await shared.locator('#compare-table thead th').count(),3);
+  const entries=await main.evaluate(async()=>await (await fetch('/compare.json')).json());
+  assert.ok(entries.length>25);
+  await main.evaluate(routes=>localStorage.setItem('priem-comparison-v1',JSON.stringify(routes)),entries.slice(0,25).map(entry=>entry.route));
+  await compare.reload(); await compare.locator('#compare-table table').waitFor();
+  assert.equal(await compare.locator('#compare-table thead th').count(),26);
+  const extraCard=await go(context,entries[25].route);
+  await extraCard.locator('[data-compare]').click();
+  assert.equal(await extraCard.evaluate(()=>JSON.parse(localStorage.getItem('priem-comparison-v1')).length),25);
+  assert.match(await extraCard.locator('.list-message').textContent(),/Убери программу/);
+  const about=await go(context,'/about/');
+  await about.locator('#start-selection input[value=math]').check();
+  await about.locator('#start-selection input[value=inf]').check();
+  await about.locator('#start-selection details summary').click();
+  await about.locator('#start-selection input[value="Москва"]').check();
+  await about.locator('#start-selection button[type=submit]').click();
+  await about.waitForURL(/exam=/);
+  assert.ok(new URL(about.url()).searchParams.getAll('exam').includes('inf'));
+  assert.equal(new URL(about.url()).searchParams.get('city'),'Москва');
+  const calendar=await go(context,'/calendar/#campus-hse-moscow');
+  assert.equal(await calendar.locator('#campus').inputValue(),'campus-hse-moscow');
+  assert.ok(await calendar.locator('.timeline').isVisible());
+  const aboutPage=await go(context,'/about/');
+  for (const [page,name] of [[main,'catalog'],[detail,'program'],[compare,'compare'],[favorites,'favorites'],[calendar,'calendar'],[aboutPage,'about']]){
+    for (const width of [1440,390,320]) await fits(page,width,name);
+  }
+  assert.deepEqual(errors,[],'Browser page errors');
+  console.log('Browser smoke OK: cities, Russian default, pagination, scores ('+comparable+' visible comparable), tags, new tab, favorites, comparison 25, share link, landing, calendar, mobile widths');
+} catch(error) {
+  if(last) await last.screenshot({path:'test-results/failure.png'}).catch(()=>{});
+  throw error;
+} finally {
+  if(browser) await browser.close();
+  await new Promise(resolve=>server.close(resolve));
+}
