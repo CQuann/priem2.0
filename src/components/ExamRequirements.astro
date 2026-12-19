@@ -1,6 +1,5 @@
 ---
 import { basisNames, confirmed, sourceLinks, subjectName, type Program } from '../data/catalog';
-import { subjectComparator } from '../data/selection';
 import Sources from './Sources.astro';
 
 interface Props { admissions: Program['admissions'] }
@@ -9,10 +8,6 @@ const first = admissions[0];
 const shared = admissions.length > 1;
 const sets = first.combinations ?? [];
 const minima = admissions.map(item => confirmed(item.current.requirements?.min_scores));
-const subjects = [...new Set(sets.flat().concat(minima.flatMap(values => Object.keys(values ?? {}))))]
-  .filter(id => id !== 'dvi').sort(subjectComparator(sets));
-const same = shared && minima.every(values => values && subjects.every(id => values[id] === minima[0]?.[id]));
-const columns = same ? admissions.slice(0, 1) : admissions;
 const sources = sourceLinks(admissions.flatMap(({ current: { requirements: r } }) => [r?.exam_combinations, r?.min_scores, r?.dvi]));
 const notes = admissions.map(({ dvi }, i) => {
   if (!dvi) return 'Уточни в вузе, нужен ли дополнительный экзамен.';
@@ -29,35 +24,21 @@ const notes = admissions.map(({ dvi }, i) => {
     {notes.every(note => note === notes[0])
       ? notes[0] && <p class="dvi-note">{notes[0]}</p>
       : notes.map((note, i) => note && <p class="dvi-note">{basisNames[admissions[i].basis]} · {note}</p>)}
+    {minima.some(values => values && Object.keys(values).length) && <details class="minimum-details"><summary>Минимальные баллы для допуска</summary>{admissions.map((item, index) => minima[index] && <div><strong>{basisNames[item.basis]}</strong><p>{Object.entries(minima[index]!).map(([id,value]) => subjectName(id) + ': ' + value).join(' · ')}</p></div>)}<p class="meta">Это порог участия в конкурсе, а не проходной балл.</p></details>}
     <Sources links={sources} />
   </div>
-  <div>
-    <h3>Минимальные баллы для участия</h3>
-    {minima.some(Boolean) ? <table>
-      <thead><tr><th>Предмет</th>{columns.map(item => <th>{same ? 'Оба конкурса' : basisNames[item.basis]}</th>)}</tr></thead>
-      <tbody>{subjects.map(id => <tr>
-        <th scope="row">{subjectName(id)}</th>
-        {columns.map((_, i) => <td>{minima[i]?.[id] ?? '—'}</td>)}
-      </tr>)}</tbody>
-    </table> : <p>Минимумы уточняй в вузе.</p>}
-    {minima.some(Boolean) && subjects.some(id => minima.some(values => values?.[id] == null)) && <p>Прочерк — нет данных.</p>}
-  </div>
+
 </div>
 
 <style>
   .requirements { display: grid; gap: 1rem 2rem; }
-  .shared { padding: clamp(1rem, 2vw, 1.5rem); margin-top: 1rem; grid-template-columns: 1.25fr 1fr; }
+  .shared { padding: clamp(1rem, 2vw, 1.5rem); margin-top: 1rem; grid-template-columns: minmax(0,1fr); }
   h3 { font-size: 1.08rem; margin-bottom: .65rem; }
   .exam-summary { margin: 0; }
   .exam-summary li { font-size: 1.03rem; font-weight: 500; }
   .dvi-note { margin: .65rem 0; font-weight: 650; }
-  table { width: 100%; border-collapse: collapse; line-height: 1.35; }
-  th, td { padding: .35rem .15rem; text-align: center; }
-  th { font-weight: 450; text-align: left; }
-  thead th { font-size: .9375rem; color: var(--muted); }
-  thead th + th { text-align: center; }
-  tbody tr { border-top: 1px solid var(--line); }
-  td { font-weight: 700; font-variant-numeric: tabular-nums; }
-  @media(max-width: 860px) { .shared { grid-template-columns: minmax(0, 1fr); } }
-  @media(max-width: 390px) { table { font-size: .925rem; } thead th { font-size: .875rem; } }
+  .minimum-details { margin-top:.65rem; }
+  .minimum-details summary { min-height:40px; align-content:center; }
+  .minimum-details div { margin:.4rem 0; }
+  .minimum-details p { overflow-wrap:anywhere; }
 </style>

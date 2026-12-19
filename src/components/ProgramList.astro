@@ -1,6 +1,16 @@
 ---
 import { basisNames, confirmed, number, priceText, programChoices, programs, referenceYear, scoreScale, scoreText, subjectName, type Program } from '../data/catalog';
-import { examPreview } from '../data/selection';
+import { examPreview, universitySearchAliases } from '../data/selection';
+import { programTopics } from '../data/topics';
+import { scoreDviFlag, type SearchScore } from '../data/search-scores';
+
+function annualCost(price: Program['admissions'][number]['price']) {
+  const value = confirmed(price);
+  if (!price?.period || value === null) return null;
+  if (price.unit === 'RUB/семестр') return value * 2;
+  return ['RUB/год', 'RUB/year'].includes(price.unit ?? '') ? value : null;
+}
+
 
 const { items = programs, filterable = false, selectedSubjects }: { items?: Program[]; filterable?: boolean; selectedSubjects?: string[] } = Astro.props;
 ---
@@ -17,15 +27,27 @@ const { items = programs, filterable = false, selectedSubjects }: { items?: Prog
     const shared = budget && ['direction', 'enlarged_group'].includes(budget.current.scope);
     const price = priceText(paid?.price);
     const preview = examPreview(choices);
-    const searchText = [program.name, confirmed(program.record.official_name), program.code, program.university.full_name, program.university.short_name, program.university.source_short_name, program.city].join(' ');
+    const topics = programTopics(program);
+    const metrics: SearchScore[] = filterable ? admissions.map(item => {
+      const dvi = item.dvi?.required ?? null;
+      const scale = scoreScale(item.score);
+      const includesId = item.score?.includes_id ?? null;
+      return {
+        basis: item.basis, scale, dvi, includesId,
+        score: item.current.cohort === 'general_ege' ? confirmed(item.score) : null,
+        includesDvi: scoreDviFlag(item.score?.includes_dvi, dvi, item.combinations, scale, includesId),
+        seats: confirmed(item.current.places?.kcp_total), price: annualCost(item.price),
+      };
+    }) : [];
+    const searchText = [program.name, confirmed(program.record.official_name), program.code, program.university.full_name, program.university.short_name, program.university.source_short_name, program.city, ...topics.map(topic => topic.name), universitySearchAliases(program.university.slug)].join(' ');
     return (
-      <article class="result panel" data-program={filterable ? JSON.stringify(choices) : undefined}
-        data-city={filterable ? program.city : undefined} data-search={filterable ? searchText : undefined}>
+      <article class="result panel" data-program-route={program.route} data-program={filterable ? JSON.stringify(choices) : undefined}
+        data-topics={filterable ? topics.map(topic => topic.id).join(' ') : undefined} data-metrics={filterable ? JSON.stringify(metrics) : undefined} data-code={filterable ? program.code : undefined} data-city={filterable ? program.city : undefined} data-search={filterable ? searchText : undefined}>
         <header class="result-top">
           <p class="result-university">{program.university.short_name} <span>· {program.city}</span></p>
           <p>{program.code} · {referenceYear}</p>
         </header>
-        <h3 class="result-title"><a href={program.route}>{program.name}</a></h3>
+        <h3 class="result-title"><a href={program.route} target="_blank" rel="noopener">{program.name}</a></h3>
         <ul class="result-bases" aria-label="Варианты поступления">
           <li>{program.level}</li>
           {admissions.map(item => <li data-basis-tag={filterable ? item.basis : undefined}>{basisNames[item.basis]}{item.dvi?.required ? ' · ДВИ' : !item.dvi ? ' · ДВИ уточняется' : ''}</li>)}
@@ -37,22 +59,25 @@ const { items = programs, filterable = false, selectedSubjects }: { items?: Prog
           </div>)}
         </div>
         {filterable && <p class="match-note" data-match-note hidden></p>}
+        <p class="result-topic-text">{topics.slice(0, 3).map(topic => topic.name).join(' · ')}</p>
+        {filterable && <p class="score-match" data-score-match hidden></p>}
         <div class="result-bottom">
           <dl class="result-facts">
-            {score !== null && <div data-basis-tag={filterable ? 'budget' : undefined}>
-              <dt>Проходной на бюджет</dt><dd>{scoreText(score, scale)}</dd>
+            {budget && <div data-basis-tag={filterable ? 'budget' : undefined}>
+              <dt>Проходной на бюджет</dt><dd>{score === null ? 'Нет данных' : scoreText(score, scale)}</dd>
             </div>}
             {seats !== null ? <div data-basis-tag={filterable ? 'budget' : undefined}>
               <dt>Бюджетные места</dt><dd>{number.format(seats)} <span>с квотами</span></dd>
-            </div> : openSeats !== null && <div data-basis-tag={filterable ? 'budget' : undefined}>
+            </div> : openSeats !== null ? <div data-basis-tag={filterable ? 'budget' : undefined}>
               <dt>Места основного конкурса</dt><dd>{number.format(openSeats)}</dd>
-            </div>}
-            {price && <div data-basis-tag={filterable ? 'paid' : undefined}><dt>Стоимость</dt><dd>{price}</dd></div>}
+            </div> : budget && <div data-basis-tag={filterable ? 'budget' : undefined}><dt>Бюджетные места</dt><dd>Нет данных</dd></div>}
+            {paid && <div data-basis-tag={filterable ? 'paid' : undefined}><dt>Стоимость</dt><dd>{price ?? 'Нет данных'}</dd></div>}
           </dl>
           {shared && <span class="competition-note" data-basis-tag={filterable ? 'budget' : undefined}>
             {budget.current.scope === 'direction' ? 'Общий конкурс по направлению' : 'Общий конкурс по группе направлений'}
           </span>}
           <div class="card-end">
+            <button type="button" class="favorite-toggle" data-favorite={program.route} aria-label={'Избранное — ' + program.name} hidden></button>
             <button type="button" class="compare-toggle" data-compare={program.route} aria-label={'Сравнить — ' + program.university.short_name + ', ' + program.name} hidden></button>
             <span>О программе</span>
           </div>

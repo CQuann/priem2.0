@@ -21,14 +21,22 @@
 | Область | Где смотреть |
 | --- | --- |
 | Главная, подбор, фильтры, состояние интерфейса | [src/pages/index.astro](../../src/pages/index.astro), [src/data/selection.ts](../../src/data/selection.ts) |
-| Сравнение программ | [ComparePrograms.astro](../../src/components/ComparePrograms.astro) и [compare.json.ts](../../src/pages/compare.json.ts) формируют список во вкладке и сводку из опубликованных программ |
-| Личные даты и экспорт календаря | [calendar.astro](../../src/pages/calendar.astro), [calendar-export.ts](../../src/data/calendar-export.ts) |
+| Сравнение программ | [ComparePrograms.astro](../../src/components/ComparePrograms.astro) и [compare.json.ts](../../src/pages/compare.json.ts) формируют локальный список и сводку из опубликованных программ |
+| Календарь кампании и вузов | [calendar.astro](../../src/pages/calendar.astro), [admissions-calendar.ts](../../src/data/admissions-calendar.ts) |
 | Условия общежитий | Краткие формулировки в [housing.ts](../../src/data/housing.ts) сверять при изменении campus.dormitory и подтверждающих источников |
 | Вузы, карточки, условия и история | [src/pages/vuz](../../src/pages/vuz), [src/components](../../src/components) |
 | Данные каталога и их чтение | [catalog.json](../../src/data/catalog.json), [catalog.ts](../../src/data/catalog.ts), [landing-pages.json](../../src/data/landing-pages.json) |
 | Маршруты, индексация и продакшен-адрес | [src/pages](../../src/pages), [site.ts](../../src/data/site.ts), [public/.htaccess](../../public/.htaccess) |
 | CI и выкладка | [GitHub Actions](../../.github/workflows/ci.yml), [README репозитория](../../README.md) |
 
-Сайт собирается в статические файлы с Astro и Node.js 22. Продакшен размещён на SprintHost. Регистрация домена ведётся через NIC.RU. Сборка для основного домена получает `PUBLIC_SITE_URL` и генерирует sitemap. Локальная сборка без этой переменной закрыта от индексации.
+Сайт собирается в статические файлы с Astro 7 и Node.js от 22.23.4. Продакшен размещён на SprintHost. Регистрация домена ведётся через NIC.RU. Сборка для основного домена получает `PUBLIC_SITE_URL` и генерирует sitemap. Локальная сборка без этой переменной закрыта от индексации.
 
-[Первоначальное задание на сбор MVP](../../PROMPT-admissions-data-mvp.md) остаётся исторической справкой. Текущие пути, контракты, объём и приоритеты сверяй по коду и рабочим документам выше.
+Страница проекта находится на `/about/`. Избранное и сравнение используют [saved-programs.ts](../../src/data/saved-programs.ts). Тематики определены в [topics.ts](../../src/data/topics.ts). Пакет новых данных сверяй с [правилами каталога](DATA.md).
+
+## Как добавить статью
+
+После согласования текста, авторства, иллюстраций и права на публикацию добавь один файл `src/articles/<slug>.json`. Короткий адрес `/articles/<slug>/` должен оставаться постоянным. Имя файла совпадает с полем slug. Черновики в папку не помещать.
+
+- Обязательные поля `slug`, `category`, `title`, `subtitle`, `author` (имя автора), `publishedAt` в формате ГГГГ-ММ-ДД и `sections`. У каждого раздела есть заголовок `heading` и массив строк `paragraphs`. Можно добавить список `bullets`.
+- Необязательные поля включают дату правки `updatedAt`, массив источников `sources` из пар `name` и `href` с HTTPS. Для обложки и иллюстраций разделов подходит `image` с полями `src`, `alt`, `width`, `height`. Файлы хранятся в `public/articles-media/`, путь начинается с `/articles-media/`.
+- [Описание формата](../../src/data/articles.ts) и [пример для тестов](../../tests/article-preview.mjs). На первой публикации автоматически включаются навигация, индексация и sitemap. На странице списка шесть материалов. Проверь сборку и кнопки по [README](../../README.md).

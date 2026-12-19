@@ -23,16 +23,38 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
+      - run: node tests/validate-catalog.mjs
+      - run: node --experimental-strip-types --test tests/*.test.mjs
       - run: npm run build
       - name: Check SprintHost files
         run: |
           set -e
           test -s dist/index.html
           test -s dist/privacy/index.html
+          test -s dist/about/index.html
+          test -s dist/compare/index.html
+          test -s dist/favorites/index.html
+          test -s dist/calendar/index.html
+          test -s dist/compare.json
+          node tests/check-built.mjs
           test -s dist/404.html
           test -s dist/robots.txt
           test -s dist/sitemap.xml
           test -s dist/.htaccess
+      - name: Browser smoke tests (PR only)
+        if: github.event_name == 'pull_request'
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright-core@1.56.1
+          export CHROME_BIN="$(command -v google-chrome || command -v chromium || true)"
+          if [[ -z "$CHROME_BIN" ]]; then npx playwright-core install chromium; fi
+          node tests/browser-smoke.mjs
+      - name: Upload browser screenshots
+        if: github.event_name == 'pull_request' && always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: mvp-browser-smoke
+          path: test-results/
+          if-no-files-found: ignore
       - name: Upload SprintHost ZIP
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: actions/upload-artifact@v7

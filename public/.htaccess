@@ -16,5 +16,25 @@ ErrorDocument 404 /404.html
 
   RewriteCond %{HTTP_HOST} ^edu-traektoria\.online$ [NC]
   RewriteCond %{THE_REQUEST} "\s/+[^?\s]*index\.html(?:[?\s])"
-  RewriteRule ^(.*/)?index\.html$ /$1 [R=301,L,NE]
+  RewriteRule ^(.*/)?index\.html$ https://edu-traektoria.online/$1 [R=301,L,NE]
+
+  # Canonical HTTPS slash before mod_dir issues its own relative redirect.
+  RewriteCond %{HTTP_HOST} ^edu-traektoria\.online$ [NC]
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteCond %{REQUEST_URI} !/$
+  RewriteRule ^(.+)$ https://edu-traektoria.online/$1/ [R=301,L,NE]
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Strict-Transport-Security "max-age=86400" "expr=%{HTTPS} == 'on' || req('X-Forwarded-Proto') == 'https'"
+  <FilesMatch "\.(html|xml|json)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>
+
+<IfModule mod_deflate.c>
+  <IfModule mod_filter.c>
+    AddOutputFilterByType DEFLATE text/html text/css application/javascript text/javascript application/json application/xml image/svg+xml
+  </IfModule>
 </IfModule>

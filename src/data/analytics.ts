@@ -15,6 +15,15 @@ export function setupAnalytics() {
   const browser = window as Window & { ym?: Metrika };
   let active = false;
   const recorded = new Set<Goal>();
+  let searchTimer: number | undefined;
+  let lastResult: { empty: boolean; comparable: boolean } | null = null;
+  function clearAnalyticsCookies() {
+    const names = document.cookie.split(';').map(part => part.trim().split('=')[0]).filter(name => /^_ym(?:_|$)/.test(name));
+    const domains = ['', location.hostname, '.' + location.hostname];
+    const paths = ['/', ...location.pathname.split('/').filter(Boolean).map((_, i, parts) => '/' + parts.slice(0, i + 1).join('/'))];
+    for (const name of names) for (const domain of domains) for (const path of paths) document.cookie = name + '=; Max-Age=0; Path=' + path + (domain ? '; Domain=' + domain : '') + '; SameSite=Lax';
+    try { for (const storage of [localStorage, sessionStorage]) for (const key of Object.keys(storage)) if (/^_ym(?:_|$)/.test(key)) storage.removeItem(key); } catch { /* Browser settings may block storage. */ }
+  }
 
   function once(goal: Goal) {
     if (!active || recorded.has(goal)) return;
@@ -47,6 +56,7 @@ export function setupAnalytics() {
     });
     ym(counter, 'hit', pageUrl, { referer: referrer });
     if (document.querySelector('[data-program-page]')) reach('program_card_view');
+    if (document.querySelector<HTMLSelectElement>('#campus')?.value || location.pathname === '/calendar/' && location.hash.startsWith('#campus-')) once('calendar_campus_selected');
 
     const script = document.createElement('script');
     script.src = 'https://mc.yandex.ru/metrika/tag.js?id=' + counter;
@@ -58,16 +68,17 @@ export function setupAnalytics() {
   settings.hidden = false;
   settings.addEventListener('click', () => {
     panel.hidden = !panel.hidden;
-    if (!panel.hidden) panel.querySelector('button')?.focus();
+    if (!panel.hidden) { panel.scrollIntoView({block:'start'}); panel.querySelector('button')?.focus({preventScroll:true}); }
   });
   const choose = (choice: 'allow' | 'deny') => {
     try { localStorage.setItem(preferenceKey, choice); } catch { /* The preference applies to this page. */ }
     panel.hidden = true;
     settings.focus({ preventScroll: true });
     if (choice === 'allow') enable();
-    if (choice === 'deny' && active) {
-      active = false;
-      location.reload();
+    if (choice === 'deny') {
+      clearTimeout(searchTimer);
+      clearAnalyticsCookies();
+      if (active) { active = false; location.reload(); }
     }
   };
   panel.querySelector('[data-analytics-choice=allow]')?.addEventListener('click', () => choose('allow'));
@@ -75,10 +86,26 @@ export function setupAnalytics() {
 
   const query = document.querySelector<HTMLInputElement>('#selection-search');
   const search = () => { if (query?.value.trim()) once('search_used'); };
+  const measureResults = () => {
+    if (!active) return;
+    window.clearTimeout(searchTimer);
+    searchTimer = window.setTimeout(() => {
+      if (!active) return;
+      search();
+      if (lastResult?.empty) once('results_empty');
+      if (lastResult?.comparable && recorded.has('score_started')) once('score_checked');
+    }, 850);
+  };
+  document.addEventListener('priem-results-updated', event => {
+    lastResult = (event as CustomEvent<{ empty: boolean; comparable: boolean }>).detail;
+    measureResults();
+  });
+  query?.addEventListener('input', measureResults);
   document.querySelector('#selection')?.addEventListener('submit', () => {
     search();
     reach('results_requested');
-    if (document.getElementById('empty-state')?.hidden === false) reach('results_empty');
+    if (lastResult?.empty) once('results_empty');
+    if (lastResult?.comparable && recorded.has('score_started')) once('score_checked');
   });
   document.querySelector('#campus')?.addEventListener('change', event => {
     if ((event.target as HTMLSelectElement).value) reach('calendar_campus_selected');
@@ -87,19 +114,18 @@ export function setupAnalytics() {
     if (event.target instanceof HTMLInputElement && event.target.matches('#selection input[name=exam]:checked')) once('ege_selection');
   });
   document.addEventListener('input', event => {
-    if (event.target instanceof HTMLInputElement && event.target.matches('.comparison input') && event.target.value) once('score_started');
+    if (event.target instanceof HTMLInputElement && event.target.matches('#selection-sum, #selection-achievements') && event.target.value) once('score_started');
   }, { capture: true });
-  document.addEventListener('score-checked', () => {
-    if (recorded.has('score_started')) once('score_checked');
-  });
-  document.addEventListener('click', event => {
+  const recordOutbound = (event: MouseEvent) => {
     if (!(event.target instanceof Element)) return;
     if (event.target.closest('#catalog [data-program] a')) search();
     const link = event.target.closest('a[data-analytics-goal]');
     const goal = link?.getAttribute('data-analytics-goal');
     if (goal && linkGoals.includes(goal as LinkGoal)) reach(goal as LinkGoal);
     if (goal === 'university_outbound' && link?.closest('.calendar-item')) reach('calendar_outbound');
-  }, { capture: true });
+  };
+  document.addEventListener('click', recordOutbound, { capture: true });
+  document.addEventListener('auxclick', event => { if (event.button === 1) recordOutbound(event); }, { capture: true });
 
   let preference: string | null = null;
   try { preference = localStorage.getItem(preferenceKey); } catch { /* Analytics stays off. */ }

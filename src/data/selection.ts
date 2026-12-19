@@ -83,7 +83,8 @@ export function matchChoice(choice: Choice, chosen: Set<string>, basis: string) 
     if (!missing.length) return [{ kind: 'exact', required: [...required], missing, unused: 0 }];
 
     const unused = [...chosen].filter(subject => !required.has(subject)).length;
-    if (unused === chosen.size) return [];
+    // Russian is mandatory in this catalog; it is not evidence of a matching profile.
+    if (![...chosen].some(subject => subject !== 'rus' && required.has(subject))) return [];
     return [{ kind: unused ? 'alternative' : 'incomplete', required: [...required], missing, unused }];
   });
   const [best, ...rest] = matches.sort(compareMatches);
@@ -95,4 +96,13 @@ export function matchChoice(choice: Choice, chosen: Set<string>, basis: string) 
 
 export function searchTerms(value: string) {
   return value.toLocaleLowerCase('ru').replace(/ё/g, 'е').replace(/(\d{2})[ -]?(\d{2})[ -]?(\d{2})\b/g, '$1.$2.$3').trim().split(/\s+/).filter(Boolean);
+}
+
+export function universitySearchAliases(slug: string): string {
+  const aliases: Record<string,string> = { itmo:'итмо itmo', bmstu:'бауманка бауманский бауман bmstu mgtu', msu:'мгу msu мгy ломоносов', hse:'вышка hse вшэ', 'hse-spb':'вышка hse вшэ', 'hse-perm':'вышка hse вшэ', mirea:'мирэа mirea рту', mipt:'физтех mipt мфти', spbstu:'политех политехнический spbstu', mephi:'мифи mephi', mai:'маи mai', miet:'миэт miet', misis:'мисис misis', innopolis:'иннополис innopolis', urfu:'урфу urfu', kpfu:'кфу kfu', nsu:'нгу nsu', nstu:'нгту nstu', susu:'юургу susu', tpu:'тпу tpu', tsu:'тгу tsu' };
+  return slug.replaceAll('-', ' ') + ' ' + (aliases[slug] ?? '');
+}
+export function matchesSearch(text: string, terms: string[], code: string): boolean {
+  const digits = code.replaceAll('.', '');
+  return terms.every(term => /^\d{2,6}$/.test(term) ? digits.startsWith(term) : term === 'мгу' ? text.split(/[^\p{L}\p{N}]+/u).includes(term) : text.includes(term));
 }

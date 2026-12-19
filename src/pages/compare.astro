@@ -1,0 +1,116 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { referenceYear } from '../data/catalog';
+---
+<Layout title="Сравнение направлений — Приём 2.0" description="Сравни условия поступления и сохрани ссылку." indexable={false}>
+  <section class="page-heading"><h1>Сравнение направлений</h1><p>Условия {referenceYear} года. Прошлые баллы — ориентир, а не гарантия зачисления. Сравнивай числа только при одинаковом составе балла; годовая оценка из двух семестров отмечена отдельно.</p></section>
+  <div class="compare-tools">
+    <label><input id="differences" type="checkbox" /> Только различия</label>
+    <button class="button secondary" id="share" type="button" disabled>Скопировать ссылку</button>
+    <button class="text-button" id="clear" type="button">Очистить</button>
+    <a href="/#selection">К подбору</a>
+  </div>
+  <p id="compare-status" role="status">Загружаем программы…</p>
+  <div id="compare-table" class="panel compare-scroll" tabindex="0" role="region" aria-label="Сравнение программ"></div>
+  <noscript>Включи JavaScript для просмотра сравнения.</noscript>
+</Layout>
+<script>
+  import type { ComparisonEntry } from './compare.json';
+  import { compareLimit, readList, writeList } from '../data/saved-programs';
+  const labels = ['Город и код', 'Уровень', 'Обучение', 'Экзамены', 'Проходной на бюджет', 'Состав конкурсного балла', 'Бюджетные места с квотами', 'Стоимость', 'Примеры дисциплин'];
+  const root = document.getElementById('compare-table')!;
+  const status = document.getElementById('compare-status')!;
+  const only = document.querySelector<HTMLInputElement>('#differences')!;
+  const share = document.querySelector<HTMLButtonElement>('#share')!;
+  const clear = document.querySelector<HTMLButtonElement>('#clear')!;
+  let catalog: ComparisonEntry[] = [];
+  let snapshot: string[] | null = null;
+  let visible: ComparisonEntry[] = [];
+  let ready = false;
+  function readHash() {
+    const params = new URLSearchParams(location.hash.slice(1));
+    snapshot = params.has('p') ? [...new Set(params.getAll('p'))].slice(0, compareLimit) : null;
+  }
+  function urlFor(items: ComparisonEntry[]) {
+    const url = new URL('/compare/', location.origin);
+    const params = new URLSearchParams();
+    for (const item of items) params.append('p', item.id);
+    url.hash = params.toString();
+    return url;
+  }
+  function render() {
+    if (!ready) return;
+    const routes = new Set(readList('compare'));
+    const byId = new Map(catalog.map(item => [item.id, item]));
+    const byRoute = new Map(catalog.map(item => [item.route, item]));
+    visible = snapshot !== null ? snapshot.flatMap(id => byId.get(id) ?? []) : [...routes].flatMap(route => byRoute.get(route) ?? []);
+    only.disabled = visible.length < 2;
+    if (only.disabled) only.checked = false;
+    share.disabled = !visible.length;
+    clear.disabled = !visible.length && snapshot === null;
+    status.textContent = !visible.length ? 'Добавь направления из каталога.' : 'Программ: ' + visible.length + (visible.length > 1 ? ' · таблицу можно прокручивать вправо' : '');
+    if (snapshot !== null && snapshot.length !== visible.length) status.textContent += ' · некоторые программы недоступны.';
+    root.hidden = !visible.length;
+    root.replaceChildren();
+    if (!visible.length) return;
+    const table = document.createElement('table');
+    const thead = table.createTHead();
+    const header = thead.insertRow();
+    const corner = document.createElement('th'); corner.textContent = 'Параметр'; corner.scope = 'col'; header.append(corner);
+    for (const item of visible) {
+      const th = document.createElement('th'); th.scope = 'col';
+      const link = document.createElement('a'); link.href = item.route; link.target = '_blank'; link.rel = 'noopener'; link.textContent = item.university + ' · ' + item.name;
+      const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'text-button'; remove.textContent = 'Убрать';
+      remove.setAttribute('aria-label', 'Убрать — ' + item.name);
+      remove.onclick = () => {
+        if (snapshot !== null) {
+          snapshot = snapshot.filter(id => id !== item.id);
+          history.replaceState(null, '', urlFor(visible.filter(value => value.id !== item.id)));
+          render();
+        } else writeList('compare', readList('compare').filter(route => route !== item.route));
+      };
+      th.append(link, remove); header.append(th);
+    }
+    const body = table.createTBody();
+    labels.forEach((label, index) => {
+      const values = visible.map(item => item.rows[index] || 'Нет данных');
+      const differs = new Set(values).size > 1;
+      if (only.checked && !differs) return;
+      const row = body.insertRow();
+      const heading = document.createElement('th'); heading.scope = 'row'; heading.textContent = label; row.append(heading);
+      if (differs) row.classList.add('different');
+      values.forEach(value => { const cell = row.insertCell(); cell.textContent = value; });
+    });
+    if (!body.rows.length) { const row = body.insertRow(); const cell = row.insertCell(); cell.colSpan = visible.length + 1; cell.textContent = 'По показанным параметрам различий нет.'; }
+    root.append(table);
+  }
+  only.addEventListener('change', render);
+  share.onclick = async () => {
+    const url = urlFor(visible).href;
+    try { await navigator.clipboard.writeText(url); status.textContent = 'Ссылка скопирована.'; }
+    catch { const input = document.createElement('input'); input.value = url; input.readOnly = true; input.setAttribute('aria-label', 'Ссылка для копирования'); status.replaceChildren(input); input.select(); }
+  };
+  clear.onclick = () => {
+    if (snapshot !== null) { snapshot = []; history.replaceState(null, '', '/compare/#p='); render(); }
+    else writeList('compare', []);
+  };
+  window.addEventListener('storage', render);
+  window.addEventListener('priem-list-change', render);
+  window.addEventListener('hashchange', () => { readHash(); render(); });
+  window.addEventListener('pageshow', () => { readHash(); render(); });
+  readHash();
+  fetch('/compare.json').then(response => { if (!response.ok) throw Error(); return response.json(); }).then(data => { catalog = data; ready = true; render(); }).catch(() => { status.textContent = 'Не удалось загрузить данные. Обнови страницу.'; });
+</script>
+<style>
+  .compare-tools { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; margin-block: 1rem; }
+  .compare-scroll { margin-top: 1rem; overflow: auto; max-width: 100%; }
+  .compare-scroll :global(table) { border-collapse: separate; border-spacing: 0; min-width: 100%; }
+  .compare-scroll :global(th), .compare-scroll :global(td) { min-width: 12rem; max-width: 17rem; vertical-align: top; padding: .8rem; border-bottom: 1px solid var(--line); border-right: 1px solid var(--line); white-space: pre-line; overflow-wrap: anywhere; text-align: left; }
+  .compare-scroll :global(th:first-child) { position: sticky; left: 0; background: #f5f8fc; min-width: 8rem; max-width: 10rem; z-index: 1; }
+  .compare-scroll :global(.different td) { background: #fff3da; }
+  .compare-scroll :global(th button) { display: block; margin-top: .5rem; }
+  .compare-scroll { max-height: 76vh; }
+  .compare-scroll :global(thead th) { position:sticky; top:0; z-index:2; background:white; }
+  .compare-scroll :global(thead th:first-child) { z-index:3; }
+  @media(max-width: 480px) { .compare-scroll :global(th:first-child) { min-width: 6.4rem; max-width: 7rem; padding: .6rem .45rem; font-size: .85rem; } }
+</style>

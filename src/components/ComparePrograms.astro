@@ -1,183 +1,63 @@
----
-import { referenceYear } from '../data/catalog';
----
-<button type="button" class="button primary tray" hidden aria-haspopup="dialog" aria-controls="compare"></button>
-<dialog id="compare" aria-labelledby="compare-title">
-  <header>
-    <h2 id="compare-title">Сравнение · {referenceYear}</h2>
-    <form method="dialog"><button class="button secondary" aria-label="Закрыть сравнение" autofocus>Закрыть</button></form>
-  </header>
-  <p role="status"></p>
-  <div class="compare-scroll" tabindex="0" role="region" aria-label="Параметры программ"></div>
-  <footer>
-    <button class="text-button" type="button" data-clear>Очистить список</button>
-    <a class="button secondary" href="/#selection">К подбору</a>
-  </footer>
-</dialog>
-
+<a href="/compare/" class="button primary tray" hidden>Сравнение</a>
+<p class="list-message" role="status" hidden></p>
 <script>
-  import type { ComparisonEntry } from '../pages/compare.json';
-
-  const dialog = document.querySelector<HTMLDialogElement>('#compare')!;
-  const tray = document.querySelector<HTMLButtonElement>('.tray')!;
-  const content = dialog.querySelector<HTMLElement>('.compare-scroll')!;
-  const status = dialog.querySelector('p')!;
-  const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-compare]')];
-  const key = 'priem-comparison-v1';
-  const limit = 3;
-  const labels = ['Город и код', 'Уровень', 'Обучение', 'Экзамены', 'Проходной на бюджет', 'Бюджетные места с квотами', 'Стоимость', 'Примеры дисциплин'];
-  let list: string[] = [];
-  let catalog: ComparisonEntry[] | undefined;
-  function refresh() {
-    try {
-      const saved = JSON.parse(sessionStorage.getItem(key) ?? '[]');
-      if (Array.isArray(saved)) list = [...new Set<string>(saved.filter(path => typeof path === 'string'))].slice(0, limit);
-    } catch { /* Список доступен на текущей странице. */ }
-    sync();
-  }
+  import { readList, toggleRoute, type ListKind } from '../data/saved-programs';
+  const tray = document.querySelector<HTMLAnchorElement>('.tray')!;
+  const message = document.querySelector<HTMLElement>('.list-message')!;
   function sync() {
-    for (const button of buttons) {
-      const active = list.includes(button.dataset.compare!);
+    const compare = readList('compare');
+    const favorites = readList('favorite');
+    for (const button of document.querySelectorAll<HTMLButtonElement>('[data-compare], [data-favorite]')) {
+      const route = button.dataset.compare ?? button.dataset.favorite!;
+      const favorite = button.dataset.favorite !== undefined;
+      const active = (favorite ? favorites : compare).includes(route);
       button.setAttribute('aria-pressed', String(active));
-      button.textContent = active ? '✓ В сравнении' : '+ Сравнить';
+      button.textContent = favorite ? (active ? '♥' : '♡') : (active ? '✓ В сравнении' : '+ Сравнить');
+      if (favorite) button.title = active ? 'Убрать из избранного' : 'В избранное';
       button.hidden = false;
     }
-    tray.hidden = !list.length;
-    tray.textContent = 'Сравнение · ' + list.length + ' из ' + limit;
+    tray.hidden = !compare.length || !document.querySelector('[data-compare]');
+    tray.textContent = 'Сравнение · ' + compare.length;
+    const quick = document.querySelector<HTMLAnchorElement>('.quick-compare')!;
+    quick.hidden = !compare.length || location.pathname === '/compare/';
+    quick.textContent = 'Сравнить · ' + compare.length;
+    const nav = document.querySelector('[data-compare-nav]');
+    if (nav) nav.textContent = compare.length ? 'Сравнение · ' + compare.length : 'Сравнение';
   }
-  function save() {
-    try { sessionStorage.setItem(key, JSON.stringify(list)); } catch {}
+  document.addEventListener('click', event => {
+    const button = (event.target as Element | null)?.closest<HTMLButtonElement>('button[data-compare], button[data-favorite]');
+    if (!button) return;
+    const kind: ListKind = button.dataset.favorite !== undefined ? 'favorite' : 'compare';
+    const result = toggleRoute(kind, button.dataset.favorite ?? button.dataset.compare!);
+    message.hidden = !result.full && result.persisted;
+    message.textContent = result.full ? 'Убери программу из сравнения, чтобы добавить другую.' : result.persisted ? '' : 'Хранилище браузера недоступно: список сохранён только на этой странице.';
     sync();
-  }
-  function display(full = false) {
-    const items = list.flatMap(path => catalog?.find(item => item.route === path) ?? []);
-    if (items.length !== list.length) {
-      list = items.map(item => item.route);
-      save();
-    }
-    status.textContent = full ? 'Можно сравнить до трёх программ. Убери одну, чтобы добавить другую.'
-      : !items.length ? 'Программы больше недоступны. Выбери другие в каталоге.'
-      : items.length === 1 ? 'Добавь ещё одну программу из каталога.' : '';
-    if (!status.textContent && items.length === 3 && dialog.clientWidth < 680) status.textContent = 'Прокрути таблицу вправо, чтобы увидеть третью программу.';
-    content.style.setProperty('--count', String(items.length));
-    const heading = document.createElement('div');
-    heading.className = 'compare-row titles';
-    for (const item of items) {
-      const cell = document.createElement('div');
-      const university = document.createElement('strong');
-      university.textContent = item.university;
-      const link = document.createElement('a');
-      link.href = item.route;
-      link.textContent = item.name;
-      link.title = item.name;
-      const remove = document.createElement('button');
-      remove.className = 'text-button';
-      remove.textContent = 'Убрать';
-      remove.setAttribute('aria-label', 'Убрать из сравнения — ' + item.university + ', ' + item.name);
-      remove.onclick = () => {
-        list = list.filter(path => path !== item.route);
-        save();
-        if (!list.length) dialog.close();
-        else {
-          display();
-          content.querySelector('button')?.focus();
-        }
-      };
-      cell.append(university, link, remove);
-      heading.append(cell);
-    }
-    content.replaceChildren(heading);
-    if (!items.length) { content.replaceChildren(); return; }
-    labels.forEach((text, i) => {
-      const block = document.createElement('section');
-      const label = document.createElement('h3');
-      label.textContent = text;
-      const row = document.createElement('div');
-      row.className = 'compare-row';
-      for (const item of items) {
-        const cell = document.createElement('div');
-        cell.textContent = item.rows[i] || 'Нет данных';
-        row.append(cell);
-      }
-      block.append(label, row);
-      content.append(block);
-    });
-  }
-  async function openList(full = false) {
-    dialog.showModal();
-    content.replaceChildren();
-    status.textContent = 'Загружаем программы…';
-    try {
-      if (!catalog) {
-        const response = await fetch('/compare.json');
-        if (!response.ok) throw new Error();
-        catalog = await response.json();
-      }
-      display(full);
-      content.scrollTo(0, 0);
-    } catch {
-      status.textContent = 'Не удалось загрузить данные. Закрой окно и попробуй ещё раз.';
-    }
-  }
-  tray.onclick = () => openList();
-  buttons.forEach(button => button.onclick = () => {
-    const path = button.dataset.compare!;
-    if (list.includes(path)) list = list.filter(item => item !== path);
-    else if (list.length === limit) return openList(true);
-    else list.push(path);
-    save();
   });
-  dialog.querySelector<HTMLButtonElement>('[data-clear]')!.onclick = () => {
-    list = [];
-    save();
-    dialog.close();
-  };
-  dialog.querySelector('footer a')!.addEventListener('click', event => {
-    dialog.close();
-    if (location.pathname === '/') {
-      event.preventDefault();
-      document.querySelector<HTMLElement>('#selection-search')?.focus();
-      document.getElementById('selection')?.scrollIntoView();
-    }
+  window.addEventListener('storage', () => queueMicrotask(sync));
+  window.addEventListener('priem-list-change', () => queueMicrotask(sync));
+  window.addEventListener('pageshow', sync);
+  let scheduled = false;
+  document.addEventListener('priem-cards-rendered', () => {
+    if (scheduled) return;
+    scheduled = true;
+    queueMicrotask(() => { scheduled = false; sync(); });
   });
-  window.addEventListener('pageshow', refresh);
-  refresh();
+  sync();
 </script>
-
 <style>
-  .tray { position: fixed; right: max(1rem, (100% - 1160px)/2); bottom: max(1rem, env(safe-area-inset-bottom)); z-index: 8; border-radius: 2rem; box-shadow: 0 5px 16px #1045a738; }
-  :global(body:has([data-analytics-preference]:not([hidden]))) .tray { display: none; }
-  :global(html:has(.tray:not([hidden]))) { scroll-padding-bottom: 5rem; }
-  :global(body:has(.tray:not([hidden]))) { padding-bottom: 4.5rem; }
-  :global(html:has(#compare[open])) { overflow: hidden; }
-  dialog { width: min(1050px, 96vw); max-width: 96vw; max-height: 90dvh; padding: 0; border: 0; border-radius: 1.15rem; color: var(--ink); }
-  dialog[open] { display: flex; flex-direction: column; }
-  dialog::backdrop { background: #10233b80; }
-  header, footer { padding: .8rem 1.25rem; display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
-  header, p:not(:empty) { border-bottom: 1px solid var(--line); }
-  footer { border-top: 1px solid var(--line); }
-  h2 { font-size: 1.45rem; }
-  p:not(:empty) { padding: .65rem 1.25rem; background: var(--blue-soft); }
-  .compare-scroll { overflow: auto; overscroll-behavior: contain; line-height: 1.35; }
-  .compare-scroll :global(.compare-row) { display: grid; grid-template-columns: repeat(var(--count), minmax(0, 1fr)); }
-  .compare-scroll :global(section), .compare-scroll :global(.titles) { min-width: calc(var(--count) * min(14rem, 48vw)); }
-  .compare-scroll :global(.titles) { position: sticky; top: 0; background: white; box-shadow: 0 3px 6px #17294112; z-index: 1; }
-  .compare-scroll :global(.compare-row div) { padding: .8rem 1.25rem; white-space: pre-line; overflow-wrap: anywhere; }
-  .compare-scroll :global(.compare-row div + div) { border-left: 1px solid var(--line); }
-  .compare-scroll :global(h3) { position: sticky; left: 0; width: fit-content; min-width: min(91vw, 100%); background: #f0f5fc; font-size: .97rem; padding: .48rem 1.25rem; }
-  .compare-scroll :global(section:nth-child(6) .compare-row), .compare-scroll :global(section:nth-child(8) .compare-row) { font-weight: 680; }
-  .compare-scroll :global(.titles > div) { display: flex; flex-direction: column; align-items: start; }
-  .compare-scroll :global(.titles button) { margin-top: auto; }
-  .compare-scroll :global(a) { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; margin-top: .35rem; font-weight: 600; text-decoration: none; }
-  .compare-scroll :global(a:hover) { text-decoration: underline; }
-  .compare-scroll :global(button) { font-size: .9rem; color: var(--muted); padding: .5rem 0 0; }
-  @media(max-width: 640px) {
-    header, footer, p:not(:empty), .compare-scroll :global(.compare-row div), .compare-scroll :global(h3) { padding: .65rem; }
-    h2 { font-size: 1.12rem; }
-    .compare-scroll { font-size: .92rem; }
-    .compare-scroll :global(a) { -webkit-line-clamp: 3; }
-    .compare-scroll :global(section) { background: #f0f5fc; }
-    .compare-scroll :global(.compare-row) { background: white; }
+  .tray { display:flex; width:fit-content; margin:1rem auto; }
+  :global(body:has(.tray:not([hidden])) .site-header) { position:sticky; top:0; z-index:6; }
+  :global(body:has(.tray:not([hidden])) [data-compare-nav]) { color:var(--blue-dark); background:var(--blue-soft); padding-inline:.45rem; border-radius:.6rem; }
+  :global(html:has(.tray:not([hidden]))) { scroll-padding-top:6rem; }
+  @media (min-width:701px) and (max-width:1100px) {
+    :global(html:has(.tray:not([hidden]))) { scroll-padding-top:10rem; }
   }
-  @media(max-height: 650px) { .compare-scroll :global(.titles) { position: static; } }
+  @media (max-width:700px) {
+    :global(html:has(.tray:not([hidden]))) { scroll-padding-top:4.5rem; }
+  }
+  @media (max-height:520px) {
+    :global(body:has(.tray:not([hidden])) .site-header) { position:static; }
+    :global(html:has(.tray:not([hidden]))) { scroll-padding-top:0; }
+  }
+  .list-message { position: fixed; z-index: 9; bottom: 5rem; right: 1rem; max-width: min(24rem, 90vw); padding: .75rem; background: white; border: 1px solid var(--line); border-radius: .65rem; box-shadow: 0 3px 12px #17294122; }
 </style>

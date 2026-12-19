@@ -1,13 +1,14 @@
 ---
 import '../styles/global.css';
+import { articles } from '../data/publications';
 import ComparePrograms from '../components/ComparePrograms.astro';
 import Analytics from '../components/Analytics.astro';
-import { feedbackUrl, projectEmail, siteUrl, structuredJson } from '../data/site';
+import { feedbackUrl, projectEmail, siteUrl, structuredJson, metricsEnabled } from '../data/site';
 
-const { title, description, indexable = true, structuredData } = Astro.props;
+const { title, description, indexable = true, structuredData, article } = Astro.props;
 const pathname = Astro.url.pathname;
 const canonical = siteUrl && indexable ? new URL(pathname, siteUrl).href : null;
-const socialImage = siteUrl ? new URL('/preview-card.png', siteUrl).href : null;
+const socialImage = siteUrl ? new URL(article?.image?.src ?? '/preview-card.png', siteUrl).href : null;
 const website = canonical && pathname === '/' ? {
   '@context': 'https://schema.org',
   '@type': 'WebSite',
@@ -26,16 +27,18 @@ const website = canonical && pathname === '/' ? {
     {canonical ? (
       <>
         <link rel="canonical" href={canonical} />
-        <meta property="og:type" content="website" />
+        <meta property="og:type" content={article ? "article" : "website"} />
+        {article && <meta property="article:published_time" content={article.publishedAt} />}
+        {article?.updatedAt && <meta property="article:modified_time" content={article.updatedAt} />}
         <meta property="og:locale" content="ru_RU" />
         <meta property="og:site_name" content="Приём 2.0" />
         <meta property="og:title" content={title} />
         <meta property="og:description" content={description} />
         <meta property="og:url" content={canonical} />
         <meta property="og:image" content={socialImage} />
-        <meta property="og:image:width" content="1200" />
-        <meta property="og:image:height" content="630" />
-        <meta property="og:image:alt" content="Приём 2.0. Подбор ИТ-программ по ЕГЭ." />
+        <meta property="og:image:width" content={article?.image?.width ?? 1200} />
+        <meta property="og:image:height" content={article?.image?.height ?? 630} />
+        <meta property="og:image:alt" content={article?.image?.alt ?? "Приём 2.0. Подбор ИТ-программ по ЕГЭ."} />
       </>
     ) : <meta name="robots" content={siteUrl ? 'noindex, follow' : 'noindex, nofollow'} />}
     {website && <script type="application/ld+json" set:html={structuredJson(website)} />}
@@ -47,24 +50,52 @@ const website = canonical && pathname === '/' ? {
   </head>
   <body>
     <a class="skip-link" href="#main-content">К содержанию</a>
+    <Analytics />
     <header class="site-header">
       <div class="shell header-inner">
         <a class="brand" href="/" aria-label="Приём 2.0, главная"><span class="brand-mark" aria-hidden="true">П</span>Приём <span class="brand-version">2.0</span></a>
-        <nav aria-label="Главная навигация">
+        <a class="quick-compare" href="/compare/" hidden></a>
+        <button id="menu-button" aria-expanded="false" aria-controls="main-nav" type="button" hidden>Меню</button>
+        <nav id="main-nav" aria-label="Главная навигация">
+          <a href="/about/" aria-current={pathname === '/about/' ? 'page' : undefined}>О проекте</a>
           <a href="/#selection" aria-current={pathname === '/' ? 'page' : undefined}>Подбор по ЕГЭ</a>
           <a href="/vuz/" aria-current={pathname.startsWith('/vuz/') ? 'true' : undefined}>Вузы</a>
           <a href="/calendar/" aria-current={pathname === '/calendar/' ? 'page' : undefined}>Календарь</a>
+          {articles.length > 0 && <a href="/articles/" aria-current={pathname.startsWith('/articles/') ? 'true' : undefined}>Статьи</a>}
+          <a href="/favorites/" aria-current={pathname === '/favorites/' ? 'page' : undefined}>Избранное</a>
+          <a href="/compare/" data-compare-nav aria-current={pathname === '/compare/' ? 'page' : undefined}>Сравнение</a>
         </nav>
       </div>
     </header>
+    <script>
+      const menu = document.getElementById('menu-button')!;
+      const nav = document.getElementById('main-nav')!;
+      const header = menu.closest('header')!;
+      function expand(open: boolean) {
+        menu.setAttribute('aria-expanded', String(open));
+        menu.textContent = open ? 'Закрыть' : 'Меню';
+      }
+      menu.hidden = false;
+      menu.addEventListener('click', () => expand(menu.getAttribute('aria-expanded') !== 'true'));
+      nav.addEventListener('click', () => expand(false));
+      header.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') {
+          expand(false);
+          menu.focus();
+        }
+      });
+      document.addEventListener('click', event => {
+        if (!header.contains(event.target as Node)) expand(false);
+      });
+    </script>
     <main id="main-content" tabindex="-1" class="shell"><slot /></main>
     <ComparePrograms />
     <footer class="shell site-footer">
       <a href="/" class="footer-brand">Приём 2.0</a>
       <nav aria-label="О проекте">
-        <a href="/about/">О данных</a>
+        <a href="/about/">О проекте</a>
         <a href="/privacy/">Обработка данных</a>
-        <Analytics />
+        {metricsEnabled && <button class="text-button" type="button" data-analytics-settings hidden>Настройки аналитики</button>}
         <a href={feedbackUrl}>Сообщить об ошибке</a>
         <a href={'mailto:' + projectEmail}>{projectEmail}</a>
       </nav>

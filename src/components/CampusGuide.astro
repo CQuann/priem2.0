@@ -1,12 +1,13 @@
 ---
 import { housingSummary } from '../data/housing';
 import Sources from './Sources.astro';
-import { confirmed, publicUrl, referenceYear, sourceLinks, targetYear, type Campus } from '../data/catalog';
+import { campusEnrichment, enrichmentValue, enrichmentSources } from '../data/enrichment';
+import { confirmed, publicUrl, sourceLinks, targetYear, type Campus } from '../data/catalog';
 import { calendarPath } from '../data/admissions-calendar';
 
 const { campus, city }: { campus?: Campus; city?: string } = Astro.props;
 const achievements = campus?.individual_achievements;
-const years = [targetYear, referenceYear];
+const years = [targetYear];
 const year = years.find(candidate =>
   (achievements?.max_total?.year === candidate && confirmed(achievements?.max_total) !== null)
   || (achievements?.examples?.year === candidate && confirmed(achievements?.examples)?.length));
@@ -17,10 +18,13 @@ const achievementSources = year ? sourceLinks([
   examples.length ? achievements?.examples : undefined,
   achievements?.document?.year === year ? achievements.document : undefined,
 ]) : [];
-const dormitory = confirmed(campus?.dormitory);
-const highlights = campus && dormitory ? housingSummary[campus.id] : null;
-const more = dormitory && (!highlights || dormitory.length > 190) && campus?.id !== 'campus-miet-moscow';
-const dormitorySources = dormitory ? sourceLinks([campus?.dormitory]) : [];
+const extra = campusEnrichment(campus?.id);
+const military = enrichmentValue(extra?.military_training);
+const newDormitory = enrichmentValue(extra?.dormitory);
+const dormitory = newDormitory ?? confirmed(campus?.dormitory);
+const highlights = campus && dormitory && !newDormitory ? housingSummary[campus.id] : null;
+const more = dormitory && highlights && dormitory.length > 190 && campus?.id !== 'campus-miet-moscow';
+const dormitorySources = newDormitory ? enrichmentSources(extra?.dormitory) : dormitory ? sourceLinks([campus?.dormitory]) : [];
 const admissionsUrl = publicUrl(confirmed(campus?.admissions_contacts)?.url);
 ---
 <div class="detail-grid campus-guide">
@@ -35,20 +39,23 @@ const admissionsUrl = publicUrl(confirmed(campus?.admissions_contacts)?.url);
         </details>}
         <Sources links={achievementSources} />
       </>
-    ) : <p class="meta">Баллы уточняй в вузе.</p>}
+    ) : <p class="meta">Подтверждённых правил на {targetYear} год пока нет. Уточняй условия в вузе.</p>}
   </article>
   <article class="panel campus-fact">
     <h3>Общежитие{city ? ' · ' + city : ''}</h3>
     {highlights ? <ul class="housing">{highlights.map(text => <li>{text}</li>)}</ul>
-      : !dormitory && <p>Наличие мест уточни в приёмной комиссии.</p>}
+      : dormitory ? <p>{dormitory}</p> : <p class="meta">Наличие мест уточни в приёмной комиссии.</p>}
     {more && <details>
       <summary>Подробности заселения</summary>
       <p>{dormitory}</p>
     </details>}
     <Sources links={dormitorySources} />
   </article>
+  <article class="panel campus-fact"><h3>Военный учебный центр{city ? ' · ' + city : ''}</h3>
+    {military ? <><p>{military.name && <strong>{military.name}. </strong>}{military.summary}</p><Sources links={enrichmentSources(extra?.military_training)} /></> : <p class="meta">Информация о ВУЦ пока не подтверждена.</p>}
+  </article>
 </div>
-<p class="campus-links"><a href={campus ? calendarPath(campus.id) : '/calendar/'}>Календарь приёма</a>{admissionsUrl && <> · <a href={admissionsUrl} data-analytics-goal="university_outbound">Сайт приёмной комиссии</a></>}</p>
+<p class="campus-links"><a href={campus ? calendarPath(campus.id) : '/calendar/'}>Календарь приёма</a>{admissionsUrl && <> · <a href={admissionsUrl} target="_blank" rel="noopener noreferrer" data-analytics-goal="university_outbound">Сайт приёмной комиссии</a></>}</p>
 
 <style>
   .campus-guide { margin-top: .75rem; }

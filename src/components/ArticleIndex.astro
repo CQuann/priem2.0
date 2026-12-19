@@ -1,0 +1,43 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Breadcrumbs from './Breadcrumbs.astro';
+import { articles, pageCount } from '../data/publications';
+import { articlePath, listPath, formatDate, minutes, pageSize } from '../data/articles';
+const { page }: { page:number } = Astro.props;
+const items = articles.slice((page-1)*pageSize, page*pageSize);
+const suffix = page > 1 ? ' · Страница ' + page : '';
+---
+<Layout title={'Статьи о поступлении' + suffix + ' — Приём 2.0'} description={'Как выбрать направление, сравнить вузы и подать документы. Статьи и инструкции для абитуриентов.' + suffix} indexable={items.length > 0}>
+  <Breadcrumbs current={'Статьи' + suffix} />
+  <section class="page-heading"><h1>Статьи о поступлении{suffix}</h1>
+    <p>{items.length ? 'Инструкции и разборы для тех, кто выбирает направление и готовится подавать документы.' : 'Первые статьи готовятся. Пока можно проверить сроки приёма или подобрать программы по своим предметам.'}</p>
+  </section>
+  <div class="articles">
+    {items.map((article,index) => <article class="panel preview">
+      {article.image && <img {...article.image} loading={index === 0 ? 'eager' : 'lazy'} />}
+      <div>
+        <p class="eyebrow">{article.category}</p>
+        <h2><a href={articlePath(article)}>{article.title}</a></h2>
+        <p>{article.subtitle}</p>
+        <p class="meta"><time datetime={article.publishedAt}>{formatDate(article.publishedAt)}</time> · {minutes(article)} мин</p>
+      </div>
+    </article>)}
+  </div>
+  {pageCount > 1 && <nav aria-label="Страницы статей" class="pages">
+    {Array.from({length:pageCount},(_,i)=><a href={listPath(i+1)} aria-current={page===i+1 ? 'page' : undefined}>{i+1}</a>)}
+  </nav>}
+  <div class="selection-actions"><a class="button primary" href="/#selection">Подобрать программы</a><a href="/calendar/">Календарь приёма</a></div>
+</Layout>
+<style>
+  .articles { display:grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,20rem),1fr)); gap:1.15rem; margin-block:1.5rem; }
+  .preview { position:relative; overflow:hidden; overflow-wrap:anywhere; }
+  .preview:hover, .preview:focus-within { border-color:var(--blue); box-shadow:0 6px 20px #1045a714; }
+  .preview div { padding:1.25rem; display:grid; gap:.75rem; }
+  .preview h2 { font-size:1.4rem; }
+  .preview a { color:var(--ink); text-decoration:none; }
+  .preview a::after { position:absolute; inset:0; content:''; }
+  .preview img { width:100%; aspect-ratio:16/9; height:auto; object-fit:cover; display:block; }
+  .pages { display:flex; flex-wrap:wrap; gap:.4rem; margin-bottom:1.5rem; }
+  .pages a { min-width:44px; padding:.65rem; border-radius:.6rem; text-decoration:none; text-align:center; background:white; }
+  .pages [aria-current] { color:white; background:var(--blue); }
+</style>
