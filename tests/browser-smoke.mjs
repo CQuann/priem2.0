@@ -32,9 +32,9 @@ try {
   async function fits(page,width,name) {
     await page.setViewportSize({width,height:900});
     await page.waitForTimeout(100);
-    const sizes=await page.evaluate(()=>({body:document.documentElement.scrollWidth,viewport:innerWidth}));
-    assert.ok(sizes.body<=sizes.viewport+2,name+' overflow '+JSON.stringify(sizes));
+    const sizes=await page.evaluate(()=>({body:document.documentElement.scrollWidth,viewport:innerWidth,offenders:[...document.querySelectorAll('body *')].filter(el=>{const r=el.getBoundingClientRect();return r.width&&r.right>innerWidth+2&&!el.closest('.compare-scroll');}).slice(0,15).map(el=>({tag:el.tagName,cls:el.getAttribute('class'),id:el.id,right:Math.round(el.getBoundingClientRect().right)}))}));
     await page.screenshot({path:'test-results/'+name+'-'+width+'.png',fullPage:false});
+    assert.ok(sizes.body<=sizes.viewport+2,name+' overflow '+JSON.stringify(sizes));
   }
   const main=await go(context,'/');
   await main.locator('#selection input[value=rus]').waitFor();
