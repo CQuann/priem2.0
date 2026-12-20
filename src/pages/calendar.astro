@@ -1,4 +1,6 @@
 ---
+import { articles } from '../data/publications';
+import { articlePath } from '../data/articles';
 import Layout from '../layouts/Layout.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import Sources from '../components/Sources.astro';
@@ -41,6 +43,7 @@ const extraIntake = [
   ['28 и 29 августа','Основной этап. Согласие до 12:00 мск 28 августа, приказы 29 августа'],
 ];
 const orderUrl = 'https://www.consultant.ru/document/cons_doc_LAW_491807/';
+const guide = articles.find(item=>item.slug==='prioritety-pri-postuplenii');
 ---
 <Layout title="Календарь поступления в вуз 2027 — Приём 2.0" description="Федеральные этапы приёмной кампании 2027, сроки подачи документов, конкурсных списков и согласия на зачисление.">
   <Breadcrumbs current="Календарь приёма" />
@@ -73,6 +76,7 @@ const orderUrl = 'https://www.consultant.ru/document/cons_doc_LAW_491807/';
       <article class="panel"><h3>4. Подтвердить выбор</h3><p>Для бюджетного конкурса вовремя представь согласие на зачисление. Для платного проверь условия заключения договора и оплаты. Окончательный результат подтверждает приказ вуза.</p></article>
     </div>
     <p class="calendar-cta"><a class="button primary" href="https://www.gosuslugi.ru/vuzonline" target="_blank" rel="noopener noreferrer">Открыть суперсервис поступления на Госуслугах</a></p>
+    {guide && <p><a href={articlePath(guide)}>Как расставить приоритеты при подаче заявления →</a></p>}
   </section>
   <section class="program-section" aria-labelledby="campus-dates"><h2 id="campus-dates">Сроки конкретных вузов</h2>
     <div class="panel picker">

@@ -16,13 +16,16 @@ export function preview() {
     const image = {src:'/articles-media/test.png',alt:'Проверка обложки',width:1200,height:630};
     for (let i=1;i<=7;i++) {
       const item = {
-        slug:'sample-'+i,title:'Проверка шаблона '+i,subtitle:'Вводный абзац',category:'ЕГЭ',author:'Тестовый автор',
+        slug:'sample-'+i,title:'Проверка шаблона '+i,subtitle:'Вводный абзац '+i,category:'ЕГЭ',author:'Тестовый автор',
         publishedAt:'2026-01-0'+i,updatedAt:'2026-02-12',image:i===7 ? image : undefined,
-        sections:[{heading:'Документы',paragraphs:['<script>Текст</script>'],bullets:['Первый пункт','Второй пункт']},
-          {heading:'Выбор вуза',paragraphs:['Сравнение'],image}],
         sources:[{href:'https://www.gosuslugi.ru/vuzonline',name:'Госуслуги'}],
       };
-      writeFileSync(join(folder,item.slug+'.json'),JSON.stringify(item));
+      const {slug,...meta}=item;
+      const front=Object.entries(meta).filter(([,v])=>v!==undefined).map(([k,v])=>k+': '+JSON.stringify(v)).join('\n');
+      writeFileSync(join(folder,slug+'.md'),[
+        '---',front,'---','','## Документы','','Текст','','- Первый пункт','- Второй пункт',
+        '','## Выбор вуза','','Сравнение','','![Проверка](/articles-media/test.png)','',
+      ].join('\n'));
     }
     execFileSync(process.execPath,['node_modules/astro/bin/astro.mjs','build','--root',temp],{stdio:['ignore','ignore','inherit'],env:{...process.env,PUBLIC_METRIKA_ENABLED:'true'}});
     const dist = join(temp,'dist');

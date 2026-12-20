@@ -3,12 +3,15 @@ export type Article = {
   slug: string;
   title: string;
   subtitle: string;
+  seoTitle?: string;
   category: string;
   author: string;
   publishedAt: string;
   updatedAt?: string;
   image?: ArticleImage;
-  sections: { heading: string; paragraphs: string[]; bullets?: string[]; image?: ArticleImage }[];
+  priority?: number;
+  body: string;
+  headings: { slug: string; text: string }[];
   sources?: { href: string; name: string }[];
 };
 
@@ -18,9 +21,7 @@ export const articlePath = (article: Article) => '/articles/' + article.slug + '
 export const articleDate = (article: Article) => article.updatedAt ?? article.publishedAt;
 export const listPath = (page: number) => page === 1 ? '/articles/' : '/articles/page/' + page + '/';
 export const pageSize = 6;
-export const minutes = (article: Article) => Math.max(1, Math.ceil(article.sections
-  .flatMap(section => [section.heading, ...section.paragraphs, ...(section.bullets ?? [])])
-  .join(' ').trim().split(/\s+/).length / 200));
+export const minutes = (article: Article) => Math.max(1, Math.ceil(article.body.trim().split(/\s+/).length / 200));
 
 function check(condition: unknown, detail: string) {
   if (!condition) throw new Error('Article validation: ' + detail);
@@ -39,21 +40,20 @@ function validateImage(image: ArticleImage | undefined, slug: string) {
 export function prepareArticles(items: Article[]) {
   const seen = new Set<string>();
   for (const article of items) {
-    const {slug, publishedAt, updatedAt, sections} = article;
+    const {slug, publishedAt, updatedAt, body, headings} = article;
     check(/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) && !['page','index'].includes(slug) && !seen.has(slug),slug);
     seen.add(slug);
     check(validDate(publishedAt) && (updatedAt === undefined || (validDate(updatedAt) && updatedAt >= publishedAt)),slug + ' dates');
     check([article.title,article.author,article.category,article.subtitle].every(value=>value?.trim()),slug+' metadata');
-    check(sections.length,slug+' empty body');
+    check(article.seoTitle === undefined || article.seoTitle.trim(),slug+' SEO title');
+    check(body.trim() && headings.length && headings.every(h=>h.text.trim() && h.slug),slug+' empty body or headings');
+    check(!/^# |^---$|<\/?[a-z!]|(?:Целевой запрос|Не удалось подтвердить|Идеи для обложки|Исходные статьи|Варианты заголовка):|facts-\d+\.md/im.test(body),slug+' unexpected markup or editorial notes');
+    check(article.priority === undefined || Number.isSafeInteger(article.priority) && article.priority > 0,slug+' priority');
     validateImage(article.image,slug);
-    for (const section of sections) {
-      check(section.heading.trim() && section.paragraphs.length && [...section.paragraphs,...(section.bullets ?? [])].every(value=>value.trim()),slug+' section');
-      validateImage(section.image,slug);
-    }
     for (const link of article.sources ?? []) {
       const url = new URL(link.href);
       check(url.protocol === 'https:' && !url.username && !url.password && link.name.trim(),slug+' source');
     }
   }
-  return [...items].sort((a,b)=>b.publishedAt.localeCompare(a.publishedAt) || a.slug.localeCompare(b.slug));
+  return [...items].sort((a,b)=>b.publishedAt.localeCompare(a.publishedAt) || (a.priority ?? Infinity) - (b.priority ?? Infinity) || a.slug.localeCompare(b.slug));
 }

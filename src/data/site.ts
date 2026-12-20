@@ -3,7 +3,7 @@ const configuredUrl = import.meta.env.PUBLIC_SITE_URL?.trim();
 export const siteUrl = import.meta.env.PROD && configuredUrl ? new URL(configuredUrl) : null;
 export const metricsEnabled = siteUrl?.hostname === 'edu-traektoria.online' && import.meta.env.PUBLIC_METRIKA_ENABLED === 'true';
 export const projectEmail = 'support@geekz.ru';
-export const siteContentUpdatedAt = '2026-12-19';
+export const siteContentUpdatedAt = '2026-12-20';
 export const feedbackUrl = 'mailto:' + projectEmail + '?subject=' + encodeURIComponent('Ошибка в каталоге «Приём 2.0»');
 
 export function structuredJson(value: unknown) {

@@ -1,8 +1,8 @@
 const counter = 114973459;
 const preferenceKey = 'priem2-analytics-v1';
-const linkGoals = ['university_outbound', 'source_outbound'] as const;
+const linkGoals = ['university_outbound', 'source_outbound', 'article_to_catalog'] as const;
 type LinkGoal = (typeof linkGoals)[number];
-type Goal = LinkGoal | 'ege_selection' | 'program_card_view' | 'search_used' | 'results_requested'
+type Goal = LinkGoal | 'article_view' | 'ege_selection' | 'program_card_view' | 'search_used' | 'results_requested'
   | 'results_empty' | 'score_started' | 'score_checked' | 'calendar_campus_selected' | 'calendar_outbound';
 type Command = [number, string, ...unknown[]];
 type Metrika = ((...command: Command) => void) & { a?: Command[]; l?: number };
@@ -55,6 +55,7 @@ export function setupAnalytics() {
       ecommerce: false,
     });
     ym(counter, 'hit', pageUrl, { referer: referrer });
+    if (document.querySelector('[data-article-page]')) once('article_view');
     if (document.querySelector('[data-program-page]')) reach('program_card_view');
     if (document.querySelector<HTMLSelectElement>('#campus')?.value || location.pathname === '/calendar/' && location.hash.startsWith('#campus-')) once('calendar_campus_selected');
 

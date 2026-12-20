@@ -16,6 +16,9 @@ errors = []
 links = set()
 anchors = {}
 titles = {}
+article_urls = set()
+list_urls = set()
+article_descriptions = set()
 class Page(HTMLParser):
     def __init__(self):
         super().__init__()
@@ -25,12 +28,21 @@ class Page(HTMLParser):
         self.ids = set()
         self.capture = ''
         self.title = ''
+        self.schemas = []
+        self.reader = False
+        self.listing = False
     def handle_starttag(self, tag, attrs):
         info = dict(attrs)
         if 'id' in info:
             if info['id'] in self.ids:
                 errors.append((path,'duplicate id',info['id']))
             self.ids.add(info['id'])
+        if 'data-article-page' in info:
+            self.reader = True
+        if info.get('id') == 'article-list':
+            self.listing = True
+        if tag == 'a' and self.listing and info.get('href','').startswith('/articles/'):
+            list_urls.add(info['href'])
         if tag == 'meta':
             self.meta[info.get('name') or info.get('property')] = info.get('content')
         if tag == 'link' and info.get('rel') == 'canonical':
@@ -47,7 +59,7 @@ class Page(HTMLParser):
         if self.capture == 'title':
             self.title += data
         elif self.capture == 'script':
-            json.loads(data)
+            self.schemas.append(json.loads(data))
     def handle_endtag(self,tag):
         if self.capture == tag:
             self.capture = ''
@@ -60,6 +72,18 @@ for file in root.rglob('*.html'):
     anchors[path] = page.ids
     if not page.title or page.h1 != 1 or not page.meta.get('description'):
         errors.append((path,'missing title/description or incorrect h1 count',page.h1))
+    if page.reader:
+        article_urls.add(path)
+        schemas = [s for s in page.schemas if s.get('@type') == 'Article']
+        if (len(schemas) != 1 or schemas[0].get('mainEntityOfPage') != origin+path
+                or schemas[0].get('description') != page.meta.get('description')
+                or schemas[0].get('datePublished') != page.meta.get('article:published_time')
+                or page.meta.get('og:type') != 'article' or origin+path not in indexed):
+            errors.append((path,'article metadata, schema or sitemap'))
+        desc = page.meta.get('description')
+        if desc in article_descriptions:
+            errors.append((path,'duplicate article description'))
+        article_descriptions.add(desc)
     if 'noindex' in page.meta.get('robots',''):
         if origin+path in indexed or page.canonical:
             errors.append((path,'excluded page has canonical or sitemap entry'))
@@ -75,7 +99,9 @@ for path,href in links:
         errors.append((path,'missing target',href))
     elif url.fragment and dest in anchors and unquote(url.fragment) not in anchors[dest]:
         errors.append((path,'missing anchor',href))
+if article_urls - list_urls:
+    errors.append(('articles missing from pagination',sorted(article_urls - list_urls)))
 duplicates = [paths for paths in titles.values() if len(paths)>1]
-print('SEO QA:',len(anchors),'pages,',len(found),'indexed,',len(links),'links, duplicate title groups',len(duplicates),duplicates)
+print('SEO QA:',len(anchors),'pages,',len(found),'in sitemap,',len(links),'links, duplicate title groups',len(duplicates),duplicates)
 print('SEO QA: sitemap delta', sorted(indexed ^ found)[:5],'errors',len(errors),errors[:8])
 assert not errors and indexed == found and not duplicates

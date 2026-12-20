@@ -190,6 +190,51 @@ try {
     assert.equal(await publicArticles.locator('header a[href="/articles/"]').count(),0);
     assert.match(await publicArticles.locator('meta[name=robots]').getAttribute('content'),/noindex/);
   }
+  if(await publicArticles.locator('.preview').count()){
+    const search=publicArticles.locator('#article-query');
+    const topic=publicArticles.locator('#article-topic');
+    const hits=publicArticles.locator('.matches li:not([hidden])');
+    const lastLink=publicArticles.locator('.matches a').last();
+    const lastHref=await lastLink.getAttribute('href');
+    await search.fill(await lastLink.textContent());
+    assert.equal(await hits.count(),1);
+    assert.equal(await hits.locator('a').getAttribute('href'),lastHref);
+    await search.fill('невозможныйзапрос');
+    assert.equal(await hits.count(),0);
+    assert.match(await publicArticles.locator('#article-status').textContent(),/Совпадений нет/);
+    await search.fill('егэ');
+    await topic.selectOption('ЕГЭ по предметам');
+    assert.ok(await hits.count()>1);
+    assert.ok(await hits.evaluateAll(nodes=>nodes.every(x=>x.dataset.topic==='ЕГЭ по предметам')));
+    await publicArticles.locator('#article-reset').click();
+    assert.ok(await publicArticles.locator('#article-list').isVisible());
+    const routes=await publicArticles.locator('.matches a').evaluateAll(nodes=>nodes.map(a=>a.pathname));
+    const narrow=watch(await context.newPage());
+    await narrow.setViewportSize({width:320,height:820});
+    for(const route of routes){
+      await narrow.goto(origin+route);
+      const issues=await narrow.evaluate(()=>({
+        overflow:document.documentElement.scrollWidth>innerWidth+1,
+        brokenContents:[...document.querySelectorAll('.contents a')].some(a=>!document.getElementById(decodeURIComponent(a.hash.slice(1)))),
+        unsafeSource:[...document.querySelectorAll('.reader a[href^="https:"]')].some(a=>a.target!=='_blank'||!a.relList.contains('noopener')),
+        missingBody:!document.querySelector('.reader .prose h2')
+      }));
+      assert.ok(!Object.values(issues).some(Boolean),route+' '+JSON.stringify(issues));
+    }
+    await narrow.close();
+    console.log('Library QA: '+routes.length+' mobile articles checked');
+    const reader=await go(context,'/articles/pravila-priema-2027/');
+    assert.ok(await reader.locator('.prose table').count());
+    for(const width of [320,390,768,1024,1440]) {
+      await fits(publicArticles,width,'library');
+      await fits(reader,width,'reader');
+    }
+    const checklists=await go(context,'/articles/kak-podat-dokumenty-v-vuz-na-byudzhet/');
+    const box=checklists.locator('.task-list-item input').first();
+    await box.check({timeout:3000});
+    assert.ok(await box.isChecked());
+    console.log('Library QA: cross-page search, category, empty results, reset, real tables and checklist OK');
+  }
   const fixture = preview();
   try {
     dist = resolve(fixture.dist);
@@ -215,13 +260,46 @@ try {
     await wait(()=>consent.evaluate(()=>window.ym.a.some(call=>call[2]==='score_checked')),'No comparison goal');
     await consent.locator('#selection-search').fill('private-query-788');
     await wait(()=>consent.evaluate(()=>window.ym.a.some(call=>call[2]==='results_empty')),'No empty search goal');
+    await consent.locator('#selection input[value=inf]').uncheck();
+    await consent.locator('#selection input[value=inf]').check();
+    await consent.locator('#selection').evaluate(form=>form.requestSubmit());
     const queue=await consent.evaluate(()=>window.ym.a);
+    const goals = new Set(queue.filter(e=>e[1]==='reachGoal').map(e=>e[2]));
     assert.equal(queue.find(call=>call[1]==='hit')[2],origin+'/');
     assert.ok(!JSON.stringify(queue).match(/private-query|247|exam=|city=/));
     await consent.locator('[data-analytics-settings]').click();
     await Promise.all([consent.waitForEvent('load'),deny.click()]);
     assert.equal(sdkRequests,1);
     assert.equal(await consent.evaluate(()=>typeof window.ym),'undefined');
+    const tracked=await go(isolated,'/articles/sample-7/?q=private-query#section');
+    assert.equal(await tracked.evaluate(()=>typeof window.ym),'undefined');
+    await tracked.locator('[data-analytics-settings]').click();
+    await tracked.locator('[data-analytics-choice=allow]').click();
+    await wait(()=>sdkRequests===2,'Missing consented article SDK load');
+    await tracked.evaluate(()=>document.addEventListener('click',e=>e.preventDefault(),{once:true}));
+    await tracked.locator('[data-analytics-goal=article_to_catalog]').click();
+    const events=await tracked.evaluate(()=>window.ym.a);
+    assert.deepEqual(events.filter(e=>e[1]==='reachGoal').map(e=>e[2]),['article_view','article_to_catalog']);
+    assert.equal(events.find(e=>e[1]==='hit')[2],origin+'/articles/sample-7/');
+    assert.ok(!JSON.stringify(events).includes('private-query'));
+    const campus=await go(isolated,'/calendar/');
+    await campus.locator('#campus').selectOption({index:1});
+    for(const selector of ['.calendar-item:visible [data-analytics-goal=university_outbound]','[data-analytics-goal=source_outbound]']) {
+      await campus.evaluate(()=>document.addEventListener('click',e=>e.preventDefault(),{once:true}));
+      await campus.locator(selector).first().click({timeout:3000});
+    }
+    const program=await go(isolated,'/vuz/itmo/01-03-02-prikladnaya-matematika-i-informatika/');
+    for (const page of [tracked,campus,program]) {
+      const calls=await page.evaluate(()=>window.ym.a);
+      for(const call of calls.filter(e=>e[1]==='reachGoal')){
+        assert.equal(call.length,3);
+        goals.add(call[2]);
+      }
+    }
+    assert.deepEqual(goals,new Set(['article_view','article_to_catalog','ege_selection','program_card_view',
+      'search_used','results_requested','results_empty','score_started','score_checked','calendar_campus_selected',
+      'calendar_outbound','university_outbound','source_outbound']));
+    console.log('Analytics QA: all '+goals.size+' goal identifiers observed');
     await isolated.close();
     console.log('Analytics QA: consent, denial, withdrawal, clean hit URL and goals OK (SDK intercepted)');
     const list=await go(context,'/articles/');
@@ -237,7 +315,7 @@ try {
     assert.equal(await article.locator('.reader img').count(),2);
     assert.ok(await article.locator('script[type="application/ld+json"]').evaluateAll(nodes=>nodes.some(node=>JSON.parse(node.textContent)['@type']==='Article')));
     await article.locator('.contents a').last().click();
-    assert.equal(new URL(article.url()).hash,'#section-2');
+    assert.equal(decodeURIComponent(new URL(article.url()).hash),'#выбор-вуза');
     await article.evaluate(()=>window.scrollTo(0,0));
     await list.goto(origin+'/articles/');
     for (const page of [list,article]) if(await page.locator('[data-analytics-choice=deny]').isVisible()) await page.locator('[data-analytics-choice=deny]').click();

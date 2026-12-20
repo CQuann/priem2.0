@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
+import { appendFileSync, readFileSync, existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 const read = path => readFileSync(join('dist',path),'utf8');
 const catalog = JSON.parse(read('compare.json'));
@@ -57,3 +57,26 @@ console.log('Verified rendered price overrides:',Object.keys(prices).length);
 
 assert.deepEqual(missing, [], 'New program codes need topic review');
 execFileSync('python3',['tests/seo.py','dist'],{stdio:'inherit'});
+
+const articles = existsSync('src/articles') ? readdirSync('src/articles').filter(file=>file.endsWith('.md')) : [];
+for(const file of articles){
+  const route='/articles/'+file.slice(0,-3)+'/';
+  assert.ok(sitemap.includes(route+'</loc>'),route);
+  const html=read(route+'index.html');
+  assert.match(html,/data-article-page/);
+  assert.doesNotMatch(html,/Исходные статьи:|Варианты заголовка:|Идеи для обложки:|Целевой запрос:|facts-\d+\.md|\|---\|/i);
+}
+if(process.env.GITHUB_STEP_SUMMARY){
+  const mode=process.env.PUBLIC_METRIKA_ENABLED==='true' ? 'после согласия' : 'выключена';
+  appendFileSync(process.env.GITHUB_STEP_SUMMARY,[
+    '## Состав проверенной сборки','',
+    '| Показатель | Значение |','| --- | --- |',
+    '| Программы | '+catalog.length+' |',
+    '| Сопоставимы по трём ЕГЭ | '+comparable.length+' |',
+    '| Темы | '+counts.size+' |',
+    '| Статьи | '+articles.length+' |',
+    '| Адреса в sitemap | '+(sitemap.match(/<loc>/g) ?? []).length+' |',
+    '| Метрика в сборке | '+mode+' |','',
+    'Сборка и SEO проверены. Итог браузерных тестов и статус публикации смотри в отдельных шагах запуска.','',
+  ].join('\n'));
+}

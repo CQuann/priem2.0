@@ -1,4 +1,6 @@
 ---
+import { articles } from '../data/publications';
+import { articlePath } from '../data/articles';
 import Layout from '../layouts/Layout.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import { checkedAt, referenceYear, targetYear, programs, universities, cities, subjects, programChoices } from '../data/catalog';
@@ -46,6 +48,7 @@ const faq = {
     '@type': 'Question', name: question, acceptedAnswer: { '@type': 'Answer', text: answer },
   })),
 };
+const guide = articles.find(item=>item.slug==='svyaz-vuza-i-professii-kak-vybrat-napravlenie');
 ---
 <Layout title="О проекте — Приём 2.0" description="Бесплатный сервис подбора ИТ и инженерных направлений по ЕГЭ. Сравни программы, сохрани интересные варианты и проверь первоисточники." structuredData={faq}>
   <Breadcrumbs current="О проекте" />
@@ -82,6 +85,7 @@ const faq = {
   </section>
   <section class="program-section faq"><h2>Частые вопросы</h2>
     {questions.map(({ question, answer }) => <details><summary>{question}</summary><p>{answer}</p></details>)}
+    {guide && <p><a href={articlePath(guide)}>Как выбрать направление по будущей профессии →</a></p>}
     <p>Нашёл ошибку? <a href={feedbackUrl}>Напиши нам</a> и приложи ссылку на карточку.</p>
   </section>
   <section class="program-section" id="start-selection">

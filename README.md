@@ -1,5 +1,7 @@
 # Приём 2.0
 
+**[Статус проекта и следующий шаг](docs/project/STATUS.md)** · [Решения](docs/project/DECISIONS.md) · [План](docs/project/ROADMAP.md) · [Запуски CI/CD](https://github.com/CQuann/priem2.0/actions)
+
 Статический сайт для выбора вузов и программ поступления. Шаблоны Astro находятся в `src/pages` и `src/components`, данные о поступлении — в `src/data`. Файлы из `public` попадают в готовую сборку, включая `.htaccess` для SprintHost.
 
 Для работы над проектом начните с [контекста проекта](docs/project/README.md). Там собраны текущее состояние, дорожная карта, принятые решения и правила данных. Порядок работы и обновления контекста описан в [AGENTS.md](AGENTS.md).
@@ -41,4 +43,4 @@ npm install --no-save --package-lock=false --ignore-scripts playwright-core@1.56
 CHROME_BIN="$(command -v chromium || command -v google-chrome)" PUBLIC_SITE_URL=https://edu-traektoria.online node tests/browser-smoke.mjs
 ```
 
-Браузерный тест создаёт изолированную сборку с примерами статей и удаляет её после проверки. Основная папка dist не меняется. При обновлении SVGO проверьте, можно ли убрать закрепление css-what 8.1.0 в overrides, затем повторите npm audit и тесты.
+Браузерный тест проверяет статьи из проекта на узком экране, затем создаёт изолированную сборку с примерами статей и удаляет её после проверки. Основная папка dist не меняется. При обновлении SVGO проверьте, можно ли убрать закрепление css-what 8.1.0 в overrides, затем повторите npm audit и тесты.
