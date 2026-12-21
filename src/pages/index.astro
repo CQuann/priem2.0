@@ -20,7 +20,7 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
           <label for="selection-search">Поиск по каталогу</label>
           <div class="search-box">
             <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
-            <input class="ym-disable-keys" id="selection-search" name="q" type="search" placeholder="Вуз, программа или код" autocomplete="off" />
+            <input class="ym-disable-keys" id="selection-search" name="q" type="search" placeholder="Вуз, программа, кафедра, код" autocomplete="off" />
           </div>
         </div>
         <div class="city-filter"><label for="selection-city">Город</label><select id="selection-city" name="city"><option value="">Все города</option>{cities.map(city => <option value={city}>{city}</option>)}</select></div>

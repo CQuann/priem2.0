@@ -1,4 +1,5 @@
-import { basisNames, confirmed, copy, number, priceText, programs, scopeLabel, scoreScale, scoreText, subjectName } from '../data/catalog';
+import { basisNames, confirmed, copy, militaryLabel, number, priceText, programs, referenceYear, scopeLabel, scoreScale, scoreText, subjectName } from '../data/catalog';
+import { housingSummary } from '../data/housing';
 import { examPreview } from '../data/selection';
 
 const years = new Intl.NumberFormat('ru', { style: 'unit', unit: 'year', unitDisplay: 'long' });
@@ -9,6 +10,10 @@ function entry(program: typeof programs[number]) {
   const paid = admissions.find(item => item.basis === 'paid');
   const seats = confirmed(budget?.places);
   const score = confirmed(budget?.score);
+  const housing = program.campus && confirmed(program.campus.dormitory) ? housingSummary[program.campus.id] : null;
+  const housingYear = program.campus?.dormitory?.year;
+  const units = confirmed(record.departments);
+  const unitYear = record.departments?.year;
   const duration = copy(record.duration_years);
   const exams = admissions.map(item => {
     const rows = examPreview([{ basis: item.basis, dvi: item.dvi?.required ?? null, combos: item.combinations ?? [] }]);
@@ -27,6 +32,9 @@ function entry(program: typeof programs[number]) {
       !budget ? '—' : seats === null ? 'Нет данных' : number.format(seats) + (['direction','enlarged_group'].includes(budget.current.scope) ? ' · ' + scopeLabel(budget.current.scope) : ''),
       !paid ? '—' : priceText(paid.price) ?? 'Нет данных',
       copy(record.disciplines)?.slice(0, 4).join(', ') || 'Уточни в вузе',
+      units ? (unitYear && unitYear < referenceYear ? unitYear + ' г. · ' : '') + units.map(unit => unit.name).join('\n') : 'Уточни в вузе',
+      housing ? (housingYear ? housingYear + ' г. · ' : '') + housing.join(' ') : 'Уточни в вузе',
+      militaryLabel(program.campus),
     ],
   };
 }

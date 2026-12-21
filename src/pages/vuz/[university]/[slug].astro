@@ -3,12 +3,13 @@ import Layout from '../../../layouts/Layout.astro';
 import Breadcrumbs from '../../../components/Breadcrumbs.astro';
 import ExamRequirements from '../../../components/ExamRequirements.astro';
 import AdmissionDetails from '../../../components/AdmissionDetails.astro';
+import Sources from '../../../components/Sources.astro';
 import CampusGuide from '../../../components/CampusGuide.astro';
 import ScoreComparison from '../../../components/ScoreComparison.astro';
 import ScoreHistory from '../../../components/ScoreHistory.astro';
 import {
   basisNames, confirmed, copy, landings, missingScore, number, priceText, programById, programs,
-  publicUrl, referenceYear, scopeLabel, scoreScale, scoreText, targetYear, universityPath, type Program,
+  publicUrl, referenceYear, scopeLabel, scoreScale, scoreText, sourceLinks, targetYear, universityPath, type Program,
 } from '../../../data/catalog';
 import { siteUrl } from '../../../data/site';
 
@@ -20,6 +21,8 @@ const { record, university, campus } = program;
 const programUrl = publicUrl(confirmed(record.url));
 const admissionsUrl = publicUrl(confirmed(campus?.admissions_contacts)?.url);
 const duration = copy(record.duration_years);
+const departments = confirmed(record.departments) ?? [];
+const departmentYear = record.departments?.year;
 const disciplines = copy(record.disciplines) ?? [];
 const roles = copy(record.graduate_roles) ?? [];
 const summary = copy(record.short_description);
@@ -67,7 +70,7 @@ const programSchema = summary || description ? {
     <div class="program-actions">
       <a class="button primary" href="#comparison" data-jump-score hidden>Проверить баллы</a>
       <button type="button" class="compare-toggle" data-compare={program.route} hidden></button>
-      {programUrl && <a class="button secondary" href={programUrl} data-analytics-goal="university_outbound">Программа на сайте вуза</a>}
+      {programUrl && <a class="button secondary" href={programUrl} data-analytics-goal="university_outbound">{record.url.scope === 'direction' ? 'Направление на сайте вуза' : 'Программа на сайте вуза'}</a>}
       {admissionsUrl && admissionsUrl !== programUrl && <a class={programUrl ? 'admissions-link' : 'button secondary'} href={admissionsUrl} data-analytics-goal="university_outbound">Приёмная комиссия</a>}
     </div>
   </section>
@@ -98,9 +101,19 @@ const programSchema = summary || description ? {
       </div>
       : <p class="meta section-intro">Уточни условия поступления в приёмной комиссии.</p>}
   </section>
-  {(studyDescription || profileChoice || disciplines.length > 0 || roles.length > 0) && (
+  {(departments.length > 0 || studyDescription || profileChoice || disciplines.length > 0 || roles.length > 0) && (
     <section id="study" class="program-section study-section">
-      <h2>Что изучают</h2>
+      <h2>Обучение на программе</h2>
+      {departments.length > 0 && <div class="departments panel">
+        <h3>Подразделения программы{departmentYear && departmentYear < referenceYear ? ' · данные ' + departmentYear + ' года' : ''}</h3>
+        <ul class="plain-list">
+          {departments.map(unit => {
+            const url = publicUrl(unit.url);
+            return <li>{url ? <a href={url} data-analytics-goal="university_outbound">{unit.name}</a> : unit.name}</li>;
+          })}
+        </ul>
+        <Sources links={sourceLinks([record.departments])} />
+      </div>}
       {studyDescription && <p>{studyDescription}</p>}
       {profileChoice && <p>{profileChoice.charAt(0).toLocaleUpperCase('ru') + profileChoice.slice(1)}</p>}
       <div class="description-grid">
@@ -123,6 +136,9 @@ const programSchema = summary || description ? {
 </Layout>
 
 <style>
+  .departments { margin-top: 1rem; padding: 1rem 1.25rem .55rem; overflow-wrap: anywhere; }
+  .departments h3 { font-size: 1.1rem; }
+  .departments ul { margin-block: .5rem .15rem; }
   .scope { display: block; }
   .program-actions {
     display: flex;

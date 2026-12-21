@@ -1,7 +1,7 @@
 ---
 import { housingSummary } from '../data/housing';
 import Sources from './Sources.astro';
-import { confirmed, publicUrl, referenceYear, sourceLinks, targetYear, type Campus } from '../data/catalog';
+import { confirmed, militaryLabel, publicUrl, referenceYear, sourceLinks, targetYear, type Campus } from '../data/catalog';
 import { calendarPath } from '../data/admissions-calendar';
 
 const { campus, city }: { campus?: Campus; city?: string } = Astro.props;
@@ -21,6 +21,8 @@ const dormitory = confirmed(campus?.dormitory);
 const highlights = campus && dormitory ? housingSummary[campus.id] : null;
 const more = dormitory && (!highlights || dormitory.length > 190) && campus?.id !== 'campus-miet-moscow';
 const dormitorySources = dormitory ? sourceLinks([campus?.dormitory]) : [];
+const training = confirmed(campus?.military_training);
+const trainingSources = training ? sourceLinks([campus?.military_training]) : [];
 const admissionsUrl = publicUrl(confirmed(campus?.admissions_contacts)?.url);
 ---
 <div class="detail-grid campus-guide">
@@ -39,6 +41,7 @@ const admissionsUrl = publicUrl(confirmed(campus?.admissions_contacts)?.url);
   </article>
   <article class="panel campus-fact">
     <h3>Общежитие{city ? ' · ' + city : ''}</h3>
+    {dormitory && campus?.dormitory?.year && <p class="meta">Заселение · {campus.dormitory.year} год</p>}
     {highlights ? <ul class="housing">{highlights.map(text => <li>{text}</li>)}</ul>
       : !dormitory && <p>Наличие мест уточни в приёмной комиссии.</p>}
     {more && <details>
@@ -47,12 +50,27 @@ const admissionsUrl = publicUrl(confirmed(campus?.admissions_contacts)?.url);
     </details>}
     <Sources links={dormitorySources} />
   </article>
+  <article class="panel campus-fact training">
+    <h3>Военный учебный центр{city ? ' · ' + city : ''}</h3>
+    {training ? <>
+      <p>{militaryLabel(campus)}</p>
+      <details>
+        <summary>О военной подготовке</summary>
+        <p>{training.summary}</p>
+      </details>
+      <Sources links={trainingSources} />
+    </> : <p>Нет подтверждённых сведений о ВУЦ. Уточни в приёмной комиссии, доступна ли военная подготовка.</p>}
+  </article>
 </div>
 <p class="campus-links"><a href={campus ? calendarPath(campus.id) : '/calendar/'}>Календарь приёма</a>{admissionsUrl && <> · <a href={admissionsUrl} data-analytics-goal="university_outbound">Сайт приёмной комиссии</a></>}</p>
 
 <style>
   .campus-guide { margin-top: .75rem; }
   .campus-fact { padding: clamp(.85rem, 3vw, 1.25rem); min-width: 0; overflow-wrap: anywhere; }
+  @media (min-width: 960px) {
+    .campus-guide { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (max-width: 959px) { .training { grid-column: 1 / -1; } }
   .campus-fact h3 { font-size: 1.1rem; }
   .campus-fact p, .campus-fact details { margin-top: .45rem; }
   .campus-fact summary { min-height: 34px; align-content: center; }

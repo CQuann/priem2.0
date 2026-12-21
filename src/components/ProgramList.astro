@@ -17,7 +17,7 @@ const { items = programs, filterable = false, selectedSubjects }: { items?: Prog
     const shared = budget && ['direction', 'enlarged_group'].includes(budget.current.scope);
     const price = priceText(paid?.price);
     const preview = examPreview(choices);
-    const searchText = [program.name, confirmed(program.record.official_name), program.code, program.university.full_name, program.university.short_name, program.university.source_short_name, program.city].join(' ');
+    const searchText = [program.name, confirmed(program.record.official_name), program.code, program.university.full_name, program.university.short_name, program.university.source_short_name, program.city, ...(confirmed(program.record.departments) ?? []).map(unit => unit.name)].join(' ');
     return (
       <article class="result panel" data-program={filterable ? JSON.stringify(choices) : undefined}
         data-city={filterable ? program.city : undefined} data-search={filterable ? searchText : undefined}>

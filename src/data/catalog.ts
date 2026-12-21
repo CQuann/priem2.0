@@ -8,7 +8,7 @@ export type Fact<T> = {
   status: string;
   source_ids: string[];
   checked_at?: string;
-  year?: number;
+  year?: number | null;
   special?: string;
   evidence?: string;
   unit?: string;
@@ -34,13 +34,17 @@ type Competition = {
   cost?: { price?: Fact<number> };
 };
 
+type Department = { kind: 'institute' | 'department' | 'chair' | 'base'; name: string; url: string | null };
+type MilitaryTraining = { availability: 'available' | 'partner_access'; name: string; summary: string; url: string };
+
 type RecordOfProgram = {
+  departments?: Fact<Department[]>;
   id: string;
   campus_id: string;
   direction_code: string;
   official_name: Fact<string>;
   level: string;
-  url: Fact<string>;
+  url: Fact<string> & { scope?: 'direction' };
   short_description?: Fact<string>;
   admission_note?: Fact<string>;
   profile_choice?: Fact<string>;
@@ -62,6 +66,7 @@ export type Campus = {
     document?: Fact<string>;
   };
   dormitory?: Fact<string>;
+  military_training?: Fact<MilitaryTraining>;
 };
 type Option = {
   id: string;
@@ -70,6 +75,7 @@ type Option = {
   university_id: string;
   program_ids: string[];
   competition_ids: string[];
+  min_scores_by_competition?: Record<string, Fact<Record<string, number>>>;
   selection_unit_id: string;
   has_budget_2026?: boolean;
   profile_after_admission?: boolean;
@@ -97,6 +103,15 @@ export const subjectName = (id: string) => subjectNames.get(id) ?? id;
 export const universityPath = (slug: string) => `/vuz/${slug}/`;
 export const confirmed = <T>(fact?: Fact<T>) => fact && ['verified', 'derived'].includes(fact.status) ? fact.value : null;
 export const copy = <T>(fact?: Fact<T>) => fact?.status === 'editorial' ? fact.value : confirmed(fact);
+
+export function militaryLabel(campus?: Campus) {
+  const fact = campus?.military_training;
+  const training = confirmed(fact);
+  if (!training) return 'Уточни в вузе';
+  if (training.availability === 'partner_access') return training.name + (fact?.year ? ' · набор ' + fact.year + ' года' : '') + '. Подготовка в другом вузе.';
+  if (fact?.year && fact.year < referenceYear) return 'Центр указан в документах ' + fact.year + ' года. Уточни текущий набор.';
+  return 'В вузе есть ВУЦ. Уточни условия отбора для своей программы.';
+}
 
 export function scoreScale(fact?: Fact<number>) {
   const value = confirmed(fact);
@@ -180,7 +195,9 @@ function makeProgram(option: Option) {
   const competitions = option.competition_ids.map(id => {
     const competition = competitionsById.get(id);
     if (!competition) throw new Error(`Missing competition ${id}`);
-    return university.id === 'uni-hse' ? withConfirmedHseScale(competition) : competition;
+    const minima = option.min_scores_by_competition?.[id];
+    const scoped = minima ? { ...competition, requirements: { ...competition.requirements, min_scores: minima } } : competition;
+    return university.id === 'uni-hse' ? withConfirmedHseScale(scoped) : scoped;
   });
   const admissions = (['budget', 'paid'] as const).flatMap(basis => {
     if (basis === 'budget' && option.has_budget_2026 === false) return [];

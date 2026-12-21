@@ -25,7 +25,7 @@ import { referenceYear } from '../data/catalog';
   const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-compare]')];
   const key = 'priem-comparison-v1';
   const limit = 3;
-  const labels = ['Город и код', 'Уровень', 'Обучение', 'Экзамены', 'Проходной на бюджет', 'Бюджетные места с квотами', 'Стоимость', 'Примеры дисциплин'];
+  const labels = ['Город и код', 'Уровень', 'Обучение', 'Экзамены', 'Проходной на бюджет', 'Бюджетные места с квотами', 'Стоимость', 'Примеры дисциплин', 'Подразделения программы', 'Общежитие', 'Военный учебный центр'];
   let list: string[] = [];
   let catalog: ComparisonEntry[] | undefined;
   function refresh() {
