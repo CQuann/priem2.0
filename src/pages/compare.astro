@@ -1,10 +1,9 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { referenceYear } from '../data/catalog';
 ---
 <Layout title="Сравнение направлений — Приём 2.0" description="Сравни условия поступления и сохрани ссылку." indexable={false}>
-  <section class="page-heading"><h1>Сравнение направлений</h1><p>Условия {referenceYear} года. Прошлые баллы — ориентир. Зачисление не гарантировано.</p></section>
-  <div class="compare-tools panel">
+  <section class="page-heading"><h1>Сравнение направлений</h1></section>
+  <div class="compare-tools panel" hidden>
     <label><input id="differences" type="checkbox" /> Только различия</label>
     <button class="button secondary" id="share" type="button" disabled>Скопировать ссылку</button>
     <a class="button secondary" href="/#selection">Добавить программы</a>
@@ -50,6 +49,7 @@ import { referenceYear } from '../data/catalog';
     visible = snapshot !== null ? snapshot.flatMap(id => byId.get(id) ?? []) : [...routes].flatMap(route => byRoute.get(route) ?? []);
     only.disabled = visible.length < 2;
     if (only.disabled) only.checked = false;
+    document.querySelector<HTMLElement>('.compare-tools')!.hidden = !visible.length;
     share.disabled = !visible.length;
     clear.disabled = !visible.length && snapshot === null;
     status.textContent = !visible.length ? '' : 'Программ в сравнении — ' + visible.length;

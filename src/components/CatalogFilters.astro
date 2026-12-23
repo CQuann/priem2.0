@@ -1,0 +1,16 @@
+---
+import ChoiceMenu from './ChoiceMenu.astro';
+import { cities, programs } from '../data/catalog';
+import { topics } from '../data/topics';
+import { universitySearchAliases } from '../data/selection';
+const schools = [...new Map(programs.map(({university:u}) => [u.slug, {
+  value:u.slug, label:u.short_name, aliases:[u.full_name, universitySearchAliases(u.slug)].join(' '),
+}])).values()];
+---
+<ChoiceMenu id="selection-city" name="city" label="Города" search="Найти город" empty="Все города"
+  options={cities.map(city => ({label:city, value:city, aliases:city==='Санкт-Петербург' ? 'Питер СПб' : ''}))} />
+<ChoiceMenu id="selection-school" name="school" label="Вузы" search="Название или сокращение" empty="Все вузы" options={schools} />
+<ChoiceMenu id="selection-basis" name="basis" label="Обучение" empty="Любое"
+  options={[{value:'budget',label:'Бюджет'},{value:'paid',label:'Платное'}]} />
+<ChoiceMenu id="selection-tag" name="tag" label="Тематики" search="Найти тему" empty="Все темы"
+  options={topics.map(topic => ({value:topic.id,label:topic.name}))} />

@@ -37,7 +37,27 @@ try {
     await page.screenshot({path:'test-results/'+name+'-'+width+'.png',fullPage:false});
     assert.ok(sizes.body<=sizes.viewport+2,name+' overflow '+JSON.stringify(sizes));
   }
+  for (const route of ['/compare/','/favorites/']) {
+    const short=await go(context,route);
+    await short.locator(route==='/compare/'?'#compare-empty':'#favorites-empty').waitFor();
+    assert.ok(await short.locator('footer.site-footer').evaluate(el=>Math.abs(el.getBoundingClientRect().bottom-innerHeight)<2));
+    await short.close();
+  }
   const searchPage=await go(context,'/');
+  await searchPage.click('#selection-school summary');
+  for(const name of ['itmo','mai']) await searchPage.check('#selection-school input[value="'+name+'"]');
+  await searchPage.click('#selection-school [data-done]');
+  assert.equal(new URL(searchPage.url()).searchParams.getAll('school').length,2);
+  await searchPage.reload();
+  await searchPage.waitForSelector('#selection-school input:checked',{state:'attached'});
+  assert.equal(await searchPage.locator('#selection-school input:checked').count(),2);
+  assert.ok(await searchPage.locator('#exact-group .result').evaluateAll(cards=>cards.length>0&&cards.every(card=>['itmo','mai'].includes(card.dataset.programRoute.split('/')[2]))));
+  await searchPage.locator('#selection button[type=reset]').click();
+
+  await searchPage.fill('#selection-search','Ракетные двигатели');
+  const longTitle=searchPage.locator('#catalog .result-title-wrap:visible').first();
+  await longTitle.hover();
+  assert.ok(await longTitle.evaluate(el=>el.dataset.clipped==='true' && getComputedStyle(el,'::after').display==='block' && el.clientHeight<=2*parseFloat(getComputedStyle(el).lineHeight)+1));
   for(const query of ['МГУ','itmo','бауманка','0903','кафедра 304']) {
     await searchPage.locator('#selection-search').fill(query);
     assert.ok(await searchPage.locator('#exact-group .result:not([hidden])').count()>0,query+' returned no results');
@@ -63,7 +83,9 @@ try {
   await main.locator('#selection input[value=math]').check();
   await main.locator('#selection input[value=inf]').check();
   await main.locator('#selection-city summary').click();
+  await main.fill('#selection-city input[type=search]', 'моск');
   await main.locator('[name=city][value="Москва"]').check();
+  await main.fill('#selection-city input[type=search]', 'петер');
   await main.locator('[name=city][value="Санкт-Петербург"]').check();
   await main.locator('#selection-city summary').click();
   assert.deepEqual(new URL(main.url()).searchParams.getAll('city'),['Москва','Санкт-Петербург']);
@@ -104,9 +126,13 @@ try {
   await main.locator('#selection-above').check();
   assert.ok(await main.locator('#exact-group .result:not([hidden])').evaluateAll(cards=>cards.every(card=>card.querySelector('[data-score-match]')?.textContent.includes('к проходному'))));
   await main.locator('#selection-above').uncheck();
-  await main.locator('#selection-tag').selectOption({index:1});
-  assert.ok(await main.locator('#exact-group .result:not([hidden])').evaluateAll(cards=>cards.every(card=>card.dataset.topics.split(' ').includes(document.querySelector('#selection-tag').value))));
-  await main.locator('#selection-tag').selectOption('');
+  await main.click('#selection-tag summary');
+  await main.check('#selection-tag input[value="software"]');
+  await main.check('#selection-tag input[value="automation"]');
+  assert.deepEqual(new URL(main.url()).searchParams.getAll('tag').sort(),['automation','software']);
+  assert.ok(await exact.count()>0 && await exact.evaluateAll(cards=>cards.every(card=>card.dataset.topics.split(' ').some(t=>['software','automation'].includes(t)))));
+  await main.click('#selection-tag [data-clear]');
+  await main.click('#selection-tag [data-done]');
   await main.locator('#selection-sort').selectOption('');
   const card=exact.first();
   const route=await card.getAttribute('data-program-route');
@@ -155,13 +181,18 @@ try {
   const about=await go(context,'/about/');
   await about.locator('#start-selection input[value=math]').check();
   await about.locator('#start-selection input[value=inf]').check();
-  await about.locator('#start-selection details summary').click();
+  await about.locator('#start-selection #selection-city summary').click();
   await about.locator('#start-selection input[value="Москва"]').check();
   await about.locator('#start-selection input[value="Санкт-Петербург"]').check();
   await about.locator('#start-selection input[value="Самара"]').check();
-  await about.locator('#start-selection select[name=basis]').selectOption('budget');
-  await about.locator('#start-selection select[name=tag]').selectOption('software');
-  await about.locator('#start-selection input[name=dvi]').check();
+  await about.click('#selection-city [data-done]');
+  await about.click('#selection-basis summary');
+  await about.check('#selection-basis input[value="budget"]');
+  await about.click('#selection-basis [data-done]');
+  await about.click('#selection-tag summary');
+  await about.check('#selection-tag input[value="software"]');
+  await about.click('#selection-tag [data-done]');
+  await about.check('#start-selection input[name=dvi]');
   await about.locator('#start-selection button[type=submit]').click();
   await about.waitForURL(/exam=/);
   assert.ok(new URL(about.url()).searchParams.getAll('exam').includes('inf'));
@@ -169,8 +200,8 @@ try {
   for (let attempt=0;attempt<2;attempt++) {
     if (attempt) await about.reload();
     await about.waitForSelector('#exact-group .result:not([hidden])');
-    assert.equal(await about.locator('#selection-basis').inputValue(),'budget');
-    assert.equal(await about.locator('#selection-tag').inputValue(),'software');
+    assert.equal(await about.locator('#selection-basis input:checked').inputValue(),'budget');
+    assert.equal(await about.locator('#selection-tag input:checked').inputValue(),'software');
     assert.ok(await about.locator('#selection [name=dvi]').isChecked());
     assert.equal(await about.locator('#selection [name=exam]:checked').count(),3);
     assert.equal(await about.locator('#selection [name=city]:checked').count(),3);
@@ -178,17 +209,21 @@ try {
       ['Москва','Санкт-Петербург','Самара'].includes(card.dataset.city) && card.dataset.topics.split(' ').includes('software') && !card.querySelector('[data-basis-tag=paid]:not([hidden])'))));
   }
   await about.locator('#selection-city summary').click();
-  await about.locator('#clear-cities').click();
-  await about.locator('#apply-cities').click();
+  await about.locator('#selection-city [data-clear]').click();
+  await about.locator('#selection-city [data-done]').click();
   assert.equal(new URL(about.url()).searchParams.getAll('city').length,0);
-  assert.equal(await about.locator('#selection-tag').inputValue(),'software');
+  assert.equal(await about.locator('#selection-tag input:checked').inputValue(),'software');
   const calendar=await go(context,'/calendar/#campus-hse-moscow');
-  assert.equal(await calendar.locator('#campus').inputValue(),'campus-hse-moscow');
+  assert.equal(await calendar.locator('#campus input:checked').inputValue(),'campus-hse-moscow');
   assert.ok(await calendar.locator('#budget-dates .timeline').isVisible());
-  await calendar.locator('#campus').selectOption({index:2});
-  const campusId=await calendar.locator('#campus').inputValue();
+  await calendar.click('#campus summary');
+  const extraCampus=calendar.locator('#campus input[type=checkbox]:not(:checked)').first();
+  const campusId=await extraCampus.inputValue();
+  await extraCampus.check();
+  await calendar.click('#campus [data-done]');
   await calendar.reload();
-  assert.equal(await calendar.locator('.calendar-item:visible').getAttribute('id'),campusId);
+  assert.equal(await calendar.locator('.calendar-item:visible').count(),2);
+  assert.ok(await calendar.locator('#'+campusId).isVisible());
   assert.match(await calendar.locator('#extra-intake').innerText(),/28 и 29 августа/);
   const aboutPage=await go(context,'/about/');
   for (const [page,name] of [[main,'catalog'],[detail,'program'],[compare,'compare'],[favorites,'favorites'],[calendar,'calendar'],[aboutPage,'about']]){
@@ -216,7 +251,9 @@ try {
     assert.equal(await hits.count(),0);
     assert.match(await publicArticles.locator('#article-status').textContent(),/Совпадений нет/);
     await search.fill('егэ');
-    await topic.selectOption('ЕГЭ по предметам');
+    await topic.locator('summary').click();
+    await topic.locator('input[value="ЕГЭ по предметам"]').check();
+    await topic.locator('[data-done]').click();
     assert.ok(await hits.count()>1);
     assert.ok(await hits.evaluateAll(nodes=>nodes.every(x=>x.dataset.topic==='ЕГЭ по предметам')));
     await publicArticles.locator('#article-reset').click();
@@ -296,7 +333,9 @@ try {
     assert.equal(events.find(e=>e[1]==='hit')[2],origin+'/articles/sample-7/');
     assert.ok(!JSON.stringify(events).includes('private-query'));
     const campus=await go(isolated,'/calendar/');
-    await campus.locator('#campus').selectOption({index:1});
+    await campus.click('#campus summary');
+    await campus.locator('#campus input[type=checkbox]').first().check();
+    await campus.click('#campus [data-done]');
     for(const selector of ['.calendar-item:visible [data-analytics-goal=university_outbound]','[data-analytics-goal=source_outbound]']) {
       await campus.evaluate(()=>document.addEventListener('click',e=>e.preventDefault(),{once:true}));
       await campus.locator(selector).first().click({timeout:3000});

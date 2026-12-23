@@ -321,7 +321,7 @@ const topicLandings: typeof existingLandings = existingLandings
   });
 export const landings = [...existingLandings, ...directionLandings, ...topicLandings];
 export const contestCountHelp = 'Общий конкурс нескольких программ считается один раз.';
-export const scopeLabel = (scope: string) => ({ program: 'Конкурс по программе', direction: 'Общий конкурс по направлению', enlarged_group: 'Общий конкурс по группе направлений' })[scope] ?? 'Уровень конкурса уточняется';
+export const scopeLabel = (scope: string) => ({ program: 'Конкурс по программе', direction: 'Места делят несколько программ', enlarged_group: 'Места делят несколько направлений' })[scope] ?? 'Уровень конкурса уточняется';
 export const number = new Intl.NumberFormat('ru-RU');
 
 export function priceText(fact?: Fact<number>) {

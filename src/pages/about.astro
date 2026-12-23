@@ -1,6 +1,7 @@
 ---
 import { articles } from '../data/publications';
 import { articlePath } from '../data/articles';
+import CatalogFilters from '../components/CatalogFilters.astro';
 import Layout from '../layouts/Layout.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import { checkedAt, referenceYear, targetYear, programs, universities, cities, subjects, programChoices } from '../data/catalog';
@@ -57,25 +58,63 @@ const guide = articles.find(item=>item.slug==='svyaz-vuza-i-professii-kak-vybrat
 <Layout title="О проекте — Приём 2.0" description="Бесплатный сервис подбора ИТ и инженерных направлений по ЕГЭ. Сравни программы, сохрани интересные варианты и проверь первоисточники." structuredData={faq}>
   <Breadcrumbs current="О проекте" />
   <section class="intro">
-    <div>
-      <p class="eyebrow">Приём 2.0 · Бесплатно и без регистрации</p>
-      <h1>Выбери ИТ‑программу под свои ЕГЭ</h1>
-      <p>Найди программы под свои предметы. Сравни проходные баллы, бюджетные места и стоимость.</p>
-      <a class="button primary" href="#start-selection">Подобрать направления</a>
+    <div class="intro-copy">
+      <p class="eyebrow">Приём 2.0 · Бесплатный сервис</p>
+      <h1>Найди своё направление <em>в ИТ</em></h1>
+      <p class="intro-lead">Выбрать вуз проще, когда условия поступления собраны в одном месте. Подбери программы по своим ЕГЭ, сравни их и составь список интересных вариантов.</p>
+      <div class="hero-actions">
+        <a class="button primary" href="#start-selection">Подобрать направления</a>
+        <span>Без регистрации</span>
+      </div>
     </div>
     <aside class="sample panel" aria-label="Пример подбора">
+      <div class="sample-heading"><p class="eyebrow">Пример подбора</p><span class="sample-year">Набор {referenceYear}</span></div>
       <h2>Куда можно поступать?</h2>
-      <p>Русский язык, профильная математика и информатика</p>
+      <ul class="sample-exams" aria-label="Выбранные предметы">
+        <li>Русский язык</li><li>Профильная математика</li><li>Информатика</li>
+      </ul>
+      <p class="meta sample-label">Подходящие программы без ДВИ</p>
       <dl>{examples.map(({city,count}) => <div><dt>{city}</dt><dd>{count}</dd></div>)}</dl>
-      <p class="meta">Подходящие программы без ДВИ · {referenceYear}</p>
-      <a href={exampleLink}>Открыть эти варианты →</a>
+      <a class="sample-link" href={exampleLink}>Открыть эти варианты <span aria-hidden="true">→</span></a>
     </aside>
   </section>
-  <dl class="catalog-counts"><div><dt>Программы</dt><dd>{programs.length}</dd></div><div><dt>Вузы</dt><dd>{universities.length}</dd></div><div><dt>Города</dt><dd>{cities.length}</dd></div></dl>
-  <section class="program-section about-steps" aria-label="Как пользоваться сервисом">
-    <article><h2>Подбери</h2><p>Выбери города и ЕГЭ. Посмотри, какие экзамены нужны.</p></article>
-    <article><h2>Сравни</h2><p>Сохрани интересные варианты и выдели различия между ними.</p></article>
-    <article><h2>Поступай</h2><p>Сверь условия вуза и следи за <a href="/calendar/">календарём приёма</a>.</p></article>
+  <dl class="about-catalog-counts" aria-label="Охват каталога">
+    <div><dt>Программы</dt><dd>{programs.length}</dd></div>
+    <div><dt>Вузы</dt><dd>{universities.length}</dd></div>
+    <div><dt>Города</dt><dd>{cities.length}</dd></div>
+  </dl>
+  <section class="program-section team" aria-labelledby="team-title">
+    <div class="team-heading">
+      <p class="eyebrow">Команда проекта</p>
+      <h2 id="team-title">Geekz и путь в ИТ</h2>
+      <p class="team-lead">Путь в ИТ начинается с любопытства. Как научить машину видеть? Как защитить данные? Как создать игру, в которую захотят играть тысячи людей?</p>
+    </div>
+    <div class="team-body">
+      <article class="team-story panel">
+        <h3>От первого интереса до выбора вуза</h3>
+        <p>Образовательный центр Geekz («Гикз») помогает школьникам превратить интерес к технологиям в план поступления. Команда знакомит ребят с ИТ‑профессиями, помогает выбрать направление и подготовиться к ЕГЭ.</p>
+        <p>При участии Geekz появился «Приём 2.0». Здесь можно пройти весь путь от «хочу разрабатывать игры» до списка программ, сравнить дисциплины и узнать, какие ЕГЭ сдавать. В <a href="/articles/">статьях Geekz</a> разбираем каждый этап поступления.</p>
+        <a class="team-site" href="https://geekz.ru/" target="_blank" rel="noopener noreferrer">Сайт образовательного центра Geekz <span aria-hidden="true">↗</span></a>
+      </article>
+      <article class="team-sources panel">
+        <h3>Осознанный выбор и открытые данные</h3>
+        <p>Сведения для каталога сверяем с официальными документами вузов. В карточках доступны источники и год набора.</p>
+        <p>Пока уточняются правила {targetYear} года, данные {referenceYear} года помогают сориентироваться.</p>
+        <p class="data-date">Последнее обновление каталога<br/><strong>{checkedAt}</strong></p>
+      </article>
+      <aside class="team-legal">
+        <div><h3>Документы Geekz</h3><p>Образовательная организация ООО «Гикз»</p></div>
+        <a href="https://drive.google.com/file/d/1FzSrzKvMvox5zJqoe2UtUaFFL28RMEcH/view" target="_blank" rel="noopener noreferrer">Выписка о лицензии № 041269 <span aria-hidden="true">↗</span></a>
+      </aside>
+    </div>
+  </section>
+  <section class="program-section" aria-labelledby="about-steps-title">
+    <h2 id="about-steps-title">Как пользоваться сервисом</h2>
+    <div class="about-steps">
+      <article><span aria-hidden="true" class="step-index">01</span><h3>Подбери</h3><p>Выбери города и ЕГЭ. Посмотри, какие экзамены нужны.</p></article>
+      <article><span aria-hidden="true" class="step-index">02</span><h3>Сравни</h3><p>Сохрани интересные варианты и выдели различия между ними.</p></article>
+      <article><span aria-hidden="true" class="step-index">03</span><h3>Поступай</h3><p>Сверь условия вуза и следи за <a href="/calendar/">календарём приёма</a>.</p></article>
+    </div>
   </section>
   <section class="program-section" id="start-selection">
     <h2>Какие ЕГЭ ты сдаёшь?</h2>
@@ -84,26 +123,10 @@ const guide = articles.find(item=>item.slug==='svyaz-vuza-i-professii-kak-vybrat
       <fieldset><legend>Предметы ЕГЭ</legend><div class="subject-grid">
         {subjects.map(subject => <label class="subject"><input type="checkbox" name="exam" value={subject.id} checked={subject.id === 'rus'} disabled={subject.id === 'rus'} /><span>{subject.name}</span></label>)}
       </div><input type="hidden" name="exam" value="rus" /></fieldset>
-      <details><summary>Города · <span id="about-cities">все</span></summary>
-        <div class="subject-grid">{cities.map(city => <label class="subject"><input type="checkbox" name="city" value={city} /><span>{city}</span></label>)}</div>
-      </details>
-      <div class="filters">
-        <label class="city-filter">Обучение<select name="basis"><option value="">Любое</option><option value="budget">Бюджет</option><option value="paid">Платное</option></select></label>
-        <label class="city-filter">Тематика<select name="tag"><option value="">Любая</option>{topics.map(topic => <option value={topic.id}>{topic.name}</option>)}</select></label>
-      </div>
+      <div class="filters"><CatalogFilters /></div>
       <label class="dvi-toggle"><input type="checkbox" value="1" name="dvi" /> Включить программы с дополнительным экзаменом (ДВИ)</label>
       <div class="selection-actions"><button type="submit" class="button primary">Показать программы</button><button type="reset" class="text-button">Сбросить</button></div>
     </form>
-  </section>
-  <section class="program-section team panel">
-    <div><h2>Кто делает проект</h2>
-      <p>«Приём 2.0» создан при участии образовательного центра <a href="https://geekz.ru/" target="_blank" rel="noopener noreferrer">Geekz</a>. Команда помогает школьникам выбрать ИТ‑профессию и подготовиться к ЕГЭ.</p>
-      <p><a href="https://drive.google.com/file/d/1FzSrzKvMvox5zJqoe2UtUaFFL28RMEcH/view" target="_blank" rel="noopener noreferrer">Выписка о лицензии ООО «Гикз» № 041269 ↗</a></p>
-    </div>
-    <div><h2>Как проверяем условия</h2>
-      <p>Сверяем сведения с документами вузов. В карточках можно открыть источники и посмотреть год набора. Последнее обновление каталога — {checkedAt}.</p>
-      <p>Пока вузы уточняют правила на {targetYear} год, используй данные {referenceYear} года как ориентир.</p>
-    </div>
   </section>
   <section class="program-section faq"><h2>Частые вопросы</h2>
     {questions.map(({ question, answer }) => <details><summary>{question}</summary><p>{answer}</p></details>)}
@@ -111,33 +134,66 @@ const guide = articles.find(item=>item.slug==='svyaz-vuza-i-professii-kak-vybrat
     <p>Нашёл ошибку? <a href={feedbackUrl}>Напиши нам</a> и приложи ссылку на карточку.</p>
   </section>
 </Layout>
-<script>
-  const picker = document.querySelector<HTMLFormElement>('.about-picker')!;
-  function showCities() {
-    const chosen = new FormData(picker).getAll('city');
-    document.getElementById('about-cities')!.textContent = chosen.join(', ') || 'все';
-  }
-  picker.addEventListener('change', showCities);
-  picker.addEventListener('reset', () => requestAnimationFrame(showCities));
-  window.addEventListener('pageshow', showCities);
-</script>
 <style>
-  .intro, .team, .about-steps, .filters { display: grid; gap: clamp(1rem,3vw,2.4rem); grid-template-columns: repeat(2,minmax(0,1fr)); }
-  .intro { margin-block: 1.25rem; padding: clamp(1rem,4vw,3rem); background: linear-gradient(115deg,#e3f0ff,#eff6ff 65%,#d4ebff); border-radius: 16px; align-items: center; grid-template-columns: 1.4fr 1fr; }
-  .intro h1 { margin-block: .6rem .9rem; font-size: clamp(2rem,4vw,3rem); max-width: 20ch; text-wrap: balance; }
-  .intro > div > p:not(.eyebrow) { max-width: 48ch; font-size: 1.08rem; }
-  .intro .button { margin-top: 1.35rem; }
-  .sample, .team { padding: clamp(1rem,2.5vw,2rem); }
-  .sample { box-shadow: 0 12px 32px rgb(23 41 65 / 6%); }
-  .sample dl div { display: flex; justify-content: space-between; gap: .5rem; padding: .65rem 0; border-top: 1px solid var(--line); }
-  .sample dd { margin: 0; color: var(--blue-dark); font-weight: 750; }
-  .sample a { display: inline-block; margin-top: .75rem; font-weight: 650; }
-  .sample h2, .team h2, .about-steps h2 { font-size: 1.3rem; }
-  .about-steps { grid-template-columns: repeat(3,minmax(0,1fr)); }
-  .about-steps { gap: .75rem; }
-  .about-steps article { padding: clamp(1rem, 2vw, 1.5rem); background: white; border: 1px solid var(--line); border-radius: 16px; }
-  .about-steps h2 { color: var(--blue-dark); }
-  .about-steps p, .team p, .sample p, .faq p, #start-selection p { margin-top: .6rem; color: var(--muted); }
+  .intro {
+    position: relative; display: grid; align-items: center;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: clamp(1.25rem, 3.5vw, 3rem); overflow: hidden;
+    margin-block: 1.3rem; padding: clamp(1.2rem,4vw,3rem);
+    color: #f7fbff; border-radius: 22px;
+    background: radial-gradient(ellipse at 98% 5%, #246be0 0, transparent 53%), linear-gradient(132deg,#10295b,#123d9a 72%,#174bba);
+    box-shadow: 0 16px 36px rgb(23 64 148 / 10%);
+  }
+  .intro-copy { min-width: 0; }
+  .intro .intro-copy .eyebrow { color: #b7d6ff; font-weight: 650; }
+  .intro h1 { margin-block: .6rem 1rem; color: white; font-size: clamp(2.2rem,4.6vw,3.8rem); max-width: 18ch; line-height: 1.09; }
+  .intro h1 em { font-style: normal; color: #b4d7ff; white-space: nowrap; }
+  .intro-lead { max-width: 47ch; color: #e2efff; font-size: clamp(1rem, 1.5vw, 1.12rem); line-height: 1.6; }
+  .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; margin-top: 1.5rem; }
+  .hero-actions .primary { background: white; color: #10367e; padding: .8rem 1.2rem; }
+  .hero-actions .primary:hover { background: #e4efff; }
+  .hero-actions > span { color: #c9e0ff; font-size: .9rem; }
+  .sample { color: var(--ink); min-width:0; border-radius: 18px; padding: clamp(1rem,2.4vw,1.8rem); box-shadow: 0 12px 30px rgb(10 35 99 / 18%); }
+  .sample-heading { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .35rem; align-items: center; }
+  .sample-heading .eyebrow { margin: 0; color: var(--blue-dark); }
+  .sample-year { font-size: .83rem; color: var(--muted); }
+  .sample h2 { margin-top: .65rem; font-size: clamp(1.2rem,2.1vw,1.55rem); }
+  .sample-exams { display:flex; flex-wrap:wrap; gap:.3rem; padding:0; margin:.9rem 0 1.25rem; list-style:none; }
+  .sample-exams li { padding:.28rem .55rem; background:var(--blue-soft); color:var(--blue-dark); border-radius:7px; font-size:.86rem; font-weight:650; }
+  .sample-label { font-weight: 550; margin-top: .8rem; }
+  .sample dl { margin: .4rem 0 .7rem; }
+  .sample dl div { display: flex; align-items:center; justify-content: space-between; gap: .5rem; padding: .65rem 0; border-bottom: 1px solid var(--line); }
+  .sample dd { margin: 0; color: var(--blue-dark); font-size: 1.3rem; font-weight: 750; font-variant-numeric: tabular-nums; }
+  .sample-link { display:flex; justify-content: space-between; align-items: center; min-height:44px; margin-top: .8rem; font-weight:700; text-decoration:none; }
+  .sample-link:hover { text-decoration: underline; }
+  .sample-link span { font-size:1.4rem; }
+  .about-catalog-counts { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin:0; padding: 1rem .5rem; background:white; border: 1px solid var(--line); border-radius:16px; }
+  .about-catalog-counts div { min-width: 0; text-align:center; display:flex; flex-direction:column-reverse; gap: .15rem; }
+  .about-catalog-counts div + div { border-left:1px solid var(--line); }
+  .about-catalog-counts dt { color:var(--muted); font-weight:550; }
+  .about-catalog-counts dd { color:var(--blue-dark); font-size:clamp(1.55rem,3vw,2.2rem); margin:0; line-height:1.1; font-weight:750; font-variant-numeric:tabular-nums; }
+  .team { padding: clamp(1rem,3vw,2.5rem); background:#e9f2ff; border:1px solid #d5e5fb; border-radius:20px; }
+  .team-heading { max-width: 70ch; }
+  .team-heading .eyebrow { color:var(--blue-dark); }
+  .team-heading h2 { font-size:clamp(1.7rem,3.3vw,2.55rem); }
+  .team-lead { margin-top:.75rem; color:var(--ink); font-size:clamp(1rem,1.4vw,1.1rem); line-height:1.65; }
+  .team-body { display:grid; grid-template-columns: minmax(0,1.35fr) minmax(0,1fr); gap:.8rem; margin-top:1.2rem; align-items:stretch; }
+  .team-body article { min-width:0; padding:clamp(1rem,2vw,1.5rem); }
+  .team h3 { font-size: clamp(1.08rem,1.6vw,1.32rem); line-height:1.25; }
+  .team-body article p { margin-top:.7rem; color:var(--muted); line-height:1.58; }
+  .team-site { display:inline-flex; gap:.45rem; align-items:center; min-height:44px; margin-top:.8rem; color:var(--blue-dark); font-weight:700; }
+  .team .data-date { margin-top:1rem; padding-top:.7rem; border-top:1px solid var(--line); font-size:.9rem; }
+  .data-date strong { color:var(--ink); }
+  .team-legal { grid-column:1/-1; display:flex; flex-wrap:wrap; gap:.75rem 1.5rem; justify-content:space-between; align-items:center; padding:.9rem 0 0; }
+  .team-legal h3 { font-size:1rem; }
+  .team-legal p { color:var(--muted); font-size:.9rem; margin-top:.25rem; }
+  .team-legal a { min-height:44px; display:inline-flex; gap:.3rem; align-items:center; font-weight:650; }
+  .about-steps { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.8rem; margin-top:1rem; }
+  .about-steps article { padding:clamp(1rem,2vw,1.45rem); background:white; border:1px solid var(--line); border-radius:16px; }
+  .step-index { display:inline-block; color:var(--blue-dark); font-weight:750; font-variant-numeric:tabular-nums; background:var(--blue-soft); padding:.2rem .55rem; border-radius:6px; margin-bottom:.65rem; }
+  .about-steps h3 { font-size:1.25rem; }
+  .about-steps p, .faq p, #start-selection p { margin-top: .6rem; color: var(--muted); }
+  .filters { display:grid; gap:clamp(1rem,3vw,2.4rem); grid-template-columns:repeat(2,minmax(0,1fr)); }
   .faq details { margin-top: .5rem; border: 1px solid var(--line); background: white; border-radius: 12px; padding: .5rem 1rem; }
   .faq details[open] { border-color: #b7cdef; }
   .faq details summary { min-height: 36px; }
@@ -146,13 +202,21 @@ const guide = articles.find(item=>item.slug==='svyaz-vuza-i-professii-kak-vybrat
   summary { font-weight: 650; padding-block: .35rem; }
   .about-picker { display: grid; gap: 1rem; margin-top: 1rem; }
   .about-picker fieldset { margin: 0; }
-  .about-picker details { background: #f5f8fc; border-radius: .75rem; padding: .5rem .85rem; }
+  .about-picker .filters { gap: .85rem; }
   .about-picker .selection-actions { justify-content: flex-start; }
   @media(max-width: 760px) {
-    .intro, .team, .about-steps, .filters { grid-template-columns: minmax(0,1fr); }
-    .intro h1 { font-size: clamp(1.9rem,7vw,2.45rem); }
-    .intro .button { width: 100%; }
-    .about-steps article { padding: .9rem 1rem; }
+    .intro, .team-body, .about-steps, .filters { grid-template-columns: minmax(0,1fr); }
+    .intro { padding:1.15rem; border-radius:18px; }
+    .intro h1 { font-size: clamp(2rem,7.8vw,2.7rem); max-width: 15ch; }
+    .hero-actions { margin-top:1.2rem; gap:.5rem; }
+    .hero-actions .button { width:100%; min-height:48px; }
+    .hero-actions > span { flex-basis:100%; text-align:center; }
+    .sample { padding:1rem; border-radius:14px; }
+    .about-catalog-counts { padding:.8rem .25rem; }
+    .about-catalog-counts dt { font-size:.84rem; }
+    .team { padding:.95rem; border-radius:16px; }
+    .team-legal a { line-height:1.4; }
+    .about-steps article { padding:.9rem 1rem; }
     .about-steps p { margin-top: .4rem; }
     .about-picker .selection-actions .primary { flex: 1 1 100%; }
     .about-picker .selection-actions .text-button { min-height: 44px; margin-inline: auto; }

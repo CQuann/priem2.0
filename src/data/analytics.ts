@@ -57,7 +57,7 @@ export function setupAnalytics() {
     ym(counter, 'hit', pageUrl, { referer: referrer });
     if (document.querySelector('[data-article-page]')) once('article_view');
     if (document.querySelector('[data-program-page]')) reach('program_card_view');
-    if (document.querySelector<HTMLSelectElement>('#campus')?.value || location.pathname === '/calendar/' && location.hash.startsWith('#campus-')) once('calendar_campus_selected');
+    if (document.querySelector('#campus input:checked') || location.pathname === '/calendar/' && location.hash.startsWith('#campus-')) once('calendar_campus_selected');
 
     const script = document.createElement('script');
     script.src = 'https://mc.yandex.ru/metrika/tag.js?id=' + counter;
@@ -109,7 +109,7 @@ export function setupAnalytics() {
     if (lastResult?.comparable && recorded.has('score_started')) once('score_checked');
   });
   document.querySelector('#campus')?.addEventListener('change', event => {
-    if ((event.target as HTMLSelectElement).value) reach('calendar_campus_selected');
+    if ((event.target as HTMLElement).matches('input:checked')) reach('calendar_campus_selected');
   });
   document.addEventListener('change', event => {
     if (event.target instanceof HTMLInputElement && event.target.matches('#selection input[name=exam]:checked')) once('ege_selection');

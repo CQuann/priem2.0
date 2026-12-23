@@ -1,6 +1,8 @@
 ---
 import { articles } from '../data/publications';
 import { articlePath } from '../data/articles';
+import ChoiceMenu from '../components/ChoiceMenu.astro';
+import { universitySearchAliases } from '../data/selection';
 import Layout from '../layouts/Layout.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import Sources from '../components/Sources.astro';
@@ -14,7 +16,7 @@ const campuses = [...new Map(programs.map(p => [p.campus?.id, p] as const)).valu
   const pending = pendingCalendars.find(item => item.campus === campus.id && item.year === targetYear);
   const url = publicUrl(pending?.contacts ?? confirmed(campus.admissions_contacts)?.url);
   return [{
-    id: campus.id, label: university.short_name + ' · ' + city, current, url,
+    id: campus.id, aliases: universitySearchAliases(university.slug), label: university.short_name + ' · ' + city, current, url,
     message: pending?.message ?? 'Сроки на ' + targetYear + ' год пока не подтверждены.',
     route: universityPath(university.slug),
   }];
@@ -80,12 +82,9 @@ const guide = articles.find(item=>item.slug==='prioritety-pri-postuplenii');
   </section>
   <section class="program-section" aria-labelledby="campus-dates"><h2 id="campus-dates">Сроки конкретных вузов</h2>
     <div class="panel picker">
-      <div class="city-filter" hidden id="campus-picker">
-        <label for="campus">Выбери вуз</label>
-        <select id="campus">
-          <option value="">Выбери из списка</option>
-          {campuses.map(item => <option value={item.id}>{item.label}</option>)}
-        </select>
+      <div hidden id="campus-picker">
+        <ChoiceMenu id="campus" name="campus" label="Вузы" empty="Выбери один или несколько" search="Вуз или город"
+          options={campuses.map(item=>({value:item.id,label:item.label,aliases:item.aliases}))} />
       </div>
       <p class="notice" id="all-dates">{campuses.some(item => item.current.length)
         ? 'Выбери вуз, чтобы увидеть его сроки.'
@@ -111,18 +110,21 @@ const guide = articles.find(item=>item.slug==='prioritety-pri-postuplenii');
   </section>
 </Layout>
 <script>
-  const picker = document.querySelector<HTMLSelectElement>('#campus')!;
+  import { chosenValues, setChoices } from '../data/choices';
+  const picker = document.getElementById('campus')!;
   const items = [...document.querySelectorAll<HTMLElement>('.calendar-item')];
   function showCampus() {
-    const id = location.hash.slice(1);
-    picker.value = items.some(item => item.id === id) ? id : '';
-    document.getElementById('all-dates')!.hidden = !!picker.value;
-    for (const item of items) item.hidden = item.id !== picker.value;
+    setChoices(picker, location.hash.slice(1).split(','));
+    const selected = chosenValues(picker);
+    document.getElementById('all-dates')!.hidden = !!selected.length;
+    for (const item of items) item.hidden = !selected.includes(item.id);
   }
   document.getElementById('campus-picker')!.hidden = false;
   picker.addEventListener('change', () => {
-    const url = new URL(location.href); url.hash = picker.value;
-    history.replaceState(history.state, '', url.href); showCampus();
+    const url = new URL(location.href);
+    url.hash = chosenValues(picker).join(',');
+    history.replaceState(history.state, '', url.href);
+    showCampus();
   });
   window.addEventListener('hashchange', showCampus);
   window.addEventListener('pageshow', showCampus);
@@ -138,7 +140,7 @@ const guide = articles.find(item=>item.slug==='prioritety-pri-postuplenii');
   .timeline div { align-items: baseline; }
   .timeline dd { max-width: 78ch; }
   .paid-timeline { max-width: 60rem; }
-  #campus-picker { max-width: 100%; }
+  #campus-picker { max-width: 30rem; }
   #campus-picker select { min-width:0; max-width:100%; }
   @media(max-width: 680px) {
     .milestones { grid-template-columns:1fr; gap:.4rem; }
@@ -159,6 +161,7 @@ const guide = articles.find(item=>item.slug==='prioritety-pri-postuplenii');
   .timeline div:first-child { border-top: 0; }
   .notice { margin: 1rem 0; padding: 1rem; background: var(--blue-soft); border-radius: .65rem; }
   .calendar-item { scroll-margin-top: 6rem; }
-  #campus-picker:not([hidden]) ~ article .campus-name { display: none; }
+  .calendar-item .campus-name { font-size: 1.18rem; margin-bottom: .6rem; }
+  .calendar-item { margin-top:1rem; padding-top:1rem; border-top:1px solid var(--line); }
   @media(max-width: 560px) { .timeline div, .picker dl div { grid-template-columns: minmax(0,1fr); gap: .25rem; padding: .8rem 0; } .calendar-cta .button { width: 100%; } .calendar-nav a { font-size: .9rem; } }
 </style>
