@@ -1,8 +1,8 @@
 {
  "schema_version": "0.2.0",
- "as_of": "2026-12-12",
+ "as_of": "2026-12-22",
  "target_year": 2027,
- "release_note": "Выпуск 0.2.0: импорт карты Geekz + сверка с официальными сайтами вузов (см. README.md, audit.csv). Каждый подтверждённый числовой факт хранит дословную выдержку из источника в поле evidence.",
+ "release_note": "Выпуск 0.2.0: импорт карты Geekz + сверка с официальными сайтами вузов (см. README.md, audit.csv). Каждый подтверждённый числовой факт хранит дословную выдержку из источника в поле evidence. 22.12.2026 обновлены подразделения, военная подготовка и общежития. Уточнены минимумы ИТМО для «Компьютерных технологий».",
  "subjects": [
   {
    "id": "rus",
@@ -1986,14 +1986,6 @@
     "source_ids": [],
     "checked_at": "2026-12-02"
    },
-   "dormitory": {
-    "value": true,
-    "status": "imported_unverified",
-    "source_ids": [
-     "src-geekz-map-2026-06-01"
-    ],
-    "checked_at": "2026-12-02"
-   },
    "individual_achievements": {
     "max_total": {
      "value": null,
@@ -2043,6 +2035,14 @@
       "checked_at": "2026-12-02"
      }
     }
+   },
+   "dormitory": {
+    "value": true,
+    "status": "imported_unverified",
+    "source_ids": [
+     "src-geekz-map-2026-06-01"
+    ],
+    "checked_at": "2026-12-02"
    }
   },
   {
@@ -15348,12 +15348,15 @@
    "level": "bachelor",
    "form": "full_time",
    "url": {
-    "value": "https://misis.ru/applicants/admission/baccalaureate-and-specialty/faculties/informsistemitehno/progcorpsys/",
+    "value": "https://misis.ru/applicants/admission/baccalaureate-and-specialty/faculties/informsistemitehno/",
     "status": "verified",
     "source_ids": [
-     "src-misis-track-progcorpsys"
+     "src-misis-dir-090302"
     ],
-    "checked_at": "2026-12-02"
+    "checked_at": "2026-12-22",
+    "year": 2026,
+    "evidence": "Страница направления 09.03.02 вместо снятых страниц треков. Перечень треков уточняется.",
+    "scope": "direction"
    },
    "topic_ids": [
     "info-systems"
@@ -15405,12 +15408,15 @@
     "checked_at": "2026-12-02"
    },
    "profile_choice": {
-    "value": "Трек выбирается после зачисления. Формулировки сайта расходятся: страница направления — «Студенты, начиная со второго курса, получают возможность выбирать образовательную траекторию»; FAQ на страницах треков — «На 3 курсе происходит выбор карьерного трека»; страница 09.03.03 — «у вас будет 1,5 года». Места на треке ограничены, приоритет по успеваемости.",
+    "value": "Трек выбирают после зачисления. Здесь приведён вариант 2026 года. Перечень треков для нового набора уточни на странице направления.",
     "status": "verified",
     "source_ids": [
-     "src-misis-track-progcorpsys"
+     "src-misis-track-progcorpsys",
+     "src-misis-dir-090302"
     ],
-    "checked_at": "2026-12-02"
+    "checked_at": "2026-12-22",
+    "year": 2026,
+    "evidence": "Архивный паспорт трека и раздел о треках на обновлённой странице направления."
    },
    "similar_option_ids": [
     "opt-bmstu-09-03-02-informatsionnye-sistemy-i-telekommunikatsii",
@@ -15445,12 +15451,15 @@
    "level": "bachelor",
    "form": "full_time",
    "url": {
-    "value": "https://misis.ru/applicants/admission/baccalaureate-and-specialty/faculties/informsistemitehno/intvstrsyst/",
+    "value": "https://misis.ru/applicants/admission/baccalaureate-and-specialty/faculties/informsistemitehno/",
     "status": "verified",
     "source_ids": [
-     "src-misis-track-intvstrsyst"
+     "src-misis-dir-090302"
     ],
-    "checked_at": "2026-12-02"
+    "checked_at": "2026-12-22",
+    "year": 2026,
+    "evidence": "Страница направления 09.03.02 вместо снятых страниц треков. Перечень треков уточняется.",
+    "scope": "direction"
    },
    "topic_ids": [
     "info-systems",
@@ -15503,12 +15512,15 @@
     "checked_at": "2026-12-02"
    },
    "profile_choice": {
-    "value": "Трек выбирается после зачисления. Формулировки сайта расходятся: страница направления — «Студенты, начиная со второго курса, получают возможность выбирать образовательную траекторию»; FAQ на страницах треков — «На 3 курсе происходит выбор карьерного трека»; страница 09.03.03 — «у вас будет 1,5 года». Места на треке ограничены, приоритет по успеваемости.",
+    "value": "Трек выбирают после зачисления. Здесь приведён вариант 2026 года. Перечень треков для нового набора уточни на странице направления.",
     "status": "verified",
     "source_ids": [
-     "src-misis-track-intvstrsyst"
+     "src-misis-track-intvstrsyst",
+     "src-misis-dir-090302"
     ],
-    "checked_at": "2026-12-02"
+    "checked_at": "2026-12-22",
+    "year": 2026,
+    "evidence": "Архивный паспорт трека и раздел о треках на обновлённой странице направления."
    },
    "similar_option_ids": [
     "opt-bmstu-09-03-02-informatsionnye-sistemy-i-telekommunikatsii",
@@ -78948,7 +78960,23 @@
    "profile_after_admission": false,
    "shared_group_key": "itmo-01.03.02",
    "research_notes": "Конкурсная группа 01.03.02 общая для программ «Компьютерные технологии» и «AI360: ML Native». В 2026 все основные бюджетные места заняты БВИ и квотами — проходного балла общего конкурса нет. На странице программы: «180 мест в конкурсной группе», «649 000 ₽ - стоимость для граждан РФ».",
-   "selection_unit_id": "unit-itmo-itmo-01-03-02"
+   "selection_unit_id": "unit-itmo-itmo-01-03-02",
+   "min_scores_by_competition": {
+    "comp-itmo-grp-itmo-01-03-02-2026-budget": {
+     "value": {
+      "rus": 60,
+      "math": 75,
+      "inf": 75
+     },
+     "status": "verified",
+     "source_ids": [
+      "src-itmo-min-2026"
+     ],
+     "checked_at": "2026-12-22",
+     "year": 2026,
+     "evidence": "Вторая таблица со звёздочкой для программы «Компьютерные технологии», 01.03.02. Повышенные пороги действуют на бюджете и по договору только на этой программе."
+    }
+   }
   },
   {
    "id": "opt-itmo-09-03-01-kompyuternye-sistemy-i-tehnologii",

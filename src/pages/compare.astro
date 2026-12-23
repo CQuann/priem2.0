@@ -3,23 +3,27 @@ import Layout from '../layouts/Layout.astro';
 import { referenceYear } from '../data/catalog';
 ---
 <Layout title="Сравнение направлений — Приём 2.0" description="Сравни условия поступления и сохрани ссылку." indexable={false}>
-  <section class="page-heading"><h1>Сравнение направлений</h1><p>Условия {referenceYear} года. Прошлые баллы — ориентир, а не гарантия зачисления. Сравнивай числа только при одинаковом составе балла; годовая оценка из двух семестров отмечена отдельно.</p></section>
-  <div class="compare-tools">
+  <section class="page-heading"><h1>Сравнение направлений</h1><p>Условия {referenceYear} года. Прошлые баллы — ориентир. Зачисление не гарантировано.</p></section>
+  <div class="compare-tools panel">
     <label><input id="differences" type="checkbox" /> Только различия</label>
     <button class="button secondary" id="share" type="button" disabled>Скопировать ссылку</button>
+    <a class="button secondary" href="/#selection">Добавить программы</a>
     <button class="text-button" id="clear" type="button">Очистить</button>
-    <a href="/#selection">К подбору</a>
   </div>
   <p id="compare-status" role="status">Загружаем программы…</p>
+  <p class="compare-hint" id="compare-hint" hidden><span class="difference-key" aria-hidden="true"></span>Жёлтым выделены отличия. Сравнивай баллы с одинаковым составом. Стоимость за два семестра отмечена отдельно.</p>
+  <div class="panel compare-empty" id="compare-empty" hidden><h2>Выбери программы для сравнения</h2><p>Добавь до 25 направлений из каталога, чтобы сопоставить условия.</p><a class="button primary" href="/#selection">Перейти к подбору</a></div>
   <div id="compare-table" class="panel compare-scroll" tabindex="0" role="region" aria-label="Сравнение программ"></div>
   <noscript>Включи JavaScript для просмотра сравнения.</noscript>
 </Layout>
 <script>
   import type { ComparisonEntry } from './compare.json';
   import { compareLimit, readList, writeList } from '../data/saved-programs';
-  const labels = ['Город и код', 'Уровень', 'Обучение', 'Экзамены', 'Проходной на бюджет', 'Состав конкурсного балла', 'Бюджетные места с квотами', 'Стоимость', 'Примеры дисциплин'];
+  const labels = ['Город и код', 'Уровень', 'Обучение', 'Экзамены', 'Проходной на бюджет', 'Состав конкурсного балла', 'Бюджетные места с квотами', 'Стоимость', 'Примеры дисциплин', 'Кафедры и подразделения', 'Общежитие', 'Военный учебный центр', 'Минимумы для допуска · 2026'];
   const root = document.getElementById('compare-table')!;
   const status = document.getElementById('compare-status')!;
+  const hint = document.getElementById('compare-hint')!;
+  const empty = document.getElementById('compare-empty')!;
   const only = document.querySelector<HTMLInputElement>('#differences')!;
   const share = document.querySelector<HTMLButtonElement>('#share')!;
   const clear = document.querySelector<HTMLButtonElement>('#clear')!;
@@ -48,7 +52,9 @@ import { referenceYear } from '../data/catalog';
     if (only.disabled) only.checked = false;
     share.disabled = !visible.length;
     clear.disabled = !visible.length && snapshot === null;
-    status.textContent = !visible.length ? 'Добавь направления из каталога.' : 'Программ: ' + visible.length + (visible.length > 1 ? ' · таблицу можно прокручивать вправо' : '');
+    status.textContent = !visible.length ? '' : 'Программ в сравнении — ' + visible.length;
+    hint.hidden = visible.length < 2;
+    empty.hidden = !!visible.length;
     if (snapshot !== null && snapshot.length !== visible.length) status.textContent += ' · некоторые программы недоступны.';
     root.hidden = !visible.length;
     root.replaceChildren();
@@ -59,7 +65,8 @@ import { referenceYear } from '../data/catalog';
     const corner = document.createElement('th'); corner.textContent = 'Параметр'; corner.scope = 'col'; header.append(corner);
     for (const item of visible) {
       const th = document.createElement('th'); th.scope = 'col';
-      const link = document.createElement('a'); link.href = item.route; link.target = '_blank'; link.rel = 'noopener'; link.textContent = item.university + ' · ' + item.name;
+      const link = document.createElement('a'); link.href = item.route; link.target = '_blank'; link.rel = 'noopener'; link.textContent = item.name;
+      const university = document.createElement('span'); university.className = 'compare-university'; university.textContent = item.university;
       const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'text-button'; remove.textContent = 'Убрать';
       remove.setAttribute('aria-label', 'Убрать — ' + item.name);
       remove.onclick = () => {
@@ -69,7 +76,23 @@ import { referenceYear } from '../data/catalog';
           render();
         } else writeList('compare', readList('compare').filter(route => route !== item.route));
       };
-      th.append(link, remove); header.append(th);
+      link.title = item.name;
+      th.append(university, link);
+      if (item.name.length > 75) {
+        const expand = document.createElement('button');
+        expand.type = 'button';
+        expand.className = 'text-button';
+        link.classList.add('long-name');
+        expand.textContent = 'Полное название';
+        expand.setAttribute('aria-expanded', 'false');
+        expand.onclick = () => {
+          const closed = link.classList.toggle('long-name');
+          expand.textContent = closed ? 'Полное название' : 'Свернуть';
+          expand.setAttribute('aria-expanded', String(!closed));
+        };
+        th.append(expand);
+      }
+      th.append(remove); header.append(th);
     }
     const body = table.createTBody();
     labels.forEach((label, index) => {
@@ -83,6 +106,7 @@ import { referenceYear } from '../data/catalog';
     });
     if (!body.rows.length) { const row = body.insertRow(); const cell = row.insertCell(); cell.colSpan = visible.length + 1; cell.textContent = 'По показанным параметрам различий нет.'; }
     root.append(table);
+    if (root.scrollWidth > root.clientWidth) status.textContent += ' · листай вправо →';
   }
   only.addEventListener('change', render);
   share.onclick = async () => {
@@ -101,16 +125,38 @@ import { referenceYear } from '../data/catalog';
   readHash();
   fetch('/compare.json').then(response => { if (!response.ok) throw Error(); return response.json(); }).then(data => { catalog = data; ready = true; render(); }).catch(() => { status.textContent = 'Не удалось загрузить данные. Обнови страницу.'; });
 </script>
+
 <style>
-  .compare-tools { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; margin-block: 1rem; }
-  .compare-scroll { margin-top: 1rem; overflow: auto; max-width: 100%; }
-  .compare-scroll :global(table) { border-collapse: separate; border-spacing: 0; min-width: 100%; }
-  .compare-scroll :global(th), .compare-scroll :global(td) { min-width: 12rem; max-width: 17rem; vertical-align: top; padding: .8rem; border-bottom: 1px solid var(--line); border-right: 1px solid var(--line); white-space: pre-line; overflow-wrap: anywhere; text-align: left; }
-  .compare-scroll :global(th:first-child) { position: sticky; left: 0; background: #f5f8fc; min-width: 8rem; max-width: 10rem; z-index: 1; }
+  .compare-tools { display: flex; flex-wrap: wrap; gap: .65rem; align-items: center; margin-block: 1.25rem .8rem; padding: .8rem; }
+  .compare-tools label { display: flex; min-height: 44px; align-items: center; gap: .5rem; padding-inline: .65rem; font-weight: 650; cursor: pointer; }
+  .compare-tools input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--blue); cursor: pointer; }
+  .compare-tools .text-button { min-height: 44px; padding-inline: .65rem; }
+  .compare-hint { display: flex; align-items: flex-start; gap: .45rem; font-size: .88rem; line-height: 1.45; margin-top: .3rem; color: var(--muted); }
+  .difference-key { flex: 0 0 1rem; height: 1rem; border: 1px solid #e6c77e; background: #fff3da; border-radius: .3rem; margin-top: .18rem; }
+  .compare-empty { display: grid; gap: .75rem; justify-items: center; text-align: center; padding: clamp(1.5rem,5vw,3rem); margin-block: 1rem; }
+  .compare-empty h2 { font-size: clamp(1.25rem,3vw,1.55rem); }
+  .compare-empty p { max-width: 44ch; color: var(--muted); }
+  #compare-status:not(:empty) { font-weight: 640; }
+  .compare-scroll { margin-top: .9rem; overflow: auto; max-width: 100%; max-height: 76vh; overscroll-behavior-x: contain; }
+  .compare-scroll :global(table) { border-collapse: separate; border-spacing: 0; min-width: 100%; font-size: .94rem; }
+  .compare-scroll :global(th), .compare-scroll :global(td) { min-width: 14rem; max-width: 16.5rem; vertical-align: top; padding: .85rem; border-bottom: 1px solid var(--line); border-right: 1px solid var(--line); white-space: pre-line; overflow-wrap: anywhere; hyphens: auto; text-align: left; line-height: 1.45; }
+  .compare-scroll :global(th:first-child) { position: sticky; left: 0; background: #f0f5fb; min-width: 9rem; max-width: 10rem; z-index: 1; font-weight: 650; }
   .compare-scroll :global(.different td) { background: #fff3da; }
-  .compare-scroll :global(th button) { display: block; margin-top: .5rem; }
-  .compare-scroll { max-height: 76vh; }
-  .compare-scroll :global(thead th) { position:sticky; top:0; z-index:2; background:white; }
+  .compare-scroll :global(th button) { display: block; margin-top: .4rem; min-height: 38px; font-size: .87rem; }
+  .compare-scroll :global(thead th) { position:sticky; top:0; z-index:2; background:white; border-bottom: 2px solid #c6d6eb; }
   .compare-scroll :global(thead th:first-child) { z-index:3; }
-  @media(max-width: 480px) { .compare-scroll :global(th:first-child) { min-width: 6.4rem; max-width: 7rem; padding: .6rem .45rem; font-size: .85rem; } }
+  .compare-scroll :global(.compare-university) { display:block; font-size: .82rem; color: var(--muted); margin-bottom: .35rem; font-weight: 650; }
+  .compare-scroll :global(thead a) { text-decoration: none; font-weight: 700; }
+  .compare-scroll :global(a.long-name) { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+  .compare-scroll :global(thead th:has(button[aria-expanded=true])) { position: static; }
+  .compare-scroll :global(thead a:hover) { text-decoration: underline; }
+  .compare-scroll :global(tbody tr:last-child > *) { border-bottom: 0; }
+  @media(max-width: 480px) {
+    .compare-tools { padding: .55rem; gap: .35rem; }
+    .compare-tools label { flex: 1 1 100%; padding-inline: .4rem; min-height: 38px; }
+    .compare-tools .button { font-size: .87rem; padding-inline: .6rem; }
+    .compare-scroll :global(th), .compare-scroll :global(td) { min-width: 12rem; max-width: 14rem; padding: .65rem; font-size: .89rem; }
+    .compare-scroll :global(th:first-child) { min-width: 6.6rem; max-width: 7rem; padding: .6rem .4rem; font-size: .85rem; }
+    .compare-scroll :global(.compare-university) { font-size: .78rem; }
+  }
 </style>

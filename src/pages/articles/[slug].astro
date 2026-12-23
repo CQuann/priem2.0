@@ -32,8 +32,10 @@ const schema = siteUrl && {
     </header>
     {article.image && <img {...article.image} fetchpriority="high" />}
     {article.headings.length > 1 && <nav class="panel contents" aria-label="Содержание">
-      <strong>В статье</strong>
-      {article.headings.map(({slug,text})=><a href={'#'+slug}>{text}</a>)}
+      <details class="contents-toggle" open>
+        <summary>Содержание</summary>
+        <div class="contents-links">{article.headings.map(({slug,text})=><a href={'#'+slug}>{text}</a>)}</div>
+      </details>
     </nav>}
     <div class="prose"><Content /></div>
     {Boolean(article.sources?.length) && <section class="program-section">
@@ -48,6 +50,12 @@ const schema = siteUrl && {
   </article>
 </Layout>
 <script>
+  const narrow = matchMedia('(max-width: 680px)');
+  const contents = document.querySelector<HTMLDetailsElement>('.contents-toggle');
+  if (contents) {
+    contents.open = !narrow.matches;
+    narrow.addEventListener('change', () => { contents.open = !narrow.matches; });
+  }
   for (const box of document.querySelectorAll<HTMLInputElement>('.prose .task-list-item input[type=checkbox]')) {
     const item = box.closest('li');
     if (!item) continue;
@@ -62,13 +70,19 @@ const schema = siteUrl && {
 </script>
 <style>
   .reader { max-width: 46rem; margin-inline:auto; overflow-wrap:anywhere; }
-  .reader h1 { margin-top:.5rem; text-wrap:balance; }
+  .reader h1 { margin-top:.5rem; font-size: clamp(1.75rem, 3.25vw, 2.5rem); line-height: 1.19; text-wrap:balance; }
+  .reader .page-heading > p:not(.meta):not(.eyebrow) { font-size: 1.05rem; }
   .reader :global(img) { display:block; width:100%; height:auto; border-radius:1rem; margin-top:1.5rem; }
   .reader section p, .reader li { line-height:1.75; font-size:1.08rem; margin-top:.8rem; }
   .reader ul { padding-left:1.3rem; }
-  .contents { display:grid; gap:.6rem; padding:1.2rem; margin-top:1.5rem; }
+  .contents { padding:1rem 1.2rem; margin-top:1.3rem; }
+  .contents summary { padding: .25rem 0; font-size: 1rem; }
+  .contents-links { display:grid; gap:.45rem 1rem; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: .65rem; }
+  .contents-links a { display: block; padding: .14rem 0; line-height: 1.4; }
   .reader .selection-actions { margin-top:2rem; }
-  .prose { font-size:clamp(1rem, 1rem + .2vw, 1.15rem); line-height:1.75; }
+  .prose { font-size:clamp(1rem, 1rem + .2vw, 1.12rem); line-height:1.72; margin-top: 1.5rem; }
+  .prose :global(blockquote) { margin: 1.25rem 0; padding: .65rem 1rem; border-left: 3px solid var(--blue); border-radius: 0 12px 12px 0; background: var(--blue-soft); }
+  .prose :global(blockquote p) { margin: .4rem 0; }
   .prose :global(h2) { margin-top:2.1rem; line-height:1.23; text-wrap:balance; scroll-margin-top:6rem; }
   .prose :global(h3) { margin-top:1.5rem; }
   .prose :global(:is(p,ol,ul,table)) { margin:1rem 0; }
@@ -82,6 +96,10 @@ const schema = siteUrl && {
   .prose :global(.task-list-item label) { cursor:pointer; display:block; }
   .prose :global(input[type="checkbox"]) { accent-color:var(--blue); width:1rem; height:1rem; padding:0; margin-right:.45rem; }
   @media (max-width:760px) {
+    .contents-links { grid-template-columns: minmax(0,1fr); }
+    .reader .selection-actions .button { width: 100%; }
+    .reader .selection-actions > a { min-height: 44px; display: flex; align-items: center; }
+    .reader :global(img) { border-radius: 12px; }
     .prose :global(table) { display:block; overflow-x:auto; }
     .prose :global(:is(td,th)) { padding:.55rem; }
   }

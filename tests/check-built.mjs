@@ -22,7 +22,8 @@ assert.ok(!main.includes('name="sum"'));
 assert.ok(main.includes('id="catalog-rest"'));
 assert.ok(read('favorites/index.html').includes('id="favorites-cards"'));
 const itmo=read('vuz/itmo/01-03-02-prikladnaya-matematika-i-informatika/index.html');
-assert.ok(itmo.includes('Математика (профиль): 75') && itmo.includes('Информатика: 75'));
+assert.doesNotMatch(itmo,/minimum-details|selection-sum/);
+await import('../scripts/check-enrichment.mjs');
 assert.match(read('about/index.html'),/start-selection/);
 assert.match(read('calendar/index.html'),/27 июля/);
 console.log('MVP built routes, sitemap and static UI: OK, programs:',catalog.length);
@@ -56,7 +57,7 @@ for (const [id, patch] of Object.entries(prices)) {
 console.log('Verified rendered price overrides:',Object.keys(prices).length);
 
 assert.deepEqual(missing, [], 'New program codes need topic review');
-execFileSync('python3',['tests/seo.py','dist'],{stdio:'inherit'});
+execFileSync(process.platform === 'win32' ? 'python' : 'python3',['tests/seo.py','dist'],{stdio:'inherit'});
 
 const articles = existsSync('src/articles') ? readdirSync('src/articles').filter(file=>file.endsWith('.md')) : [];
 for(const file of articles){

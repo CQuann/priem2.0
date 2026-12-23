@@ -47,3 +47,10 @@ test('derive absence of DVI only from consistent three-exam requirements',()=>{
     [false,sets,310,null],[false,[...sets,['rus','math']],310,true],[false,[['rus','inf','dvi']],310,true],
   ]) assert.equal(scoreDviFlag(null,required,combos,scale,id),null);
 });
+
+test('department numbers can be found without changing code search', () => {
+  const text = 'маи кафедра № 304';
+  assert(matchesSearch(text,searchTerms('кафедра 304'),'09.03.01'));
+  assert(!matchesSearch(text,searchTerms('304'),'09.03.01'));
+  assert(!matchesSearch(text,searchTerms('кафедра 30'),'09.03.01'));
+});

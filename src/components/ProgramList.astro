@@ -1,6 +1,7 @@
 ---
 import { basisNames, confirmed, number, priceText, programChoices, programs, referenceYear, scoreScale, scoreText, subjectName, type Program } from '../data/catalog';
 import { examPreview, universitySearchAliases } from '../data/selection';
+import { programEnrichment, enrichmentValue } from '../data/enrichment';
 import { programTopics } from '../data/topics';
 import { scoreDviFlag, type SearchScore } from '../data/search-scores';
 
@@ -39,7 +40,8 @@ const { items = programs, filterable = false, selectedSubjects }: { items?: Prog
         seats: confirmed(item.current.places?.kcp_total), price: annualCost(item.price),
       };
     }) : [];
-    const searchText = [program.name, confirmed(program.record.official_name), program.code, program.university.full_name, program.university.short_name, program.university.source_short_name, program.city, ...topics.map(topic => topic.name), universitySearchAliases(program.university.slug)].join(' ');
+    const units = enrichmentValue(programEnrichment(program.record.id)?.departments);
+    const searchText = [program.name, confirmed(program.record.official_name), program.code, program.university.full_name, program.university.short_name, program.university.source_short_name, program.city, ...(units ?? []).map(unit => unit.name), ...topics.map(topic => topic.name), universitySearchAliases(program.university.slug)].join(' ');
     return (
       <article class="result panel" data-program-route={program.route} data-program={filterable ? JSON.stringify(choices) : undefined}
         data-topics={filterable ? topics.map(topic => topic.id).join(' ') : undefined} data-metrics={filterable ? JSON.stringify(metrics) : undefined} data-code={filterable ? program.code : undefined} data-city={filterable ? program.city : undefined} data-search={filterable ? searchText : undefined}>

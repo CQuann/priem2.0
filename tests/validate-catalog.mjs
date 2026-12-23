@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 const catalog = JSON.parse(readFileSync(new URL('../src/data/catalog.json',import.meta.url),'utf8'));
+const extra = JSON.parse(readFileSync(new URL('../src/data/enrichment.json',import.meta.url),'utf8'));
 const verified = fact => fact && ['verified','derived'].includes(fact.status) && fact.value !== null;
 const maps = {};
 for (const key of ['subjects','topics','cities','universities','campuses','programs','admission_options','competitions','sources']) {
@@ -75,7 +76,8 @@ for(const option of catalog.admission_options.filter(o=>o.readiness.publishable)
   const paid=comps.find(c=>c.year===2026&&c.basis==='paid'&&c.places?.planned?.value!==0);
   if(budget){row.budget++;if(verified(budget.results?.pass_score))row.budgetScore++;}
   if(paid){row.paid++;if(verified(paid.cost?.price) || prices[option.id]?.competition_id === paid.id)row.price++;}
-  if(verified(maps.campuses.get(maps.programs.get(option.program_ids[0]).campus_id)?.dormitory))row.housing++;
+  const campus = maps.campuses.get(maps.programs.get(option.program_ids[0]).campus_id);
+  if(verified(extra.campuses[campus.id]?.dormitory) || verified(campus?.dormitory))row.housing++;
 }
 console.table(coverage);
 console.log('Catalog structural checks OK; facts:',facts,'published:',Object.values(coverage).reduce((n,r)=>n+r.programs,0));

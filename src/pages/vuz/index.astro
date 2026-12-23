@@ -3,6 +3,8 @@ import Layout from '../../layouts/Layout.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import { cities, programs, universities, universityPath, unitCount } from '../../data/catalog';
 
+import { searchTerms, universitySearchAliases } from '../../data/selection';
+
 const cityGroups = cities.map((city, index) => {
   const cityPrograms = programs.filter(program => program.city === city);
   const institutions = universities.flatMap(university => {
@@ -15,7 +17,12 @@ const cityGroups = cities.map((city, index) => {
 <Layout title="Вузы в каталоге — Приём 2.0" description="Вузы с ИТ-программами в каталоге. Найди вуз по городу и проверь условия поступления.">
   <Breadcrumbs current="Вузы" />
   <section class="page-heading"><h1>Вузы в каталоге</h1>
-    <p>Один вариант поступления может объединять несколько программ.</p>
+    <p>Выбери город или найди вуз по названию.</p>
+    <div class="catalog-search university-search" hidden>
+      <label for="uni-query">Поиск по вузам и городам</label>
+      <input id="uni-query" type="search" class="ym-disable-keys" placeholder="Например, ИТМО или Пермь" autocomplete="off" />
+      <p class="meta" role="status" id="uni-status"></p>
+    </div>
     <nav class="city-nav" aria-label="Вузы по городам">
       {cityGroups.map(group => <a class="button secondary" href={'#' + group.id}>{group.city}</a>)}
     </nav>
@@ -24,7 +31,7 @@ const cityGroups = cities.map((city, index) => {
     <h2 id={group.id}>{group.city}</h2>
     <div class="result-grid">
       {group.institutions.map(({ university, items }) => (
-        <article class="panel institution">
+        <article class="panel institution" data-university={searchTerms([group.city,university.full_name,university.short_name,universitySearchAliases(university.slug)].join(" ")).join(" ")}>
           <div class="institution-heading">
             <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M2 9h20L12 3 2 9ZM5 12v6m5-6v6m4-6v6m5-6v6M2 21h20"/>
@@ -42,7 +49,37 @@ const cityGroups = cities.map((city, index) => {
   </section>)}
 </Layout>
 
+<script>
+  import { searchTerms } from '../../data/selection';
+  const query = document.querySelector<HTMLInputElement>('#uni-query')!;
+  const groups = document.querySelectorAll<HTMLElement>('.catalog[aria-labelledby]');
+  const status = document.getElementById('uni-status')!;
+  const nav = document.querySelector<HTMLElement>('.city-nav')!;
+  query.parentElement!.hidden = false;
+  function filterUniversities() {
+    const terms = searchTerms(query.value);
+    let count = 0;
+    for (const group of groups) {
+      let found = false;
+      for (const card of group.querySelectorAll<HTMLElement>('[data-university]')) {
+        card.hidden = !terms.every(term => term === 'мгу'
+          ? card.dataset.university!.split(/[^\p{L}\p{N}]+/u).includes(term)
+          : card.dataset.university!.includes(term));
+        if (!card.hidden) { found = true; count++; }
+      }
+      group.hidden = !found;
+    }
+    nav.hidden = terms.length > 0;
+    status.textContent = !terms.length ? '' : count ? 'Найдено вузов — ' + count : 'Ничего не найдено. Попробуй другое название или город.';
+  }
+  query.addEventListener('input', filterUniversities);
+  window.addEventListener('pageshow', filterUniversities);
+  filterUniversities();
+</script>
 <style>
+  .university-search { margin-block: 1rem; max-width: 32rem; }
+  .university-search label { display: block; font-size: .94rem; font-weight: 650; margin-bottom: .35rem; }
+  .university-search p:not(:empty) { margin-top: .5rem; }
   .city-nav {
     display: flex;
     flex-wrap: wrap;

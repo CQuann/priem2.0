@@ -1,4 +1,5 @@
-import { basisNames, confirmed, copy, number, priceText, programs, scopeLabel, scoreScale, scoreText, subjectName } from '../data/catalog';
+import { basisNames, confirmed, copy, number, priceText, programs, referenceYear, scopeLabel, scoreScale, scoreText, subjectName } from '../data/catalog';
+import { campusInfo, programEnrichment, enrichmentValue } from '../data/enrichment';
 import { scoreDviFlag } from '../data/search-scores';
 import { examPreview } from '../data/selection';
 
@@ -10,6 +11,15 @@ function entry(program: typeof programs[number]) {
   const paid = admissions.find(item => item.basis === 'paid');
   const seats = confirmed(budget?.places);
   const score = confirmed(budget?.score);
+  const { highlights, dormitory, housingYear, trainingLabel } = campusInfo(program.campus);
+  const departments = programEnrichment(record.id)?.departments;
+  const units = enrichmentValue(departments);
+  const minima = admissions.map(item => {
+    const values = confirmed(item.current.requirements?.min_scores);
+    if (!values) return 'Уточни в вузе';
+    return Object.entries(values).sort(([a],[b]) => a.localeCompare(b))
+      .map(([id,value]) => subjectName(id) + ': ' + value).join(' · ') || 'Уточни в вузе';
+  });
   const duration = copy(record.duration_years);
   const exams = admissions.map(item => {
     const rows = examPreview([{ basis: item.basis, dvi: item.dvi?.required ?? null, combos: item.combinations ?? [] }]);
@@ -35,6 +45,10 @@ function entry(program: typeof programs[number]) {
       !budget ? '—' : seats === null ? 'Нет данных' : number.format(seats) + (['direction','enlarged_group'].includes(budget.current.scope) ? ' · ' + scopeLabel(budget.current.scope) : ''),
       !paid ? '—' : annual,
       copy(record.disciplines)?.slice(0, 4).join(', ') || 'Уточни в вузе',
+      units ? (departments?.year && departments.year < referenceYear ? departments.year + ' г. · ' : '') + units.map(unit => unit.name).join('\n') : 'Уточни в вузе',
+      dormitory ? (housingYear ? housingYear + ' г. · ' : '') + (highlights?.join(' ') ?? dormitory) : 'Уточни в вузе',
+      trainingLabel,
+      minima.every(value => value === minima[0]) ? minima[0] : minima.map((value,i) => basisNames[admissions[i].basis] + ' — ' + value).join('\n'),
     ],
   };
 }

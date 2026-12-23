@@ -3,9 +3,9 @@ import Layout from '../layouts/Layout.astro';
 import ProgramList from '../components/ProgramList.astro';
 ---
 <Layout title="Избранное — Приём 2.0" description="Сохранённые направления." indexable={false}>
-  <section class="page-heading"><h1>Избранное</h1><p>Твои сохранённые направления в этом браузере.</p></section>
+  <section class="page-heading favorites-heading"><h1>Избранное</h1><p>Сохраняй программы, чтобы вернуться к ним позже. Список хранится в браузере.</p></section>
   <p id="favorites-status" role="status">Загружаем список…</p>
-  <p id="favorites-empty" hidden><a class="button primary" href="/#selection">Подобрать направления</a></p>
+  <section id="favorites-empty" class="panel empty-favorites" hidden><div class="empty-icon" aria-hidden="true">♡</div><h2>Пока нет сохранённых направлений</h2><p>Нажми на сердечко в карточке интересующей программы.</p><a class="button primary" href="/#selection">Подобрать направления</a></section>
   <div id="favorites-list" hidden><div class="result-grid"></div></div>
   <template id="favorites-cards"><ProgramList /></template>
   <noscript>Включи JavaScript для работы с избранным.</noscript>
@@ -24,7 +24,7 @@ import ProgramList from '../components/ProgramList.astro';
     grid.replaceChildren(...selected);
     root.hidden = !selected.length;
     empty.hidden = !!selected.length;
-    status.textContent = selected.length ? 'Сохранено: ' + selected.length : 'Пока нет сохранённых направлений.';
+    status.textContent = selected.length ? 'Сохранено: ' + selected.length : '';
     document.dispatchEvent(new Event('priem-cards-rendered'));
   }
   window.addEventListener('storage', render);
@@ -32,3 +32,13 @@ import ProgramList from '../components/ProgramList.astro';
   window.addEventListener('pageshow', render);
   render();
 </script>
+
+<style>
+  .favorites-heading { margin-bottom: 1.4rem; }
+  #favorites-status:not(:empty) { font-weight: 650; color: var(--muted); margin-block: .75rem; }
+  .empty-favorites { margin-top: 1rem; padding: clamp(1.5rem,5vw,3rem); display: grid; justify-items: center; text-align: center; gap: .65rem; }
+  .empty-icon { width: 4rem; height: 4rem; display: grid; place-content: center; margin-bottom: .3rem; border-radius: 1.1rem; font-size: 2.3rem; color: var(--blue-dark); background: var(--blue-soft); line-height: 1; }
+  .empty-favorites h2 { font-size: clamp(1.25rem,3vw,1.55rem); }
+  .empty-favorites p { color: var(--muted); max-width: 42ch; }
+  .empty-favorites a { margin-top: .4rem; }
+</style>

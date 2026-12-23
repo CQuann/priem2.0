@@ -25,6 +25,10 @@ const questions = [
     answer: 'Нажми на сердечко, чтобы сохранить программу в этом браузере. Чтобы отправить несколько вариантов, добавь их в сравнение и скопируй ссылку. В неё войдут только выбранные программы.',
   },
   {
+    question: 'Где посмотреть общежитие, военный учебный центр и кафедру?',
+    answer: 'Открой программу или добавь несколько вариантов в сравнение. Для некоторых программ вуз указывает только факультет. Наличие общежития или военного учебного центра не гарантирует место. Проверь правила и год набора в источниках.',
+  },
+  {
     question: 'Откуда берутся данные?',
     answer: 'Мы сверяем сведения с официальными страницами и документами вузов. Источники и год указаны в карточках. У рассчитанных по приказам баллов есть отметка о расчёте.',
   },
@@ -56,41 +60,26 @@ const guide = articles.find(item=>item.slug==='svyaz-vuza-i-professii-kak-vybrat
     <div>
       <p class="eyebrow">Приём 2.0 · Бесплатно и без регистрации</p>
       <h1>Выбери ИТ‑программу под свои ЕГЭ</h1>
-      <p>Посмотри, куда можно подать документы с твоими предметами. Сравни вузы по проходным баллам, бюджетным местам и стоимости обучения.</p>
+      <p>Найди программы под свои предметы. Сравни проходные баллы, бюджетные места и стоимость.</p>
       <a class="button primary" href="#start-selection">Подобрать направления</a>
     </div>
     <aside class="sample panel" aria-label="Пример подбора">
-      <h2>Пример подбора</h2>
+      <h2>Куда можно поступать?</h2>
       <p>Русский язык, профильная математика и информатика</p>
       <dl>{examples.map(({city,count}) => <div><dt>{city}</dt><dd>{count}</dd></div>)}</dl>
-      <p class="meta">Программы без ДВИ · {referenceYear} год</p>
+      <p class="meta">Подходящие программы без ДВИ · {referenceYear}</p>
       <a href={exampleLink}>Открыть эти варианты →</a>
     </aside>
   </section>
   <dl class="catalog-counts"><div><dt>Программы</dt><dd>{programs.length}</dd></div><div><dt>Вузы</dt><dd>{universities.length}</dd></div><div><dt>Города</dt><dd>{cities.length}</dd></div></dl>
   <section class="program-section about-steps" aria-label="Как пользоваться сервисом">
-    <article><h2>01 · Подбор</h2><p>Выбери несколько городов и предметы. Если какого-то экзамена не хватает, мы покажем, что добавить.</p></article>
-    <article><h2>02 · Сравнение</h2><p>Проверь требования вузов, добавь интересные варианты в сравнение и включи «Только различия».</p></article>
-    <article><h2>03 · Поступление</h2><p>Сверь условия с документами вуза и загляни в <a href="/calendar/">календарь приёма</a>, чтобы успеть подать заявление.</p></article>
-  </section>
-  <section class="program-section team panel">
-    <div><h2>Кто делает проект</h2>
-      <p>«Приём 2.0» создан при участии образовательного центра <a href="https://geekz.ru/" target="_blank" rel="noopener noreferrer">Geekz</a>. Команда помогает школьникам выбрать ИТ‑профессию и подготовиться к ЕГЭ.</p>
-      <p><a href="https://drive.google.com/file/d/1FzSrzKvMvox5zJqoe2UtUaFFL28RMEcH/view" target="_blank" rel="noopener noreferrer">Выписка о лицензии ООО «Гикз» № 041269 ↗</a></p>
-    </div>
-    <div><h2>Как проверяем условия</h2>
-      <p>Сверяем сведения с документами вузов. В карточках можно открыть источники и посмотреть год набора. Последняя сверка каталога — {checkedAt}.</p>
-      <p>Пока вузы уточняют правила на {targetYear} год, используй данные {referenceYear} года как ориентир.</p>
-    </div>
-  </section>
-  <section class="program-section faq"><h2>Частые вопросы</h2>
-    {questions.map(({ question, answer }) => <details><summary>{question}</summary><p>{answer}</p></details>)}
-    {guide && <p><a href={articlePath(guide)}>Как выбрать направление по будущей профессии →</a></p>}
-    <p>Нашёл ошибку? <a href={feedbackUrl}>Напиши нам</a> и приложи ссылку на карточку.</p>
+    <article><h2>Подбери</h2><p>Выбери города и ЕГЭ. Посмотри, какие экзамены нужны.</p></article>
+    <article><h2>Сравни</h2><p>Сохрани интересные варианты и выдели различия между ними.</p></article>
+    <article><h2>Поступай</h2><p>Сверь условия вуза и следи за <a href="/calendar/">календарём приёма</a>.</p></article>
   </section>
   <section class="program-section" id="start-selection">
     <h2>Какие ЕГЭ ты сдаёшь?</h2>
-    <p class="meta">Выбери параметры. В каталоге их можно изменить и добавить ожидаемые баллы.</p>
+    <p class="meta">Параметры сохранятся в каталоге. Там же можно добавить баллы.</p>
     <form action="/#catalog" method="get" class="selection panel about-picker">
       <fieldset><legend>Предметы ЕГЭ</legend><div class="subject-grid">
         {subjects.map(subject => <label class="subject"><input type="checkbox" name="exam" value={subject.id} checked={subject.id === 'rus'} disabled={subject.id === 'rus'} /><span>{subject.name}</span></label>)}
@@ -106,6 +95,21 @@ const guide = articles.find(item=>item.slug==='svyaz-vuza-i-professii-kak-vybrat
       <div class="selection-actions"><button type="submit" class="button primary">Показать программы</button><button type="reset" class="text-button">Сбросить</button></div>
     </form>
   </section>
+  <section class="program-section team panel">
+    <div><h2>Кто делает проект</h2>
+      <p>«Приём 2.0» создан при участии образовательного центра <a href="https://geekz.ru/" target="_blank" rel="noopener noreferrer">Geekz</a>. Команда помогает школьникам выбрать ИТ‑профессию и подготовиться к ЕГЭ.</p>
+      <p><a href="https://drive.google.com/file/d/1FzSrzKvMvox5zJqoe2UtUaFFL28RMEcH/view" target="_blank" rel="noopener noreferrer">Выписка о лицензии ООО «Гикз» № 041269 ↗</a></p>
+    </div>
+    <div><h2>Как проверяем условия</h2>
+      <p>Сверяем сведения с документами вузов. В карточках можно открыть источники и посмотреть год набора. Последнее обновление каталога — {checkedAt}.</p>
+      <p>Пока вузы уточняют правила на {targetYear} год, используй данные {referenceYear} года как ориентир.</p>
+    </div>
+  </section>
+  <section class="program-section faq"><h2>Частые вопросы</h2>
+    {questions.map(({ question, answer }) => <details><summary>{question}</summary><p>{answer}</p></details>)}
+    {guide && <p><a href={articlePath(guide)}>Как выбрать направление по будущей профессии →</a></p>}
+    <p>Нашёл ошибку? <a href={feedbackUrl}>Напиши нам</a> и приложи ссылку на карточку.</p>
+  </section>
 </Layout>
 <script>
   const picker = document.querySelector<HTMLFormElement>('.about-picker')!;
@@ -119,8 +123,9 @@ const guide = articles.find(item=>item.slug==='svyaz-vuza-i-professii-kak-vybrat
 </script>
 <style>
   .intro, .team, .about-steps, .filters { display: grid; gap: clamp(1rem,3vw,2.4rem); grid-template-columns: repeat(2,minmax(0,1fr)); }
-  .intro { margin-block: 1.25rem; padding: clamp(1rem,4vw,3rem); background: linear-gradient(115deg,#e3f0ff,#eff6ff 65%,#d4ebff); border-radius: 1.5rem; align-items: center; grid-template-columns: 1.4fr 1fr; }
-  .intro h1 { margin-block: .6rem 1rem; text-wrap: balance; }
+  .intro { margin-block: 1.25rem; padding: clamp(1rem,4vw,3rem); background: linear-gradient(115deg,#e3f0ff,#eff6ff 65%,#d4ebff); border-radius: 16px; align-items: center; grid-template-columns: 1.4fr 1fr; }
+  .intro h1 { margin-block: .6rem .9rem; font-size: clamp(2rem,4vw,3rem); max-width: 20ch; text-wrap: balance; }
+  .intro > div > p:not(.eyebrow) { max-width: 48ch; font-size: 1.08rem; }
   .intro .button { margin-top: 1.35rem; }
   .sample, .team { padding: clamp(1rem,2.5vw,2rem); }
   .sample { box-shadow: 0 12px 32px rgb(23 41 65 / 6%); }
@@ -129,9 +134,14 @@ const guide = articles.find(item=>item.slug==='svyaz-vuza-i-professii-kak-vybrat
   .sample a { display: inline-block; margin-top: .75rem; font-weight: 650; }
   .sample h2, .team h2, .about-steps h2 { font-size: 1.3rem; }
   .about-steps { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .about-steps { gap: .75rem; }
+  .about-steps article { padding: clamp(1rem, 2vw, 1.5rem); background: white; border: 1px solid var(--line); border-radius: 16px; }
   .about-steps h2 { color: var(--blue-dark); }
   .about-steps p, .team p, .sample p, .faq p, #start-selection p { margin-top: .6rem; color: var(--muted); }
-  .faq details { border-bottom: 1px solid var(--line); padding-block: .85rem; }
+  .faq details { margin-top: .5rem; border: 1px solid var(--line); background: white; border-radius: 12px; padding: .5rem 1rem; }
+  .faq details[open] { border-color: #b7cdef; }
+  .faq details summary { min-height: 36px; }
+  .faq details p { padding-bottom: .65rem; }
   .faq p { max-width: 76ch; }
   summary { font-weight: 650; padding-block: .35rem; }
   .about-picker { display: grid; gap: 1rem; margin-top: 1rem; }
@@ -140,6 +150,11 @@ const guide = articles.find(item=>item.slug==='svyaz-vuza-i-professii-kak-vybrat
   .about-picker .selection-actions { justify-content: flex-start; }
   @media(max-width: 760px) {
     .intro, .team, .about-steps, .filters { grid-template-columns: minmax(0,1fr); }
-    .intro h1 { font-size: clamp(1.75rem,7vw,2.45rem); }
+    .intro h1 { font-size: clamp(1.9rem,7vw,2.45rem); }
+    .intro .button { width: 100%; }
+    .about-steps article { padding: .9rem 1rem; }
+    .about-steps p { margin-top: .4rem; }
+    .about-picker .selection-actions .primary { flex: 1 1 100%; }
+    .about-picker .selection-actions .text-button { min-height: 44px; margin-inline: auto; }
   }
 </style>

@@ -19,12 +19,11 @@ const notes = admissions.map(({ dvi }, i) => {
 <div class:list={['requirements', { 'shared panel': shared }]}>
   <div class="exam-summary">
     <h3>{sets.length > 1 ? 'Наборы ЕГЭ на выбор' : 'Предметы ЕГЭ'}{shared && ' для бюджета и платного'}</h3>
-    {sets.length ? <ul>{sets.map(combo => <li>{combo.map(subjectName).join(' + ')}</li>)}</ul>
+    {sets.length ? <ul>{sets.map(combo => <li>{combo.map((subject, i) => <><span class="subject-name">{subjectName(subject)}</span>{i < combo.length - 1 && <span class="exam-plus">+</span>}</>)}</li>)}</ul>
       : <p>Уточни предметы в вузе.</p>}
     {notes.every(note => note === notes[0])
       ? notes[0] && <p class="dvi-note">{notes[0]}</p>
       : notes.map((note, i) => note && <p class="dvi-note">{basisNames[admissions[i].basis]} · {note}</p>)}
-    {minima.some(values => values && Object.keys(values).length) && <details class="minimum-details"><summary>Минимальные баллы для допуска</summary>{admissions.map((item, index) => minima[index] && <div><strong>{basisNames[item.basis]}</strong><p>{Object.entries(minima[index]!).map(([id,value]) => subjectName(id) + ': ' + value).join(' · ')}</p></div>)}<p class="meta">Это порог участия в конкурсе, а не проходной балл.</p></details>}
     <Sources links={sources} />
   </div>
 
@@ -35,10 +34,9 @@ const notes = admissions.map(({ dvi }, i) => {
   .shared { padding: clamp(1rem, 2vw, 1.5rem); margin-top: 1rem; grid-template-columns: minmax(0,1fr); }
   h3 { font-size: 1.08rem; margin-bottom: .65rem; }
   .exam-summary { margin: 0; }
-  .exam-summary li { font-size: 1.03rem; font-weight: 500; }
+  .exam-summary ul { display: grid; gap: .5rem; }
+  .exam-summary li { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; margin: 0; font-size: .96rem; font-weight: 600; }
+  .subject-name { padding: .3rem .6rem; border-radius: .55rem; background: #eef4fc; }
+  .exam-plus { color: var(--muted); font-weight: 400; }
   .dvi-note { margin: .65rem 0; font-weight: 650; }
-  .minimum-details { margin-top:.65rem; }
-  .minimum-details summary { min-height:40px; align-content:center; }
-  .minimum-details div { margin:.4rem 0; }
-  .minimum-details p { overflow-wrap:anywhere; }
 </style>

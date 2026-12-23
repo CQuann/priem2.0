@@ -38,7 +38,7 @@ try {
     assert.ok(sizes.body<=sizes.viewport+2,name+' overflow '+JSON.stringify(sizes));
   }
   const searchPage=await go(context,'/');
-  for(const query of ['МГУ','itmo','бауманка','0903']) {
+  for(const query of ['МГУ','itmo','бауманка','0903','кафедра 304']) {
     await searchPage.locator('#selection-search').fill(query);
     assert.ok(await searchPage.locator('#exact-group .result:not([hidden])').count()>0,query+' returned no results');
   }
@@ -79,6 +79,19 @@ try {
   }
   await main.locator('#selection-sum').fill('250');
   await main.locator('#selection-achievements').fill('5');
+  assert.equal(await main.locator('#results-sort').inputValue(), 'score');
+  assert.match(await main.locator('#score-help').innerText(),/255/);
+  for (const criterion of ['price','seats','score']) {
+    await main.locator('#results-sort').selectOption(criterion);
+    assert.equal(await main.locator('#selection-sort').inputValue(),criterion);
+    const ranks=await exact.evaluateAll((cards,criterion)=>cards.map(card=>{
+      const metrics=JSON.parse(card.dataset.metrics);
+      if(criterion==='price')return metrics.find(m=>m.basis==='paid')?.price ?? Infinity;
+      if(criterion==='seats')return -(metrics.find(m=>m.basis==='budget')?.seats ?? -Infinity);
+      return Math.min(...[...card.querySelectorAll('[data-score-match] span')].map(line=>Number(line.textContent.match(/(\d+) к проходному/)[1])));
+    }),criterion);
+    assert.ok(ranks.some(Number.isFinite) && ranks.every((rank,i)=>!i||rank>=ranks[i-1]),criterion+' order '+ranks);
+  }
   await main.locator('#selection input[value=phys]').check();
   assert.ok(await main.locator('#selection-above').isDisabled());
   assert.match(await main.locator('#score-help').innerText(),/больше трёх/);

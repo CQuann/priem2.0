@@ -19,6 +19,11 @@ export function getStaticPaths() {
 }
 const { program }: { program: Program } = Astro.props;
 const { record, university, campus } = program;
+// Keep the full official wording searchable and available when a name lists several profiles.
+const parts = program.name.length > 78 ? program.name.match(/^(.{12,105}?)(?: — | (?=\((?:профил|факультет|программ)))(.+)$/iu) : null;
+const primaryTitle = parts?.[1] ?? program.name;
+const subtitle = parts?.[2] ?? '';
+const profiles = subtitle.split(' / ');
 const departmentFact = programEnrichment(record.id)?.departments;
 const departments = enrichmentValue(departmentFact) ?? [];
 const programUrl = publicUrl(confirmed(record.url));
@@ -67,18 +72,21 @@ const programSchema = summary || description ? {
   <Breadcrumbs items={[{ label: 'Вузы', href: '/vuz/' }, { label: university.short_name, href: universityPath(university.slug) }]} current={program.name} />
   <section class="page-heading program-heading" data-program-page>
     <p class="eyebrow">{university.short_name} · {program.city}</p>
-    <h1>{program.name}</h1>
+    <h1 class:list={{ 'long-heading': primaryTitle.length > 78 }}>{primaryTitle}</h1>
+    {subtitle && (profiles.length > 1 || subtitle.length > 105
+      ? <details class="profile-list"><summary>Профили и полное название</summary>
+          {profiles.length > 1 ? <ul>{profiles.map(name => <li>{name}</li>)}</ul> : <p>{subtitle}</p>}
+        </details>
+      : <p class="profile-line">{subtitle.replace(/^\((.*)\)$/, '$1')}</p>)}
     <p>{program.code} · {program.level} · Очная форма{duration ? ' · ' + durationFormat.format(duration) : ''}</p>
-    {summary && <p class="program-summary">{summary}</p>}
-    <div class="program-topics">{programTopics(program).map(topic => <a href={topic.route}>{topic.name}</a>)}</div>
     <div class="program-actions">
       <button type="button" class="favorite-toggle" data-favorite={program.route} aria-label={'Избранное — ' + program.name} hidden></button>
       <button type="button" class="compare-toggle" data-compare={program.route} hidden></button>
-      {programUrl && <a class="button secondary" href={programUrl} target="_blank" rel="noopener noreferrer" data-analytics-goal="university_outbound">Программа на сайте вуза</a>}
+      {programUrl && <a class="button secondary" href={programUrl} target="_blank" rel="noopener noreferrer" data-analytics-goal="university_outbound">{record.url.scope === 'direction' ? 'Направление на сайте вуза' : 'Программа на сайте вуза'}</a>}
       {admissionsUrl && admissionsUrl !== programUrl && <a class={programUrl ? 'admissions-link' : 'button secondary'} href={admissionsUrl} target="_blank" rel="noopener noreferrer" data-analytics-goal="university_outbound">Приёмная комиссия</a>}
     </div>
   </section>
-  <p class="program-year"><strong>Условия {referenceYear} года</strong> · Правила на {targetYear} год уточняй в вузе</p>
+  <p class="program-year"><strong>Условия {referenceYear} года</strong><span>Правила на {targetYear} год уточняй в вузе</span></p>
   <dl class="program-key-facts">
     <div><dt>Проходной на бюджет</dt>
       {!budget ? <dd class="meta">Нет бюджетного варианта в каталоге</dd> : budgetScore === null ? <dd class="meta">{missingScore(budget.score)}</dd> : <dd>{scoreText(budgetScore, budgetScale)}</dd>}
@@ -86,6 +94,17 @@ const programSchema = summary || description ? {
     <div><dt>Бюджетные места</dt>{budgetPlaces !== null ? <><dd>{number.format(budgetPlaces)}</dd><dd class="meta">С квотами{budget && ['direction', 'enlarged_group'].includes(budget.current.scope) && <span class="scope">{scopeLabel(budget.current.scope)}</span>}</dd></> : <dd class="meta">Нет данных</dd>}</div>
     <div><dt>Стоимость обучения</dt><dd class:list={{meta:!cost}}>{cost ?? (paid ? 'Нет данных' : 'Нет платного варианта в каталоге')}</dd></div>
   </dl>
+  <div class="program-overview">
+    {summary && <p class="program-summary">{summary}</p>}
+    <div class="program-topics">{programTopics(program).map(topic => <a href={topic.route} target="_blank" rel="noopener">{topic.name}</a>)}</div>
+  </div>
+  <nav class="program-nav panel" aria-label="Разделы программы">
+    <a href="#conditions">Поступление</a>
+    <a href="#scores">Баллы по годам</a>
+    <a href="#study">Учёба</a>
+    <a href="#departments">Кафедры</a>
+    <a href="#campus">Общежитие и ВУЦ</a>
+  </nav>
   <section id="conditions" class="program-section" aria-labelledby="conditions-title">
     <h2 id="conditions-title">Условия поступления</h2>
     {admissionNote && <p class="meta">{admissionNote}</p>}
@@ -105,9 +124,13 @@ const programSchema = summary || description ? {
       </div>
       : <p class="meta section-intro">Уточни условия поступления в приёмной комиссии.</p>}
   </section>
+  <section id="scores" class="program-section" aria-labelledby="scores-title">
+    <div class="section-heading"><h2 id="scores-title">Проходные баллы</h2><p class="meta">Результаты прошлых наборов</p></div>
+    {scoreHistory.length ? <div class:list={['detail-grid', { 'single-detail': scoreHistory.length === 1 }]}>{scoreHistory.map(item => <ScoreHistory item={item} />)}</div> : <p class="meta">Нет подтверждённых проходных баллов.</p>}
+  </section>
   <section id="study" class="program-section study-section">
       <h2>Что изучают</h2>
-      {studyDescription && <p>{studyDescription}</p>}
+      {studyDescription && <p class="study-description">{studyDescription}</p>}
       {profileChoice && <p>{profileChoice.charAt(0).toLocaleUpperCase('ru') + profileChoice.slice(1)}</p>}
       <div class="description-grid">
         {disciplines.length > 0 && <div><h3>Дисциплины</h3><ul class="plain-list">{disciplines.map(item => <li>{item}</li>)}</ul></div>}
@@ -115,37 +138,76 @@ const programSchema = summary || description ? {
       </div>
       {!studyDescription && !profileChoice && !disciplines.length && !roles.length && <p class="meta">Описание и учебный план уточняй на сайте вуза.</p>}
     </section>
-  <section id="departments" class="program-section"><h2>Кафедры и подразделения</h2><div class="panel department-panel">{departments.length ? <><ul class="plain-list">{departments.map(item => <li><strong>{({graduating:'Выпускающая кафедра',base:'Базовая кафедра',institute:'Институт / факультет',department:'Учебное подразделение'})[item.kind]}</strong> · {item.name}</li>)}</ul><Sources links={enrichmentSources(departmentFact)} /></> : <p class="meta">Кафедра программы пока не подтверждена.</p>}</div></section>
-  <section id="scores" class="program-section" aria-labelledby="scores-title">
-    <div class="section-heading"><h2 id="scores-title">Проходные баллы</h2></div>
-    {scoreHistory.length ? <div class:list={['detail-grid', { 'single-detail': scoreHistory.length === 1 }]}>{scoreHistory.map(item => <ScoreHistory item={item} />)}</div> : <p class="meta">Нет подтверждённых проходных баллов.</p>}
+  <section id="departments" class="program-section">
+    <h2>Кафедры и подразделения</h2>
+    <div class="panel department-panel">
+      {departments.length ? <>
+        {departmentFact?.year && departmentFact.year < referenceYear && <p class="meta">Данные {departmentFact.year} года</p>}
+        <ul class="plain-list">{departments.map(unit => {
+          const url = publicUrl(unit.url);
+          return <li>{url ? <a href={url} target="_blank" rel="noopener noreferrer" data-analytics-goal="university_outbound">{unit.name}</a> : unit.name}</li>;
+        })}</ul>
+        <Sources links={enrichmentSources(departmentFact)} />
+      </> : <p class="meta">Подразделение программы пока не подтверждено.</p>}
+    </div>
   </section>
-  <section class="program-section" aria-labelledby="campus-title">
+  <section class="program-section" id="campus" aria-labelledby="campus-title">
     <h2 id="campus-title">Условия и возможности вуза</h2>
     <CampusGuide campus={campus} />
   </section>
-  {similar.length > 0 && <section class="program-section"><h2>Похожие программы</h2><ul class="link-list">{similar.map(item => <li><a href={item.route}>{item.university.short_name} · {item.name}</a></li>)}</ul></section>}
+  {similar.length > 0 && <section class="program-section"><h2>Похожие программы</h2><ul class="link-list">{similar.map(item => <li><a href={item.route} target="_blank" rel="noopener">{item.university.short_name} · {item.name}</a></li>)}</ul></section>}
   {topics.length > 0 && <section class="program-section"><h2>Подборки с этой программой</h2><ul class="link-list">{topics.map(page => <li><a href={page.route}>{page.h1}</a></li>)}</ul></section>}
 </Layout>
 
 <style>
-  .scope { display: block; }
-  .program-actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: .25rem 1rem;
-    margin-top: .85rem;
-  }
-  .admissions-link {
-    display: inline-flex;
-    min-height: 44px;
-    align-items: center;
-  }
-  .admission-card { scroll-margin-top: 1rem; }
-  .admission-card-intro { padding: 1rem; border-bottom: 1px solid var(--line); }
-  .admission-card-intro h3 { margin-bottom: .75rem; }
-  .program-year strong { color: var(--blue-dark); }
-</style>
+  .profile-list, .profile-line { margin-top: .6rem; max-width: 70ch; line-height: 1.45; }
+  .profile-list summary { padding: .5rem 0; }
+  .profile-list ul { margin-block: .2rem; padding-left: 1.2rem; }
+  .profile-list li + li { margin-top: .5rem; }
+  .program-heading h1.long-heading { font-size: clamp(1.25rem, 3vw, 2.2rem); max-width: 48ch; }
 
-<style>.department-panel { padding: 1rem; }</style>
+  .program-heading h1 { max-width: 39ch; text-wrap: pretty; hyphens: auto; overflow-wrap: break-word; }
+  .program-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: 1rem; }
+  .program-actions :is(a, button) { min-height: 44px; }
+  .admissions-link { display: inline-flex; min-height: 44px; align-items: center; padding-inline: .5rem; }
+  .scope { display: block; }
+  .program-year { display: flex; flex-wrap: wrap; gap: .2rem .8rem; align-items: baseline; margin: 1rem 0 .5rem; }
+  .program-year strong { color: var(--blue-dark); }
+  .program-year span { color: var(--muted); font-size: .89rem; }
+  .program-key-facts { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 0; border-radius: 16px; padding: 0; margin-top: 0; overflow: hidden; box-shadow: 0 8px 18px rgb(23 41 65 / 3%); }
+  .program-key-facts > div { min-width: 0; padding: 1rem 1.15rem; overflow-wrap: break-word; }
+  .program-key-facts > div + div { border-left: 1px solid var(--line); }
+  .program-key-facts > div:first-child { background: #edf4ff; }
+  .program-key-facts dt { font-weight: 650; color: var(--muted); }
+  .program-key-facts dd:not(.meta) { margin-top: .2rem; font-variant-numeric: tabular-nums; }
+  .program-key-facts .meta { font-size: .86rem; line-height: 1.45; }
+  .program-overview { margin-block: 1rem; max-width: 80ch; }
+  .program-summary { font-size: 1rem; line-height: 1.55; }
+  .program-topics a { background: white; }
+  .program-nav { display: flex; flex-wrap: wrap; gap: .25rem .4rem; margin-top: 1rem; padding: .5rem; }
+  .program-nav a { display: inline-flex; flex: 0 0 auto; align-items: center; min-height: 44px; padding: .35rem .75rem; border-radius: .6rem; text-decoration: none; font-weight: 630; font-size: .94rem; }
+  .program-nav a:hover { background: var(--blue-soft); }
+  .program-section > h2 { margin-bottom: .85rem; }
+  .program-section .section-heading .meta { margin-top: 0; }
+  .admission-card { scroll-margin-top: 1rem; }
+  .admission-card-intro { padding: clamp(1rem, 3vw, 1.3rem); border-bottom: 1px solid var(--line); }
+  .admission-card-intro > h3 { margin-bottom: .85rem; color: var(--blue-dark); }
+  .department-panel { padding: 1rem 1.15rem; overflow-wrap: anywhere; }
+  .department-panel .plain-list { margin-top: 0; }
+  .description-grid > div { background: var(--white); border: 1px solid var(--line); border-radius: 16px; padding: clamp(1rem, 3vw, 1.3rem); overflow-wrap: anywhere; min-width: 0; }
+  .description-grid h3 { font-size: 1.1rem; }
+  @media (max-width: 640px) {
+    .program-heading h1 { text-wrap: pretty; }
+    .program-actions { gap: .45rem; }
+    .program-actions .admissions-link { padding-inline: .25rem; }
+    .program-year { line-height: 1.35; }
+    .program-key-facts { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .program-key-facts > div { padding: .75rem; }
+    .program-key-facts > div:nth-child(3) { grid-column: 1/-1; border-top: 1px solid var(--line); border-left: 0; }
+    .program-key-facts dt { line-height: 1.32; }
+    .program-key-facts dd:not(.meta) { font-size: 1.2rem; }
+    .program-nav { gap: .15rem; }
+    .program-nav a { padding-inline: .45rem; font-size: .9rem; }
+    .program-summary { font-size: .97rem; }
+  }
+</style>

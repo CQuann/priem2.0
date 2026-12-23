@@ -5,3 +5,4 @@ dist/
 .env.*
 !/.env.example
 /priem-2.0-*.zip
+/test-results/

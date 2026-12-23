@@ -9,7 +9,7 @@ export type Fact<T> = {
   status: string;
   source_ids: string[];
   checked_at?: string;
-  year?: number;
+  year?: number | null;
   special?: string;
   evidence?: string;
   unit?: string;
@@ -41,7 +41,7 @@ type RecordOfProgram = {
   direction_code: string;
   official_name: Fact<string>;
   level: string;
-  url: Fact<string>;
+  url: Fact<string> & { scope?: 'direction' };
   short_description?: Fact<string>;
   admission_note?: Fact<string>;
   profile_choice?: Fact<string>;
@@ -71,6 +71,7 @@ type Option = {
   university_id: string;
   program_ids: string[];
   competition_ids: string[];
+  min_scores_by_competition?: Record<string, Fact<Record<string, number>>>;
   selection_unit_id: string;
   has_budget_2026?: boolean;
   profile_after_admission?: boolean;
@@ -94,6 +95,7 @@ const universitiesById = new Map(catalogData.universities.map(record => {
 const campusesById = new Map((catalogData.campuses as Campus[]).map(record => [record.id, record]));
 const sourcesById = new Map(catalogData.sources.map(record => [record.id, record]));
 
+export const catalogSource = (id: string) => sourcesById.get(id);
 export const subjectName = (id: string) => subjectNames.get(id) ?? id;
 export const universityPath = (slug: string) => `/vuz/${slug}/`;
 export const confirmed = <T>(fact?: Fact<T>) => fact && ['verified', 'derived'].includes(fact.status) ? fact.value : null;
@@ -213,12 +215,8 @@ function makeProgram(option: Option) {
     if (basis === 'budget' && option.has_budget_2026 === false) return [];
     let current = competitions.find(competition => competition.basis === basis && competition.year === referenceYear);
     if (!current) return [];
-    // ITMO 01.03.02 shares budget places/history across programs, but published minimums differ.
-    // Source: https://abit.itmo.ru/page/73, 2026 footnote explicitly naming Computer Technologies.
-    if (option.id === 'opt-itmo-01-03-02-prikladnaya-matematika-i-informatika' && basis === 'budget' && current.id === 'comp-itmo-grp-itmo-01-03-02-2026-budget') {
-      const min_scores: Fact<Record<string, number>> = { value: { rus: 60, math: 75, inf: 75 }, status: 'verified', source_ids: ['src-itmo-min-2026'], checked_at: '2026-12-19', year: 2026, evidence: 'Сноска для программы «Компьютерные технологии»: Русский язык 60, Математика 75, Информатика и ИКТ 75; бюджет и договор.' };
-      current = { ...current, requirements: { ...current.requirements, min_scores } };
-    }
+    const minima = option.min_scores_by_competition?.[current.id];
+    if (minima) current = { ...current, requirements: { ...current.requirements, min_scores: minima } };
     const pricePatch = (susuPrices.prices as Record<string, { competition_id: string; value: number; evidence: string }>)[option.id];
     if (basis === 'paid' && current.year === 2026 && current.id === pricePatch?.competition_id && confirmed(current.cost?.price) === null) {
       const price: Fact<number> = { value: pricePatch.value, status: 'verified', source_ids: [susuPrices.source.id], checked_at: susuPrices.source.checked_at, year: 2026, unit: 'RUB/год', period: '2026/2027', evidence: pricePatch.evidence };

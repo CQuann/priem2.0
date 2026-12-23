@@ -29,7 +29,7 @@ export function preview() {
     }
     execFileSync(process.execPath,['node_modules/astro/bin/astro.mjs','build','--root',temp],{stdio:['ignore','ignore','inherit'],env:{...process.env,PUBLIC_METRIKA_ENABLED:'true'}});
     const dist = join(temp,'dist');
-    execFileSync('python3',['tests/seo.py',dist],{stdio:'inherit'});
+    execFileSync(process.platform === 'win32' ? 'python' : 'python3',['tests/seo.py',dist],{stdio:'inherit'});
     const sitemap=readFileSync(join(dist,'sitemap.xml'),'utf8');
     assert.match(sitemap,/articles\/sample-7\/<\/loc><lastmod>2026-02-12/);
     assert.ok(sitemap.includes('/articles/page/2/'));
