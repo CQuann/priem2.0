@@ -1,6 +1,6 @@
 ---
-import { basisNames, confirmed, number, priceText, programChoices, programs, referenceYear, scoreScale, scoreText, subjectName, type Program } from '../data/catalog';
-import { examPreview, universitySearchAliases } from '../data/selection';
+import { confirmed, number, priceText, programChoices, programs, scoreScale, scoreText, type Program } from '../data/catalog';
+import { universitySearchAliases } from '../data/selection';
 import { programEnrichment, enrichmentValue } from '../data/enrichment';
 import { programTopics } from '../data/topics';
 import { scoreDviFlag, type SearchScore } from '../data/search-scores';
@@ -27,7 +27,6 @@ const { items = programs, filterable = false, selectedSubjects }: { items?: Prog
     const openSeats = confirmed(budget?.current.places?.open_competition);
     const shared = budget && ['direction', 'enlarged_group'].includes(budget.current.scope);
     const price = priceText(paid?.price);
-    const preview = examPreview(choices);
     const topics = programTopics(program);
     const metrics: SearchScore[] = filterable ? admissions.map(item => {
       const dvi = item.dvi?.required ?? null;
@@ -47,47 +46,32 @@ const { items = programs, filterable = false, selectedSubjects }: { items?: Prog
         data-topics={filterable ? topics.map(topic => topic.id).join(' ') : undefined} data-metrics={filterable ? JSON.stringify(metrics) : undefined} data-code={filterable ? program.code : undefined} data-city={filterable ? program.city : undefined} data-search={filterable ? searchText : undefined}>
         <div class="result-head">
           <p class="result-university"><strong>{program.university.short_name}</strong> · {program.city} · {program.code}</p>
-        <h3 class="result-title">
-          <a href={program.route} target="_blank" rel="noopener"><span class="result-title-wrap" data-full-name={program.name}><span class="result-title-text">{program.name}</span></span></a>
-        </h3>
+          <h3 class="result-title">
+            <a href={program.route} target="_blank" rel="noopener"><span class="result-title-wrap" data-full-name={program.name}><span class="result-title-text">{program.name}</span></span></a>
+          </h3>
+          <ul class="result-topic-text" aria-label="Тематики">
+            {topics.map((topic, index) => <li data-topic={filterable ? topic.id : undefined} hidden={index >= 2}>{topic.name}</li>)}
+          </ul>
         </div>
-          <dl class="result-facts">
-            {budget && <div data-basis-tag={filterable ? 'budget' : undefined}>
-              <dt>Балл на бюджет</dt><dd>{score === null ? 'Нет данных' : scoreText(score, scale)}</dd>
-            </div>}
-            {seats !== null ? <div data-basis-tag={filterable ? 'budget' : undefined}>
-              <dt>Бюджетных мест</dt><dd>{number.format(seats)}</dd>
-            </div> : openSeats !== null ? <div data-basis-tag={filterable ? 'budget' : undefined}>
-              <dt>Основных мест</dt><dd>{number.format(openSeats)}</dd>
-            </div> : budget && <div data-basis-tag={filterable ? 'budget' : undefined}><dt>Бюджетных мест</dt><dd>Нет данных</dd></div>}
-            {paid && <div data-basis-tag={filterable ? 'paid' : undefined}><dt>{price?.endsWith('за год') ? 'Цена за год' : price?.endsWith('за семестр') ? 'За семестр' : 'Стоимость'}</dt><dd>{price?.replace(/ за (год|семестр)$/, '') ?? 'Нет данных'}</dd></div>}
-          </dl>
-        <div class="result-actions">
-            <button type="button" class="favorite-toggle" data-favorite={program.route} aria-label={'Избранное — ' + program.name} hidden></button>
-            <button type="button" class="compare-toggle" data-compare={program.route} aria-label={'Сравнить — ' + program.university.short_name + ', ' + program.name} hidden></button>
-        </div>
+        <dl class="result-facts">
+          {budget && <div data-basis-tag={filterable ? 'budget' : undefined}>
+            <dt>Балл на бюджет</dt><dd>{score === null ? 'Нет данных' : scoreText(score, scale)}</dd>
+          </div>}
+          {seats !== null ? <div data-basis-tag={filterable ? 'budget' : undefined}>
+            <dt>Бюджетных мест</dt><dd>{number.format(seats)}{shared && <small> на группу</small>}</dd>
+          </div> : openSeats !== null ? <div data-basis-tag={filterable ? 'budget' : undefined}>
+            <dt>Основных мест</dt><dd>{number.format(openSeats)}{shared && <small> на группу</small>}</dd>
+          </div> : budget && <div data-basis-tag={filterable ? 'budget' : undefined}><dt>Бюджетных мест</dt><dd>Нет данных</dd></div>}
+          {paid && <div data-basis-tag={filterable ? 'paid' : undefined}><dt>{price?.endsWith('за год') ? 'Цена за год' : price?.endsWith('за семестр') ? 'За семестр' : 'Стоимость'}</dt><dd>{price?.replace(/ за (год|семестр)$/, '') ?? 'Нет данных'}</dd></div>}
+        </dl>
         {filterable && <p class="match-note" data-match-note hidden></p>}
         {filterable && <p class="score-match" data-score-match hidden></p>}
-        <details class="program-preview">
-          <summary>Подробнее <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg></summary>
-          <div class="preview-content">
-        <ul class="result-bases" aria-label="Варианты поступления">
-          <li>{program.level}</li>
-          {admissions.map(item => <li class:list={['basis-chip', item.basis]} data-basis-tag={filterable ? item.basis : undefined}>{basisNames[item.basis]}{item.dvi?.required ? ' · ДВИ' : !item.dvi ? ' · ДВИ уточняется' : ''}</li>)}
-        </ul>
-        {!!topics.length && <ul class="result-topic-text" aria-label="Тематики">{topics.map(topic => <li>{topic.name}</li>)}</ul>}
-
-        <div class="result-exams" data-exam-preview={filterable || undefined} hidden={!preview.length}>
-          {preview.map(row => <div>
-            <span>{row.label}</span>
-            <p>{row.subjects.map((id, i) => <strong>{i > 0 && <span>{row.alternative ? 'или ' : '+ '}</span>}{subjectName(id)}</strong>)}</p>
-          </div>)}
+        {!filterable && admissions.some(item => item.dvi?.required) && <p class="match-note">Есть вариант с ДВИ</p>}
+        <div class="result-actions">
+          <a class="program-link" href={program.route} target="_blank" rel="noopener">О программе <span aria-hidden="true">↗</span></a>
+          <button type="button" class="favorite-toggle" data-favorite={program.route} aria-label={'Избранное — ' + program.name} hidden></button>
+          <button type="button" class="compare-toggle" data-compare={program.route} aria-label={'Сравнить — ' + program.university.short_name + ', ' + program.name} hidden></button>
         </div>
-
-            <p class="scope-note">Условия {referenceYear} года{seats !== null && <span data-basis-tag={filterable ? 'budget' : undefined}> · Места с учётом квот</span>}{shared && <span data-basis-tag={filterable ? 'budget' : undefined}> · Места делят несколько программ</span>}</p>
-            <a href={program.route} target="_blank" rel="noopener">Открыть программу ↗</a>
-          </div>
-        </details>
       </article>
     );
   })}

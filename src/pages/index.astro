@@ -1,8 +1,9 @@
 ---
+import SubjectPicker from '../components/SubjectPicker.astro';
 import CatalogFilters from '../components/CatalogFilters.astro';
 import Layout from '../layouts/Layout.astro';
 import ProgramList from '../components/ProgramList.astro';
-import { cities, landings, programs, referenceYear, subjects } from '../data/catalog';
+import { cities, landings, programs, referenceYear } from '../data/catalog';
 
 import { topics } from '../data/topics';
 
@@ -10,9 +11,6 @@ const sortOptions = [
   ['', 'По соответствию ЕГЭ'], ['score', 'Ближе к моим баллам'],
   ['seats', 'Больше мест'], ['price', 'Сначала дешевле за год'],
 ];
-const mainSubjectIds = ['math', 'rus', 'inf', 'phys'];
-const mainSubjects = mainSubjectIds.map(id => subjects.find(subject => subject.id === id)!);
-const otherSubjects = subjects.filter(subject => !mainSubjectIds.includes(subject.id));
 const citiesWithLandings = cities.filter(city => landings.some(page => page.filter.city === city));
 ---
 <Layout title="Подбор ИТ-направлений по ЕГЭ — Приём 2.0" description="ИТ-программы вузов России. Подбор по ЕГЭ и городу, условия бюджетного и платного набора, исторические проходные баллы.">
@@ -21,36 +19,20 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
       <h1 id="intro-title">Куда поступить <span>с моими ЕГЭ?</span></h1>
     </div>
     <form id="selection" class="selection panel">
-      <fieldset>
-        <legend>Какие ЕГЭ сдаёшь?</legend>
-        <div class="subject-grid">
-          {mainSubjects.map(subject => <label class="subject"><input name="exam" type="checkbox" value={subject.id} data-name={subject.name} checked={subject.id === 'rus'} disabled={subject.id === 'rus'} /><span>{subject.name}</span></label>)}
-        </div>
-        <details class="other-subjects" id="other-subjects">
-          <summary>Ещё предметы <span id="extra-count" class="subject-count" hidden></span></summary>
-          <div class="subject-grid">
-            {otherSubjects.map(subject => <label class="subject"><input name="exam" type="checkbox" value={subject.id} data-name={subject.name} /><span>{subject.name}</span></label>)}
-          </div>
-        </details>
-        <p id="extra-names" class="field-help" hidden></p>
-      </fieldset>
-      <div class="filter-grid"><CatalogFilters /></div>
-      <details class="score-editor ym-disable-keys ym-hide-content" id="score-editor">
-        <summary>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="3"/><path d="M8 7h8M8 12h.2M12 12h.2M16 12h.2M8 17h.2M12 17h.2M16 17h.2"/></svg>
-          <span id="score-caption">Добавить баллы</span><span class="score-open-title">Мои баллы</span>
-          <svg class="chevron" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>
-        </summary>
-        <div class="score-body">
-          <label>Сумма трёх ЕГЭ<input id="selection-sum" aria-describedby="score-help" type="number" min="0" max="300" step="1" inputmode="numeric" placeholder="До 300" autocomplete="off" /></label>
-          <label>Достижения<input id="selection-achievements" aria-describedby="score-help" type="number" min="0" max="10" step="1" inputmode="numeric" placeholder="До 10" autocomplete="off" /></label>
+      <SubjectPicker legend="Какие ЕГЭ сдаёшь?" />
+      <div class="score-editor ym-disable-keys ym-hide-content" id="score-editor">
+        <p id="score-prompt" role="status"></p>
+        <div class="score-body" hidden>
           <div class="score-info">
+            <strong>Сравни с проходными за {referenceYear} год</strong>
             <p id="score-help" role="status"></p>
-            <p>Ориентир — проходной за {referenceYear} год без ДВИ. Достижения учитываем по правилам конкурса.</p>
           </div>
-          <label class="dvi-toggle" hidden><input type="checkbox" id="selection-above" disabled /> Только где моя сумма не ниже проходного за {referenceYear} год</label>
+          <label>Сумма трёх ЕГЭ<input id="selection-sum" aria-describedby="score-help" type="number" min="0" max="300" step="1" inputmode="numeric" placeholder="До 300" autocomplete="off" /></label>
+          <label>Достижения<input id="selection-achievements" aria-describedby="score-help" type="number" min="0" max="10" step="1" inputmode="numeric" placeholder="0–10" autocomplete="off" /></label>
+          <label class="dvi-toggle" hidden><input type="checkbox" id="selection-above" disabled /> Только программы, где я набираю проходной балл за {referenceYear} год</label>
         </div>
-      </details>
+      </div>
+      <div class="filter-grid"><CatalogFilters /></div>
       <div class="selection-bottom">
         <label class="dvi-toggle" title="Дополнительные вступительные испытания вуза"><input name="dvi" type="checkbox" /> С экзаменом вуза (ДВИ)</label>
         <div class="selection-actions">
@@ -113,7 +95,7 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
 </Layout>
 
 <script>
-  import { compareMatches, examPreview, matchChoice, searchTerms, matchesSearch, type Choice, type SubjectMatch } from '../data/selection';
+  import { compareMatches, matchChoice, searchTerms, matchesSearch, type Choice, type SubjectMatch } from '../data/selection';
 
   import { compareHistoricalScore, type SearchScore } from '../data/search-scores';
 
@@ -129,8 +111,6 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
   const above = form.querySelector<HTMLInputElement>('#selection-above')!;
   const query = document.querySelector<HTMLInputElement>('#selection-search')!;
   const dvi = form.querySelector<HTMLInputElement>('[name="dvi"]')!;
-  const extraCount = document.getElementById('extra-count')!;
-  const extraNames = document.getElementById('extra-names')!;
   const status = document.getElementById('result-status')!;
   const empty = document.getElementById('empty-state')!;
   const emptyDescription = document.getElementById('empty-description')!;
@@ -140,9 +120,8 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
   const plural = new Intl.PluralRules('ru');
   const batchSize = 12;
   const scoreHelp = document.getElementById('score-help')!;
-  const scoreEditor = document.querySelector<HTMLDetailsElement>('#score-editor')!;
-  const scoreCaption = document.getElementById('score-caption')!;
-  for (const field of [sum, achievements]) field.addEventListener('invalid', () => { scoreEditor.open = true; });
+  const scorePrompt = document.getElementById('score-prompt')!;
+  const scoreBody = document.querySelector<HTMLElement>('#score-editor .score-body')!;
   let manualSort = false;
   const renderCard = new Map<HTMLElement, () => void>();
 
@@ -171,7 +150,7 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
     searchable: searchTerms(element.dataset.search ?? '').join(' '),
     tags: [...element.querySelectorAll<HTMLElement>('[data-basis-tag]')],
     note: element.querySelector<HTMLElement>('[data-match-note]')!,
-    examPreview: element.querySelector<HTMLElement>('[data-exam-preview]'),
+    topicLabels: [...element.querySelectorAll<HTMLElement>('[data-topic]')],
   }));
   rest.remove();
   const filterKeys = ['exam', 'city', 'school', 'basis', 'q', 'dvi', 'tag', 'sort'];
@@ -232,27 +211,28 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
     const bases = selection('basis');
     const basis = bases.length === 1 ? bases[0] : '';
     renderCard.clear();
-    const selectedExtras = subjectFields.filter(input => input.checked && input.closest('.other-subjects'));
     const terms = searchTerms(query.value);
-    extraCount.hidden = extraNames.hidden = selectedExtras.length === 0;
-    extraCount.textContent = String(selectedExtras.length);
-    extraNames.textContent = selectedExtras.map(input => input.dataset.name).join(', ');
 
     const exactCards: HTMLElement[] = [];
     const incomplete: { element: HTMLElement; match: SubjectMatch }[] = [];
     const alternatives: typeof incomplete = [];
     let hasDviSuggestions = false;
     const rankings = new Map<HTMLElement, number | null>();
-    const validSum = sum.value !== '' && sum.validity.valid && achievements.validity.valid;
+    const threeExams = chosen.size === 3;
+    scorePrompt.hidden = threeExams;
+    scoreBody.hidden = sum.disabled = achievements.disabled = !threeExams;
+    scorePrompt.textContent = threeExams ? '' : chosen.size > 3
+      ? 'Выбрано больше трёх ЕГЭ. Оставь три, чтобы сравнить баллы с проходными.'
+      : 'Выбери ещё ' + (chosen.size === 2 ? 'один предмет' : 'два предмета') + ', чтобы сравнить свои баллы с проходными.';
+    const validSum = threeExams && sum.value !== '' && sum.validity.valid && achievements.validity.valid;
     const mySum = validSum ? sum.valueAsNumber : NaN;
     const extra = achievements.value === '' ? 0 : achievements.valueAsNumber;
     let comparableCount = 0;
     let aboveCount = 0;
-    const canCompare = validSum && chosen.size === 3;
-    above.disabled = !canCompare;
-    above.parentElement!.hidden = !canCompare;
+    above.disabled = !validSum;
+    above.parentElement!.hidden = !validSum;
     for (const option of sort.options) {
-      option.disabled = (option.value === 'score' && !canCompare)
+      option.disabled = (option.value === 'score' && !validSum)
         || (option.value === 'price' && basis === 'budget')
         || (option.value === 'seats' && basis === 'paid');
     }
@@ -260,8 +240,7 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
       sort.value = '';
       manualSort = false;
     }
-    if (canCompare && !manualSort) sort.value = 'score';
-    scoreCaption.textContent = !validSum ? 'Добавить баллы' : 'ЕГЭ · ' + mySum + (extra ? ' + ' + extra + ' за достижения' : '');
+    if (validSum && !manualSort) sort.value = 'score';
     if (above.disabled) above.checked = false;
 
     for (const card of cards) {
@@ -301,14 +280,14 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
       rankings.set(card.element, sort.value === 'seats' ? (budget?.seats == null ? null : -budget.seats) : sort.value === 'price' ? paid?.price ?? null : sort.value === 'score' && preferred ? Math.abs(preferred.diff) : null);
       // Defer DOM work until this result is actually displayed.
       renderCard.set(card.element, () => {
-        card.scoreNote.hidden = !canCompare || best.kind !== 'exact';
+        card.scoreNote.hidden = !validSum || best.kind !== 'exact';
         card.scoreNote.replaceChildren(...(comparable.length ? comparable.map(({metric, diff}) => {
           const label = metric.basis === 'budget' ? 'Бюджет' : 'Платное';
           const change = diff === 0 ? 'ровно проходной' : 'на ' + Math.abs(diff) + (diff > 0 ? ' выше' : ' ниже') + ' проходного';
           const line = document.createElement('span');
           line.dataset.diff = String(diff);
           line.dataset.state = diff >= 0 ? 'above' : 'neutral';
-          line.textContent = label + ' · ' + change + ' за 2026 г.';
+          line.textContent = label + ' · ' + change + ' (2026)';
           return line;
         }) : ['Нет сопоставимого проходного за 2026 год']));
         for (const tag of card.tags) {
@@ -318,39 +297,13 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
         const requiresDvi = best.choice.dvi === true;
         card.note.hidden = best.kind === 'exact' && !requiresDvi;
         card.note.textContent = [best.kind === 'exact' ? '' : 'Не хватает: ' + formatSubjects(best.missing) + (best.anotherMissing ? ' или ' + formatSubjects(best.anotherMissing) : ''), requiresDvi ? 'Нужен дополнительный экзамен (ДВИ)' : ''].filter(Boolean).join(' · ');
-        if (card.examPreview) {
-          const applicable = relevant.map(option => ({
-            ...option.choice,
-            combos: chosen.size ? option.choice.combos.filter(combo => {
-              const candidate = matchChoice({ ...option.choice, combos: [combo] }, chosen, basis);
-              return candidate && compareMatches(best, candidate) === 0;
-            }) : option.choice.combos,
-          }));
-          const preview = examPreview(applicable);
-          const key = JSON.stringify(preview);
-          if (card.examPreview.dataset.preview !== key) {
-            card.examPreview.dataset.preview = key;
-            card.examPreview.hidden = !preview.length;
-            card.examPreview.replaceChildren(...preview.map(row => {
-              const line = document.createElement('div');
-              const label = document.createElement('span');
-              label.textContent = row.label;
-              const subjects = document.createElement('p');
-              row.subjects.forEach((id, i) => {
-                const name = document.createElement('strong');
-                if (i) {
-                  const separator = document.createElement('span');
-                  separator.textContent = row.alternative ? ' или ' : ' + ';
-                  name.append(separator);
-                }
-                name.append(subjectNames.get(id) ?? id);
-                subjects.append(name);
-              });
-              line.append(label, subjects);
-              return line;
-            }));
-          }
-        }
+        // Keep a matching topic visible even when the program has more than two.
+        const ordered = [...card.topicLabels].sort((a,b) =>
+          Number(tags.includes(b.dataset.topic!)) - Number(tags.includes(a.dataset.topic!)));
+        ordered.forEach((label, index) => {
+          label.hidden = index >= 2;
+          label.style.order = String(index);
+        });
       });
       if (best.kind === 'exact') exactCards.push(card.element);
       else if (best.kind === 'incomplete') incomplete.push({ element: card.element, match: best });
@@ -370,9 +323,7 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
     empty.hidden = total > 0;
     scoreHelp.textContent = !sum.validity.valid ? 'Введи целую сумму от 0 до 300.'
       : !achievements.validity.valid ? 'За достижения можно указать от 0 до 10 целых баллов.'
-      : chosen.size > 3 ? 'Выбрано больше трёх ЕГЭ. Оставь три для сравнения.'
-      : chosen.size < 3 ? 'Выбери ещё ' + (chosen.size === 2 ? 'один предмет' : 'два предмета') + ' для сравнения.'
-      : !validSum ? 'Введи сумму баллов за три экзамена.'
+      : !validSum ? 'Введи сумму трёх ЕГЭ или пропусти этот шаг.'
       : !comparableCount ? 'Для этих условий нет сопоставимых баллов без ДВИ.'
       : 'Сумма — ' + (mySum + extra) + '. Не ниже проходного в ' + aboveCount + ' из ' + comparableCount + ' программ с данными.';
     emptyDescription.textContent = above.checked
@@ -406,7 +357,7 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
   achievements.addEventListener('input', () => updateResults());
   form.addEventListener('submit', event => {
     event.preventDefault();
-    if (!sum.validity.valid || !achievements.validity.valid) return;
+    if (!form.checkValidity()) return;
     updateResults();
     catalogTitle.focus();
     catalogTitle.scrollIntoView({ block: 'start' });
@@ -418,7 +369,6 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
     for (const menu of filterMenus) setChoices(menu,[]);
     dvi.checked = above.checked = false;
     form.querySelectorAll('details').forEach(details => details.open = false);
-    document.querySelectorAll<HTMLDetailsElement>('#catalog .program-preview').forEach(details => details.open = false);
     manualSort = false;
     query.value = sort.value = sum.value = achievements.value = '';
     updateResults();
@@ -467,32 +417,16 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
   .hero-copy { margin-bottom:1.15rem; }
   .hero-copy h1 { font-size:clamp(1.9rem,3.55vw,2.85rem); line-height:1.14; }
   .hero-copy h1 span { color:var(--blue); }
-  #selection { display:grid; grid-template-columns:auto 1fr; gap:1.15rem 1.5rem; padding:clamp(1rem,2.3vw,1.65rem); }
-  #selection fieldset { margin:0; grid-column:1/-1; }
-  #selection legend { margin-bottom:.65rem; }
-  .subject-grid { display:flex; flex-wrap:wrap; gap:.5rem; margin:0; }
-  .subject-grid .subject { border-radius:12px; padding:.66rem .92rem; font-size:1rem; font-weight:550; min-height:44px; }
-  .subject input { width:17px; height:17px; }
-  .subject:has(input:checked) { background:#edf4ff; border-color:#a6c8ff; color:#104ba6; }
-  .subject:has(input:disabled) { cursor:default; }
-  .subject input:disabled { opacity:1; accent-color:var(--blue); }
-  .other-subjects { margin:0; }
-  .other-subjects summary { width:fit-content; padding:.4rem 0; font-size:.94rem; }
-  .other-subjects[open] .subject-grid { margin-top:.4rem; }
-  .filter-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:1rem; grid-column:1/-1; }
-  .score-editor summary { color:var(--blue-dark); display:inline-flex; gap:.5rem; align-items:center; min-height:46px; list-style:none; font-size:.96rem; border-radius:.55rem; }
-  .score-editor summary::-webkit-details-marker { display:none; }
-  .score-editor:not([open]) .score-open-title, .score-editor[open] #score-caption { display:none; }
-  .score-editor[open] .chevron { transform:rotate(180deg); }
-  .score-editor[open] { grid-column:1/-1; }
-  .score-body { display:grid; grid-template-columns:repeat(2,minmax(9rem,1fr)) 2.5fr; align-items:center; gap:.6rem 1.1rem; padding:1rem; border-radius:12px; background:#f3f7fd; }
+  #selection { display:grid; grid-template-columns:minmax(0,1fr); gap:1rem; padding:clamp(1rem,2.3vw,1.65rem); }
+  .score-editor, .selection-bottom { grid-column:1/-1; }
+  #score-prompt { margin-top:-.35rem; font-size:.94rem; line-height:1.4; color:var(--muted); }
+  .score-body { display:grid; grid-template-columns:2.5fr minmax(11rem,1fr) minmax(9rem,.85fr); align-items:center; gap:.6rem 1rem; padding:.9rem 1rem; border-radius:12px; background:#f0f6ff; }
   .score-body label:not(.dvi-toggle) { display:grid; min-width:0; gap:.25rem; font-size:.94rem; font-weight:650; }
   .score-body input[type=number] { width:100%; min-width:0; font-size:1rem; color:var(--ink); background:white; border:1px solid #c7d5e8; border-radius:9px; padding:.56rem .75rem; min-height:44px; }
   .score-info { font-size:.93rem; color:var(--muted); line-height:1.42; }
-  #score-help:not(:empty) { font-weight:650; margin-bottom:.2rem; color:var(--ink); }
+  .score-info strong { display:block; font-size:1.02rem; margin-bottom:.18rem; color:var(--ink); }
   .score-body .dvi-toggle { grid-column:1/-1; margin:0; }
   .selection-bottom { padding:0; border:0; min-width:0; }
-  .score-editor[open] + .selection-bottom { grid-column:1/-1; }
   .selection-actions { margin:0; }
   .selection-bottom .primary { min-height:46px; }
   .catalog-toolbar { display:grid; grid-template-columns: 1fr minmax(16rem,26rem) minmax(14rem,16rem); gap:.85rem; align-items:center; margin-bottom:1rem; }
@@ -502,16 +436,8 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
   .sort-control select { padding-left:2.35rem; }
   .topic-links { display:flex; flex-wrap:wrap; gap:.6rem 1.2rem; padding:0; list-style:none; }
   .visually-hidden { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
-  @media(min-width:940px) {
-    #selection fieldset { position:relative; }
-    .other-subjects summary { position:absolute; right:0; top:0; }
-    .other-subjects[open] .subject-grid { margin-top:.65rem; }
-  }
   @media(max-width:939px) {
     #selection { grid-template-columns:1fr; gap:.7rem; }
-    .filter-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:.65rem; }
-    .subject-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
-    .other-subjects summary { margin-bottom:-.4rem; }
     .score-body { grid-template-columns:repeat(2,minmax(0,1fr)); }
     .score-info { grid-column:1/-1; }
     .catalog-toolbar { grid-template-columns:1fr 15rem; gap:.7rem; }
@@ -520,7 +446,6 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
   @media(max-width:600px) {
     #selection { gap:.6rem; padding:.85rem; }
     .hero-copy { margin-bottom:.9rem; }
-    .subject-grid .subject { font-size:.92rem; gap:.35rem; padding:.55rem; }
     .score-body { padding:.75rem; gap:.65rem; }
     .score-body label:not(.dvi-toggle) { align-content:space-between; line-height:1.3; }
     .selection-bottom .selection-actions { margin-top:.4rem; }
@@ -532,6 +457,7 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
     .sort-control::after { content:'⌄'; position:absolute; right:.3rem; top:.4rem; color:var(--blue); pointer-events:none; }
   }
   @media(max-width:375px) {
+    .score-body { align-items:end; }
     .catalog-toolbar { grid-template-columns:minmax(0,1fr); gap:.4rem; }
     .catalog-toolbar .search-box { grid-row:3; }
   }

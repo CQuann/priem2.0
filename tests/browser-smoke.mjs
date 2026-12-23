@@ -65,7 +65,9 @@ try {
   await searchPage.locator('#selection-search').fill('МГУ');
   assert.ok(await searchPage.locator('#exact-group .result:not([hidden])').evaluateAll(cards=>cards.every(card=>card.querySelector('.match-note')?.textContent.includes('ДВИ'))));
   await searchPage.locator('#selection-search').fill('');
-  await searchPage.locator('#other-subjects summary').click();
+  const examPicker=searchPage.locator('#selection [name=exam]');
+  assert.equal(await examPicker.count(),11);
+  assert.equal(await searchPage.locator('#selection [name=exam]:visible').count(),11);
   await searchPage.locator('[name=exam][value=lit]').check();
   await searchPage.locator('[name=exam][value=hist]').check();
   // Some business-informatics programs really accept history as an elective;
@@ -77,6 +79,8 @@ try {
   await searchPage.locator('#selection-search').fill('не_существующий_вуз_123456789');
   assert.ok(await searchPage.locator('#empty-state').isVisible());
   const main=await go(context,'/');
+  await main.locator('#score-prompt').filter({hasText:'два предмета'}).waitFor();
+  assert.ok(await main.locator('#selection-sum').isHidden());
   await main.locator('#selection input[value=rus]').waitFor();
   assert.ok(await main.locator('#selection input[value=rus]').isChecked());
   assert.ok(await main.locator('#selection input[value=rus]').isDisabled());
@@ -99,18 +103,11 @@ try {
     await more.scrollIntoViewIfNeeded();
     await wait(async()=>await exact.count()>initial,'Automatic pagination did not expand');
   }
-  assert.ok(await main.locator('#selection-sum').isHidden());
-  const loadedBeforeScores=await exact.count();
-  await main.locator('#score-editor summary').click();
   assert.ok(await main.locator('#selection-sum').isVisible());
-  assert.ok(await exact.count()>=loadedBeforeScores,'Opening score editor reset pagination');
   await main.locator('#selection-sum').fill('250');
   await main.locator('#selection-achievements').fill('5');
   assert.equal(await main.locator('#results-sort').inputValue(), 'score');
   assert.match(await main.locator('#score-help').innerText(),/255/);
-  await main.locator('#score-editor summary').click();
-  assert.match(await main.locator('#score-caption').innerText(),/250 \+ 5/);
-  await main.locator('#score-editor summary').click();
   for (const criterion of ['price','seats','score']) {
     await main.locator('#results-sort').selectOption(criterion);
     assert.equal(await main.locator('#results-sort').inputValue(),criterion);
@@ -124,8 +121,10 @@ try {
   }
   await main.locator('#selection input[value=phys]').check();
   assert.ok(await main.locator('#selection-above').isDisabled());
-  assert.match(await main.locator('#score-help').innerText(),/больше трёх/);
+  assert.ok(await main.locator('#selection-sum').isHidden());
+  assert.match(await main.locator('#score-prompt').innerText(),/больше трёх/);
   await main.locator('#selection input[value=phys]').uncheck();
+  assert.equal(await main.locator('#selection-sum').inputValue(),'250');
   await main.locator('#results-sort').selectOption('score');
   const comparable=await main.locator('[data-score-match]:not([hidden])').evaluateAll(nodes=>nodes.filter(node=>node.closest('article:not([hidden])')&&node.querySelector('[data-diff]')).length);
   assert.ok(comparable>0,'Expected comparable historical scores for this test selection');
@@ -139,15 +138,30 @@ try {
   await main.check('#selection-tag input[value="automation"]');
   assert.deepEqual(new URL(main.url()).searchParams.getAll('tag').sort(),['automation','software']);
   assert.ok(await exact.count()>0 && await exact.evaluateAll(cards=>cards.every(card=>card.dataset.topics.split(' ').some(t=>['software','automation'].includes(t)))));
+  assert.ok(await exact.evaluateAll(nodes=>nodes.every(node=>node.querySelector('[data-topic=automation]:not([hidden]),[data-topic=software]:not([hidden])'))));
   await main.click('#selection-tag [data-clear]');
   await main.click('#selection-tag [data-done]');
   await main.locator('#results-sort').selectOption('');
   assert.equal(await main.locator('select').count(),1);
   const card=exact.first();
-  assert.ok(await card.locator('[data-exam-preview]').isHidden());
-  await card.locator('.program-preview summary').click();
-  assert.ok(await card.locator('[data-exam-preview]').isVisible());
-  await card.locator('.program-preview summary').click();
+  assert.equal(await card.locator('details').count(),0);
+  assert.ok(await exact.evaluateAll(nodes => nodes.every(node => {
+    const count=node.querySelectorAll('.result-topic-text li:not([hidden])').length;
+    return count>0 && count<=2;
+  })));
+  const compareButton = card.locator('[data-compare]');
+  await compareButton.scrollIntoViewIfNeeded();
+  const geometry = () => card.evaluate(node => ['.result-title','.result-facts','[data-favorite]','[data-compare]'].map(selector => {
+    const {x,y,width,height}=node.querySelector(selector).getBoundingClientRect();
+    const box=node.getBoundingClientRect();
+    return [x-box.x,y-box.y,width,height];
+  }));
+  const before=await geometry();
+  for (const active of ['true','false']) {
+    await compareButton.click();
+    assert.equal(await compareButton.getAttribute('aria-pressed'),active);
+    assert.deepEqual(await geometry(),before,'Comparison changed result layout');
+  }
   const route=await card.getAttribute('data-program-route');
   const detail=watch(await Promise.all([context.waitForEvent('page'),card.locator('h3 a').click()]).then(result=>result[0]));
   await detail.waitForLoadState();
@@ -319,7 +333,6 @@ try {
     await consent.locator('[data-analytics-settings]').click();
     await consent.locator('[data-analytics-choice=allow]').click();
     await wait(()=>sdkRequests===1,'Missing consented SDK load');
-    await consent.locator('#score-editor summary').click();
     await consent.locator('#selection-sum').fill('247');
     await wait(()=>consent.evaluate(()=>window.ym.a.some(call=>call[2]==='score_checked')),'No comparison goal');
     await consent.locator('#selection-search').fill('private-query-788');

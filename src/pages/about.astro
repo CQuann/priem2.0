@@ -1,10 +1,11 @@
 ---
 import { articles } from '../data/publications';
 import { articlePath } from '../data/articles';
+import SubjectPicker from '../components/SubjectPicker.astro';
 import CatalogFilters from '../components/CatalogFilters.astro';
 import Layout from '../layouts/Layout.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
-import { referenceYear, targetYear, programs, universities, cities, subjects } from '../data/catalog';
+import { referenceYear, targetYear, programs, universities, cities } from '../data/catalog';
 import { feedbackUrl } from '../data/site';
 
 const questions = [
@@ -156,12 +157,11 @@ const guide = articles.find(item=>item.slug==='svyaz-vuza-i-professii-kak-vybrat
   </section>
   <section class="program-section" id="start-selection">
     <h2>Какие ЕГЭ ты сдаёшь?</h2>
-    <p class="meta">Параметры сохранятся в каталоге. Там же можно добавить баллы.</p>
+    <p class="meta">Выбор сохранится в каталоге. С тремя ЕГЭ можно сравнить свои баллы с проходными.</p>
     <form action="/#catalog" method="get" class="selection panel about-picker">
-      <fieldset><legend>Предметы ЕГЭ</legend><div class="subject-grid">
-        {subjects.map(subject => <label class="subject"><input type="checkbox" name="exam" value={subject.id} checked={subject.id === 'rus'} disabled={subject.id === 'rus'} /><span>{subject.name}</span></label>)}
-      </div><input type="hidden" name="exam" value="rus" /></fieldset>
-      <div class="filters"><CatalogFilters /></div>
+      <SubjectPicker legend="Предметы ЕГЭ" />
+      <input type="hidden" name="exam" value="rus" />
+      <div class="filter-grid"><CatalogFilters /></div>
       <label class="dvi-toggle"><input type="checkbox" value="1" name="dvi" /> Включить программы с дополнительным экзаменом (ДВИ)</label>
       <div class="selection-actions"><button type="submit" class="button primary">Показать программы</button><button type="reset" class="text-button">Сбросить</button></div>
     </form>
@@ -216,7 +216,6 @@ const guide = articles.find(item=>item.slug==='svyaz-vuza-i-professii-kak-vybrat
   .step-index { display:inline-block; color:var(--blue-dark); font-weight:750; font-variant-numeric:tabular-nums; background:var(--blue-soft); padding:.2rem .55rem; border-radius:6px; margin-bottom:.65rem; }
   .about-steps h3 { font-size:1.25rem; }
   .about-steps p, .faq p, #start-selection p { margin-top: .6rem; color: var(--muted); }
-  .filters { display:grid; gap:clamp(1rem,3vw,2.4rem); grid-template-columns:repeat(2,minmax(0,1fr)); }
   .faq details { margin-top: .5rem; border: 1px solid var(--line); background: white; border-radius: 12px; padding: .5rem 1rem; }
   .faq details[open] { border-color: #b7cdef; }
   .faq details summary { min-height: 36px; }
@@ -224,11 +223,9 @@ const guide = articles.find(item=>item.slug==='svyaz-vuza-i-professii-kak-vybrat
   .faq p { max-width: 76ch; }
   summary { font-weight: 650; padding-block: .35rem; }
   .about-picker { display: grid; gap: 1rem; margin-top: 1rem; }
-  .about-picker fieldset { margin: 0; }
-  .about-picker .filters { gap: .85rem; }
   .about-picker .selection-actions { justify-content: flex-start; }
   @media(max-width: 760px) {
-    .intro, .team-body, .about-steps, .filters { grid-template-columns: minmax(0,1fr); }
+    .intro, .team-body, .about-steps { grid-template-columns: minmax(0,1fr); }
     .intro { padding:1.15rem; border-radius:18px; }
     .intro h1 { font-size: clamp(2rem,7.6vw,2.7rem); max-width: none; }
     .intro { gap:.7rem; }
