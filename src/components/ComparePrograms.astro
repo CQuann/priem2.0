@@ -1,8 +1,7 @@
-<a href="/compare/" target="_blank" rel="noopener" class="button primary tray" hidden>Сравнение</a>
 <p class="list-message" role="status" hidden></p>
 <script>
   import { readList, toggleRoute, type ListKind } from '../data/saved-programs';
-  const tray = document.querySelector<HTMLAnchorElement>('.tray')!;
+  const badge = document.querySelector<HTMLElement>('[data-compare-count]')!;
   const message = document.querySelector<HTMLElement>('.list-message')!;
   function sync() {
     const compare = readList('compare');
@@ -16,13 +15,9 @@
       if (favorite) button.title = active ? 'Убрать из избранного' : 'В избранное';
       button.hidden = false;
     }
-    tray.hidden = !compare.length || !document.querySelector('[data-compare]');
-    tray.textContent = 'Сравнение · ' + compare.length;
-    for (const [selector, count] of [['[data-fav-count]', favorites.length], ['[data-compare-count]', compare.length]] as const) {
-      const badge = document.querySelector<HTMLElement>(selector)!;
-      badge.hidden = !count;
-      badge.textContent = String(count);
-    }
+    badge.hidden = !compare.length;
+    badge.textContent = String(compare.length);
+    document.documentElement.toggleAttribute('data-has-comparison', compare.length > 0 && !!document.querySelector('[data-compare]'));
   }
   document.addEventListener('click', event => {
     const button = (event.target as Element | null)?.closest<HTMLButtonElement>('button[data-compare], button[data-favorite]');
@@ -45,18 +40,17 @@
   sync();
 </script>
 <style>
-  .tray { display:flex; width:fit-content; margin:1rem auto; }
-  :global(body:has(.tray:not([hidden])) .site-header) { position:sticky; top:0; z-index:20; }
-  :global(html:has(.tray:not([hidden]))) { scroll-padding-top:6rem; }
+  :global(html[data-has-comparison] .site-header) { position:sticky; top:0; z-index:20; }
+  :global(html[data-has-comparison]) { scroll-padding-top:6rem; }
   @media (min-width:701px) and (max-width:1100px) {
-    :global(html:has(.tray:not([hidden]))) { scroll-padding-top:10rem; }
+    :global(html[data-has-comparison]) { scroll-padding-top:10rem; }
   }
   @media (max-width:700px) {
-    :global(html:has(.tray:not([hidden]))) { scroll-padding-top:4.5rem; }
+    :global(html[data-has-comparison]) { scroll-padding-top:4.5rem; }
   }
   @media (max-height:520px) {
-    :global(body:has(.tray:not([hidden])) .site-header) { position:static; }
-    :global(html:has(.tray:not([hidden]))) { scroll-padding-top:0; }
+    :global(html[data-has-comparison] .site-header) { position:static; }
+    :global(html[data-has-comparison]) { scroll-padding-top:0; }
   }
   .list-message { position: fixed; z-index: 9; bottom: 5rem; right: 1rem; max-width: min(24rem, 90vw); padding: .75rem; background: white; border: 1px solid var(--line); border-radius: .65rem; box-shadow: 0 3px 12px #17294122; }
 </style>

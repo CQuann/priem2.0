@@ -43,7 +43,11 @@ try {
     assert.ok(await short.locator('footer.site-footer').evaluate(el=>Math.abs(el.getBoundingClientRect().bottom-innerHeight)<2));
     await short.close();
   }
-  const searchPage=await go(context,'/');
+  const searchPage=await go(context,'/about/');
+  await searchPage.locator('#main-nav a').filter({hasText:'Подбор'}).click();
+  await searchPage.locator('#selection').waitFor();
+  assert.equal(new URL(searchPage.url()).hash,'');
+  assert.equal(await searchPage.evaluate(()=>scrollY),0);
   await searchPage.click('#selection-school summary');
   for(const name of ['itmo','mai']) await searchPage.check('#selection-school input[value="'+name+'"]');
   await searchPage.click('#selection-school [data-done]');
@@ -85,6 +89,9 @@ try {
   assert.ok(await main.locator('#selection input[value=rus]').isChecked());
   assert.ok(await main.locator('#selection input[value=rus]').isDisabled());
   await main.locator('#selection input[value=math]').check();
+  const possibleGrid=main.locator('#possible-group .result-grid');
+  await possibleGrid.waitFor();
+  assert.ok(await possibleGrid.evaluate(grid=>grid.firstElementChild.offsetWidth===grid.clientWidth),'Two-exam results must fill the row');
   await main.locator('#selection input[value=inf]').check();
   await main.locator('#selection-city summary').click();
   await main.fill('#selection-city input[type=search]', 'моск');
@@ -162,6 +169,7 @@ try {
     assert.equal(await compareButton.getAttribute('aria-pressed'),active);
     assert.deepEqual(await geometry(),before,'Comparison changed result layout');
   }
+  assert.equal(await main.locator('[data-fav-count], .tray').count(),0);
   const route=await card.getAttribute('data-program-route');
   const detail=watch(await Promise.all([context.waitForEvent('page'),card.locator('h3 a').click()]).then(result=>result[0]));
   await detail.waitForLoadState();
@@ -169,6 +177,10 @@ try {
   await detail.locator('[data-favorite]').click();
   await wait(async()=>await card.locator('[data-favorite]').getAttribute('aria-pressed')==='true','Favorite not synchronized between tabs');
   await detail.locator('[data-compare]').click();
+  assert.ok(await detail.locator('[data-compare-count]').isVisible());
+  assert.equal(await detail.locator('.tray').count(),0);
+  await detail.locator('.program-nav a[href="#scores"]').click();
+  assert.ok(await detail.locator('#scores-title').evaluate(h=>h.getBoundingClientRect().top>=0));
   await wait(async()=>await card.locator('[data-compare]').getAttribute('aria-pressed')==='true','Comparison not synchronized');
   const favorites=await go(context,'/favorites/');
   await favorites.locator('#favorites-list .result').waitFor();

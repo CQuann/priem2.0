@@ -48,7 +48,7 @@ const suffix = page > 1 ? ' · Страница ' + page : '';
     {Array.from({length:pageCount},(_,i)=><a href={listPath(i+1)} aria-current={page===i+1 ? 'page' : undefined}>{i+1}</a>)}
   </nav>}
   </div>
-  <div class="selection-actions"><a class="button primary" href="/#selection">Подобрать программы</a><a href="/calendar/">Календарь приёма</a></div>
+  <div class="selection-actions"><a class="button primary" href="/">Подобрать программы</a><a class="button secondary" href="/calendar/">Календарь приёма</a></div>
 </Layout>
 <script>
   import { chosenValues, setChoices } from '../data/choices';

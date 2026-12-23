@@ -168,9 +168,18 @@ const guide = articles.find(item=>item.slug==='svyaz-vuza-i-professii-kak-vybrat
   </section>
   <section class="program-section faq"><h2>Частые вопросы</h2>
     {questions.map(({ question, answer }) => <details><summary>{question}</summary><p>{answer}</p></details>)}
-    {guide && <p><a href={articlePath(guide)}>Как выбрать направление по будущей профессии →</a></p>}
-    <p>Нашёл ошибку? <a href={feedbackUrl}>Напиши нам</a> и приложи ссылку на карточку.</p>
   </section>
+  <div class="after-faq">
+    {guide && <a class="guide-link" href={articlePath(guide)}>
+      <span>Статья Geekz</span>
+      <strong>Как выбрать направление по будущей профессии</strong>
+    </a>}
+    <div class="correction">
+      <h3>Нашёл ошибку?</h3>
+      <p>Пришли ссылку на программу и расскажи, что нужно исправить.</p>
+      <a class="button secondary" href={feedbackUrl}>Написать нам</a>
+    </div>
+  </div>
 </Layout>
 <style>
   .intro {
@@ -206,6 +215,8 @@ const guide = articles.find(item=>item.slug==='svyaz-vuza-i-professii-kak-vybrat
   .team-body article { min-width:0; padding:clamp(1rem,2vw,1.5rem); }
   .team h3 { font-size: clamp(1.08rem,1.6vw,1.32rem); line-height:1.25; }
   .team-body article p { margin-top:.7rem; color:var(--muted); line-height:1.58; }
+  .team-site, .team-legal a { text-decoration:none; }
+  .team-site:hover, .team-legal a:hover { text-decoration:underline; }
   .team-site { display:inline-flex; gap:.45rem; align-items:center; min-height:44px; margin-top:.8rem; color:var(--blue-dark); font-weight:700; }
   .team-legal { grid-column:1/-1; display:flex; flex-wrap:wrap; gap:.75rem 1.5rem; justify-content:space-between; align-items:center; padding:.9rem 0 0; }
   .team-legal h3 { font-size:1rem; }
@@ -218,7 +229,18 @@ const guide = articles.find(item=>item.slug==='svyaz-vuza-i-professii-kak-vybrat
   .about-steps p, .faq p, #start-selection p { margin-top: .6rem; color: var(--muted); }
   .faq details { margin-top: .5rem; border: 1px solid var(--line); background: white; border-radius: 12px; padding: .5rem 1rem; }
   .faq details[open] { border-color: #b7cdef; }
-  .faq details summary { min-height: 36px; }
+  .faq details summary { min-height:40px; color:var(--ink); }
+  .faq details summary:hover { color:var(--blue-dark); }
+  .faq details summary::marker { color:#6783a5; }
+  .after-faq { display:grid; grid-template-columns:1.2fr 1fr; gap:1.4rem; margin-top:2rem; }
+  .guide-link { display:flex; flex-direction:column; gap:.5rem; border-radius:16px; padding:1.4rem; background:#e6effc; color:var(--ink); text-decoration:none; }
+  .guide-link span { font-size:.9rem; color:var(--blue-dark); font-weight:650; }
+  .guide-link strong { font-size:clamp(1.15rem,2vw,1.42rem); line-height:1.35; max-width:32ch; }
+  .guide-link::after { content:'→'; color:var(--blue-dark); font-size:1.5rem; margin-top:auto; }
+  .guide-link:hover { background:#dae9ff; }
+  .correction { align-self:center; padding:.65rem; }
+  .correction p { color:var(--muted); margin:.5rem 0 .85rem; }
+  @media(max-width:680px) { .after-faq { grid-template-columns:1fr; gap:1rem; } }
   .faq details p { padding-bottom: .65rem; }
   .faq p { max-width: 76ch; }
   summary { font-weight: 650; padding-block: .35rem; }

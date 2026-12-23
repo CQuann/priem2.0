@@ -38,15 +38,31 @@ const schema = siteUrl && {
       </details>
     </nav>}
     <div class="prose"><Content /></div>
-    {Boolean(article.sources?.length) && <section class="program-section">
+    {Boolean(article.sources?.length) && <section class="article-sources">
       <h2>Источники</h2>
-      <ul>{article.sources!.map(link=><li><a href={link.href} target="_blank" rel="noopener noreferrer" data-analytics-goal="source_outbound">{link.name} ↗</a></li>)}</ul>
+      <ol>{article.sources!.map(link => <li>
+        <a href={link.href} target="_blank" rel="noopener noreferrer" data-analytics-goal="source_outbound">
+          {link.name}<span aria-hidden="true">↗</span>
+        </a>
+      </li>)}</ol>
     </section>}
-    <div class="selection-actions"><a class="button primary" href="/#selection" data-analytics-goal="article_to_catalog">Подобрать программы</a><a href="/calendar/">Календарь приёма</a></div>
-    {related.length > 0 && <section class="program-section"><h2>Читать дальше</h2>
-      <ul>{related.map(item=><li><a href={articlePath(item)}>{item.title}</a></li>)}</ul>
-    </section>}
-    <p><a href="/articles/">Все статьи</a></p>
+    <div class="article-actions">
+      <a class="button primary" href="/" data-analytics-goal="article_to_catalog">Подобрать программы</a>
+      <a class="calendar-link" href="/calendar/">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M8 15h2m4 0h2"/></svg>
+        Календарь приёма
+      </a>
+    </div>
+    <section class="related">
+      <div class="related-heading">
+        {related.length > 0 && <h2>Читать дальше</h2>}
+        <a href="/articles/">Все статьи →</a>
+      </div>
+      {related.map(item => <a class="next-article" href={articlePath(item)}>
+        <span>{item.category} · {minutes(item)} мин</span>
+        <strong>{item.title}</strong>
+      </a>)}
+    </section>
   </article>
 </Layout>
 <script>
@@ -73,13 +89,36 @@ const schema = siteUrl && {
   .reader h1 { margin-top:.5rem; font-size: clamp(1.75rem, 3.25vw, 2.5rem); line-height: 1.19; text-wrap:balance; }
   .reader .page-heading > p:not(.meta):not(.eyebrow) { font-size: 1.05rem; }
   .reader :global(img) { display:block; width:100%; height:auto; border-radius:1rem; margin-top:1.5rem; }
-  .reader section p, .reader li { line-height:1.75; font-size:1.08rem; margin-top:.8rem; }
-  .reader ul { padding-left:1.3rem; }
   .contents { padding:1rem 1.2rem; margin-top:1.3rem; }
-  .contents summary { padding: .25rem 0; font-size: 1rem; }
-  .contents-links { display:grid; gap:.45rem 1rem; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: .65rem; }
-  .contents-links a { display: block; padding: .14rem 0; line-height: 1.4; }
-  .reader .selection-actions { margin-top:2rem; }
+  .contents summary { padding:.25rem 0; font-size:1.06rem; color:var(--ink); }
+  .contents-links { display:grid; gap:.3rem 1rem; grid-template-columns:repeat(2,minmax(0,1fr)); margin-top:.65rem; }
+  .contents-links a { display:flex; align-items:baseline; gap:.65rem; color:var(--ink); text-decoration:none; padding:.4rem 0; line-height:1.4; }
+  .contents-links a::before { content:''; width:.4rem; height:.4rem; flex:none; border-radius:50%; background:#8caacf; transform:translateY(-.1rem); }
+  .contents-links a:hover { color:var(--blue-dark); }
+  .article-sources { margin-top:2rem; padding:1.1rem 1.25rem .75rem; background:#eaf0f8; border-radius:14px; }
+  .article-sources h2 { font-size:1.1rem; letter-spacing:0; }
+  .article-sources ol { margin:.45rem 0 0; padding-left:1.2rem; }
+  .article-sources li { font-size:.94rem; color:var(--muted); }
+  .article-sources li + li { border-top:1px solid #d6e0ed; }
+  .article-sources a { display:flex; align-items:baseline; justify-content:space-between; gap:.75rem; padding:.55rem .1rem; text-decoration:none; color:var(--muted); line-height:1.45; }
+  .article-sources a:hover { color:var(--blue-dark); }
+  .article-actions { display:flex; flex-wrap:wrap; gap:.6rem 1.35rem; align-items:center; margin:1.6rem 0 2.3rem; }
+  .calendar-link { display:inline-flex; gap:.5rem; min-height:44px; align-items:center; justify-content:center; text-decoration:none; color:var(--ink); font-weight:600; }
+  .calendar-link svg, .calendar-link:hover { color:var(--blue-dark); }
+  .related { border-top:1px solid var(--line); padding-top:1.6rem; }
+  .related-heading { display:flex; gap:.5rem; flex-wrap:wrap; align-items:center; justify-content:space-between; margin-bottom:.9rem; }
+  .related-heading a { text-decoration:none; font-weight:600; color:var(--blue-dark); }
+  .next-article { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:.25rem 1rem; margin-top:.65rem; background:white; padding:1rem 1.2rem; border:1px solid var(--line); border-radius:14px; text-decoration:none; color:var(--ink); }
+  .next-article span { color:var(--muted); font-size:.9rem; }
+  .next-article strong { grid-column:1; font-size:1.09rem; line-height:1.35; }
+  .next-article::after { content:'→'; grid-column:2; grid-row:1/3; color:var(--blue-dark); font-size:1.3rem; }
+  .next-article:is(:hover,:focus-visible) { border-color:#a6c1e9; color:var(--blue-dark); }
+  @media(max-width:510px) {
+    .article-actions { display:grid; gap:.45rem; margin-bottom:1.5rem; }
+    .next-article { padding:.95rem; gap:.25rem .6rem; }
+    .next-article strong { font-size:1rem; }
+    .article-sources { padding:1rem; }
+  }
   .prose { font-size:clamp(1rem, 1rem + .2vw, 1.12rem); line-height:1.72; margin-top: 1.5rem; }
   .prose :global(blockquote) { margin: 1.25rem 0; padding: .65rem 1rem; border-left: 3px solid var(--blue); border-radius: 0 12px 12px 0; background: var(--blue-soft); }
   .prose :global(blockquote p) { margin: .4rem 0; }
@@ -97,8 +136,6 @@ const schema = siteUrl && {
   .prose :global(input[type="checkbox"]) { accent-color:var(--blue); width:1rem; height:1rem; padding:0; margin-right:.45rem; }
   @media (max-width:760px) {
     .contents-links { grid-template-columns: minmax(0,1fr); }
-    .reader .selection-actions .button { width: 100%; }
-    .reader .selection-actions > a { min-height: 44px; display: flex; align-items: center; }
     .reader :global(img) { border-radius: 12px; }
     .prose :global(table) { display:block; overflow-x:auto; }
     .prose :global(:is(td,th)) { padding:.55rem; }

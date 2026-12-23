@@ -5,7 +5,7 @@ import ProgramList from '../components/ProgramList.astro';
 <Layout title="Избранное — Приём 2.0" description="Сохранённые направления." indexable={false}>
   <section class="page-heading favorites-heading"><h1>Избранное</h1><p>Сохраняй программы, чтобы вернуться к ним позже. Список хранится в браузере.</p></section>
   <p id="favorites-status" role="status">Загружаем список…</p>
-  <section id="favorites-empty" class="panel empty-favorites" hidden><div class="empty-icon" aria-hidden="true">♡</div><h2>Пока нет сохранённых направлений</h2><p>Нажми на сердечко в карточке интересующей программы.</p><a class="button primary" href="/#selection">Подобрать направления</a></section>
+  <section id="favorites-empty" class="panel empty-favorites" hidden><div class="empty-icon" aria-hidden="true">♡</div><h2>Пока нет сохранённых направлений</h2><p>Нажми на сердечко в карточке интересующей программы.</p><a class="button primary" href="/">Подобрать направления</a></section>
   <div id="favorites-list" hidden><div class="result-grid"></div></div>
   <template id="favorites-cards"><ProgramList /></template>
   <noscript>Включи JavaScript для работы с избранным.</noscript>

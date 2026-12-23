@@ -59,7 +59,7 @@ const website = canonical && pathname === '/' ? {
         </button>
         <nav id="main-nav" aria-label="Главная навигация">
           <a href="/about/" aria-current={pathname === '/about/' ? 'page' : undefined}>О проекте</a>
-          <a href="/#selection" aria-current={pathname === '/' ? 'page' : undefined}>Подбор</a>
+          <a href="/" aria-current={pathname === '/' ? 'page' : undefined}>Подбор</a>
           <a href="/vuz/" aria-current={pathname.startsWith('/vuz/') ? 'true' : undefined}>Вузы</a>
           <a href="/calendar/" aria-current={pathname === '/calendar/' ? 'page' : undefined}>Календарь</a>
           {articles.length > 0 && <a href="/articles/" aria-current={pathname.startsWith('/articles/') ? 'true' : undefined}>Статьи</a>}
@@ -67,7 +67,7 @@ const website = canonical && pathname === '/' ? {
         <div class="saved-links">
           <a href="/favorites/" aria-current={pathname === '/favorites/' ? 'page' : undefined} title="Избранное">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 5.5a5.3 5.3 0 0 0-7.5 0l-1 1-1-1a5.3 5.3 0 0 0-7.5 7.5L12 21l8.5-8a5.3 5.3 0 0 0 0-7.5Z"/></svg>
-            <span>Избранное</span><b data-fav-count hidden></b>
+            <span>Избранное</span>
           </a>
           <a href="/compare/" aria-current={pathname === '/compare/' ? 'page' : undefined} title="Сравнение">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 19V9m7 10V4m7 15v-7"/></svg>

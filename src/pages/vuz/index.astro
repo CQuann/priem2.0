@@ -29,7 +29,7 @@ const cityGroups = cities.map((city, index) => {
   </section>
   {cityGroups.map(group => <section class="catalog" data-city={group.city} aria-labelledby={group.id}>
     <h2 id={group.id}>{group.city}</h2>
-    <div class="result-grid">
+    <div class="institution-grid">
       {group.institutions.map(({ university, items }) => (
         <article class="panel institution" data-university={searchTerms([group.city,university.full_name,university.short_name,universitySearchAliases(university.slug)].join(" ")).join(" ")}>
           <div class="institution-heading">

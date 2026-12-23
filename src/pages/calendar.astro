@@ -57,12 +57,12 @@ const guide = articles.find(item=>item.slug==='prioritety-pri-postuplenii');
   </div>
   <p class="zone">С экзаменами вуза документы подают раньше. Срок подачи указан по местному времени вуза (для филиала — регион головной организации). Согласие на бюджет — по Москве.</p>
   <nav class="calendar-nav" aria-label="Содержание календаря"><a href="#preparation">Подготовка</a><a href="#budget-dates">Бюджет</a><a href="#extra-intake">Дополнительный приём</a><a href="#paid-dates">Платное</a><a href="#application">Подача заявления</a><a href="#campus-dates">Сроки вузов</a></nav>
-  <section class="program-section study-section" id="preparation"><h2>До начала приёма</h2><p>Проверь ЕГЭ, ДВИ, стоимость и бюджетные места. Сравни варианты и уточни правила вузов на год поступления.</p><p><a class="button secondary" href="/#selection">Подобрать направления</a></p></section>
+  <section class="program-section study-section" id="preparation"><h2>До начала приёма</h2><p>Проверь ЕГЭ, ДВИ, стоимость и бюджетные места. Сравни варианты и уточни правила вузов на год поступления.</p><p><a class="button secondary" href="/">Подобрать направления</a></p></section>
   <section class="program-section" id="budget-dates">
     <h2>Сроки поступления на бюджет</h2>
     <p class="meta">График по приказу Минобрнауки № 821, пункт 130 (редакция 25.11.2026, проверено 19.12.2026). Для базового высшего образования, особых категорий и вузов со специальным порядком уточни сроки отдельно.</p>
     <dl class="panel timeline">{federal.map(([date,label]) => <div><dt>{date}</dt><dd>{label}</dd></div>)}</dl>
-    <p><a href={orderUrl} target="_blank" rel="noopener noreferrer" data-analytics-goal="source_outbound">Приказ Минобрнауки № 821, глава XI, пункты 129–132 ↗</a></p>
+    <p class="calendar-source"><a href={orderUrl} target="_blank" rel="noopener noreferrer" data-analytics-goal="source_outbound">Приказ Минобрнауки № 821, глава XI, пункты 129–132 ↗</a></p>
   </section>
   <section class="program-section" id="extra-intake">
     <h2>Дополнительный приём на бюджет</h2>
@@ -78,7 +78,7 @@ const guide = articles.find(item=>item.slug==='prioritety-pri-postuplenii');
       <article class="panel"><h3>4. Подтвердить выбор</h3><p>Для бюджета подай согласие, для платного — оформи договор и оплату по условиям вуза. Результат подтверждает приказ.</p></article>
     </div>
     <p class="calendar-cta"><a class="button primary" href="https://www.gosuslugi.ru/vuzonline" target="_blank" rel="noopener noreferrer">Подать через Госуслуги</a></p>
-    {guide && <p><a href={articlePath(guide)}>Как расставить приоритеты при подаче заявления →</a></p>}
+    {guide && <p><a class="priority-guide" href={articlePath(guide)}>Как расставить приоритеты при подаче заявления →</a></p>}
   </section>
   <section class="program-section" aria-labelledby="campus-dates"><h2 id="campus-dates">Сроки конкретных вузов</h2>
     <div class="panel picker">
@@ -152,6 +152,9 @@ const guide = articles.find(item=>item.slug==='prioritety-pri-postuplenii');
   .calendar-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.8rem; margin-top:.75rem; }
   .calendar-actions article { padding: clamp(1rem,2vw,1.4rem); }
   .calendar-actions p { margin-top:.5rem; }
+  .calendar-source a { display:inline-block; padding-block:.7rem; font-size:.94rem; color:var(--muted); text-decoration:none; }
+  .calendar-source a:hover, .priority-guide:hover { color:var(--blue-dark); }
+  .priority-guide { display:inline-flex; min-height:44px; align-items:center; font-weight:600; text-decoration:none; color:var(--ink); }
   .calendar-cta { margin-top:1rem; margin-bottom: .7rem; }
   .calendar-nav a:hover { background: var(--blue-soft); }
   @media(max-width:640px) { .calendar-actions { grid-template-columns:minmax(0,1fr); } }
