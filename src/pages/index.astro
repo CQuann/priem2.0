@@ -19,56 +19,40 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
   <section class="hero" aria-labelledby="intro-title">
     <div class="hero-copy">
       <h1 id="intro-title">Куда поступить <span>с моими ЕГЭ?</span></h1>
-      <span class="selection-year">Условия {referenceYear} года</span>
-      <p class="catalog-intro">{programs.length} программ по ИТ и инженерии в {cities.length} городах.</p>
     </div>
     <form id="selection" class="selection panel">
-      <div class="search-filters">
-      <div class="filter-grid">
-        <div class="city-filter catalog-search">
-          <label for="selection-search">Поиск</label>
-          <div class="search-box">
-            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
-            <input class="ym-disable-keys" id="selection-search" type="search" placeholder="Программа или код" autocomplete="off" />
-          </div>
-        </div>
-        <CatalogFilters />
-        <div class="city-filter"><label for="selection-sort">Сортировка</label><select name="sort" id="selection-sort">{sortOptions.map(([value, name]) => <option value={value}>{name}</option>)}</select></div>
-      </div>
       <fieldset>
-        <legend>Мои предметы ЕГЭ</legend>
+        <legend>Какие ЕГЭ сдаёшь?</legend>
         <div class="subject-grid">
           {mainSubjects.map(subject => <label class="subject"><input name="exam" type="checkbox" value={subject.id} data-name={subject.name} checked={subject.id === 'rus'} disabled={subject.id === 'rus'} /><span>{subject.name}</span></label>)}
         </div>
         <details class="other-subjects" id="other-subjects">
-          <summary>Другие предметы <span id="extra-count" class="subject-count" hidden></span></summary>
+          <summary>Ещё предметы <span id="extra-count" class="subject-count" hidden></span></summary>
           <div class="subject-grid">
             {otherSubjects.map(subject => <label class="subject"><input name="exam" type="checkbox" value={subject.id} data-name={subject.name} /><span>{subject.name}</span></label>)}
           </div>
         </details>
         <p id="extra-names" class="field-help" hidden></p>
       </fieldset>
-      </div>
-      <section class="search-score-fields ym-disable-keys ym-hide-content" aria-labelledby="calc-title">
-        <h2 id="calc-title">
-          <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="3"/><path d="M8 7h8M8 12h.2M12 12h.2M16 12h.2M8 17h.2M12 17h.2M16 17h.2"/></svg>
-          Мои баллы
-        </h2>
-        <p class="field-help">Сравни с проходными за {referenceYear} год</p>
-        <div class="form-grid">
-          <label class="city-filter">Сумма трёх ЕГЭ<input id="selection-sum" aria-describedby="score-help" type="number" min="0" max="300" step="1" inputmode="numeric" placeholder="До 300" autocomplete="off" /></label>
-          <label class="city-filter">Достижения<input id="selection-achievements" aria-describedby="score-help" type="number" min="0" max="10" step="1" inputmode="numeric" placeholder="До 10" autocomplete="off" /></label>
+      <div class="filter-grid"><CatalogFilters /></div>
+      <details class="score-editor ym-disable-keys ym-hide-content" id="score-editor">
+        <summary>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="3"/><path d="M8 7h8M8 12h.2M12 12h.2M16 12h.2M8 17h.2M12 17h.2M16 17h.2"/></svg>
+          <span id="score-caption">Добавить баллы</span><span class="score-open-title">Мои баллы</span>
+          <svg class="chevron" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>
+        </summary>
+        <div class="score-body">
+          <label>Сумма трёх ЕГЭ<input id="selection-sum" aria-describedby="score-help" type="number" min="0" max="300" step="1" inputmode="numeric" placeholder="До 300" autocomplete="off" /></label>
+          <label>Достижения<input id="selection-achievements" aria-describedby="score-help" type="number" min="0" max="10" step="1" inputmode="numeric" placeholder="До 10" autocomplete="off" /></label>
+          <div class="score-info">
+            <p id="score-help" role="status"></p>
+            <p>Ориентир — проходной за {referenceYear} год без ДВИ. Достижения учитываем по правилам конкурса.</p>
+          </div>
+          <label class="dvi-toggle" hidden><input type="checkbox" id="selection-above" disabled /> Только где моя сумма не ниже проходного за {referenceYear} год</label>
         </div>
-        <p id="score-help" role="status" class="field-help"></p>
-        <label class="dvi-toggle" hidden><input type="checkbox" id="selection-above" disabled /> Только программы, где моя сумма не ниже проходного за 2026 год</label>
-        <details class="score-rules">
-          <summary>Как считаем баллы</summary>
-          <p>Складываем три ЕГЭ. Достижения учитываем, только если они входили в проходной балл. Сверь свои достижения и минимумы по каждому предмету с правилами вуза.</p>
-          <p>Достаточно совпадения хотя бы по одному выбранному конкурсу. Результат прошлого года не гарантирует зачисление.</p>
-        </details>
-      </section>
+      </details>
       <div class="selection-bottom">
-        <label class="dvi-toggle"><input name="dvi" type="checkbox" /> Включить программы с экзаменом вуза (ДВИ)</label>
+        <label class="dvi-toggle" title="Дополнительные вступительные испытания вуза"><input name="dvi" type="checkbox" /> С экзаменом вуза (ДВИ)</label>
         <div class="selection-actions">
           <button class="text-button" type="reset">Сбросить</button>
           <button class="button primary" type="submit" id="show-results">Показать программы</button>
@@ -78,16 +62,18 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
     </form>
   </section>
   <section class="catalog" id="catalog" aria-labelledby="catalog-title">
-    <div class="section-heading">
+    <div class="catalog-toolbar">
       <div><h2 id="catalog-title" tabindex="-1">Программы</h2><p id="result-status" class="visually-hidden" role="status"></p></div>
-      <a href="#selection">Изменить подбор</a>
-    </div>
-    <div class="result-order">
-      <label class="city-filter">Сортировка
-        <select id="results-sort">{sortOptions.map(([value, name]) => <option value={value}>{name}</option>)}</select>
+          <div class="search-box">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+            <input class="ym-disable-keys" id="selection-search" type="search" aria-label="Поиск по программам, вузам и кодам" placeholder="Программа, вуз или код" form="selection" autocomplete="off" />
+          </div>
+      <label class="city-filter sort-control">
+        <span class="visually-hidden">Сортировка</span>
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 20V4m-4 4 4-4 4 4M17 4v16m-4-4 4 4 4-4"/></svg>
+        <select id="results-sort" aria-label="Сортировка">{sortOptions.map(([value, name]) => <option value={value}>{name}</option>)}</select>
       </label>
     </div>
-    <p id="active-filters" hidden></p>
     <div class="panel empty" id="empty-state" hidden>
       <h3>Программ по этим условиям не найдено</h3>
       <p id="empty-description">Попробуй изменить предметы, город или тип конкурса.</p>
@@ -137,11 +123,11 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
   const subjectNames = new Map(subjectFields.map(input => [input.value, input.dataset.name!]));
   const filterMenus = [...form.querySelectorAll<HTMLDetailsElement>('[data-choice]')];
   const selection = (key:string) => chosenValues(document.getElementById('selection-' + key)!);
-  const sort = form.querySelector<HTMLSelectElement>('[name="sort"]')!;
+  const sort = document.querySelector<HTMLSelectElement>('#results-sort')!;
   const sum = form.querySelector<HTMLInputElement>('#selection-sum')!;
   const achievements = form.querySelector<HTMLInputElement>('#selection-achievements')!;
   const above = form.querySelector<HTMLInputElement>('#selection-above')!;
-  const query = form.querySelector<HTMLInputElement>('#selection-search')!;
+  const query = document.querySelector<HTMLInputElement>('#selection-search')!;
   const dvi = form.querySelector<HTMLInputElement>('[name="dvi"]')!;
   const extraCount = document.getElementById('extra-count')!;
   const extraNames = document.getElementById('extra-names')!;
@@ -154,9 +140,10 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
   const plural = new Intl.PluralRules('ru');
   const batchSize = 12;
   const scoreHelp = document.getElementById('score-help')!;
-  const resultSort = document.querySelector<HTMLSelectElement>('#results-sort')!;
+  const scoreEditor = document.querySelector<HTMLDetailsElement>('#score-editor')!;
+  const scoreCaption = document.getElementById('score-caption')!;
+  for (const field of [sum, achievements]) field.addEventListener('invalid', () => { scoreEditor.open = true; });
   let manualSort = false;
-  const activeFilters = document.getElementById('active-filters')!;
   const renderCard = new Map<HTMLElement, () => void>();
 
   function group(id: string) {
@@ -245,13 +232,6 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
     const bases = selection('basis');
     const basis = bases.length === 1 ? bases[0] : '';
     renderCard.clear();
-    const filters = filterMenus.flatMap(menu => {
-      const fields = [...menu.querySelectorAll<HTMLInputElement>('input:checked')];
-      return fields.length <= 2 ? fields.map(field => field.closest('label')!.textContent!.trim())
-        : [menu.querySelector('.caption')!.textContent + ' · ' + fields.length];
-    });
-    activeFilters.textContent = [formatSubjects([...chosen]), ...filters, dvi.checked && 'С ДВИ'].filter(Boolean).join(' · ');
-    activeFilters.hidden = !activeFilters.textContent;
     const selectedExtras = subjectFields.filter(input => input.checked && input.closest('.other-subjects'));
     const terms = searchTerms(query.value);
     extraCount.hidden = extraNames.hidden = selectedExtras.length === 0;
@@ -281,8 +261,7 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
       manualSort = false;
     }
     if (canCompare && !manualSort) sort.value = 'score';
-    for (const option of resultSort.options) option.disabled = sort.options[option.index].disabled;
-    resultSort.value = sort.value;
+    scoreCaption.textContent = !validSum ? 'Добавить баллы' : 'ЕГЭ · ' + mySum + (extra ? ' + ' + extra + ' за достижения' : '');
     if (above.disabled) above.checked = false;
 
     for (const card of cards) {
@@ -325,11 +304,11 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
         card.scoreNote.hidden = !canCompare || best.kind !== 'exact';
         card.scoreNote.replaceChildren(...(comparable.length ? comparable.map(({metric, diff}) => {
           const label = metric.basis === 'budget' ? 'Бюджет' : 'Платное';
-          const value = mySum + (metric.includesId ? extra : 0);
-          const change = diff === 0 ? '0 к проходному' : (diff > 0 ? '+' : '−') + Math.abs(diff) + ' к проходному';
+          const change = diff === 0 ? 'ровно проходной' : 'на ' + Math.abs(diff) + (diff > 0 ? ' выше' : ' ниже') + ' проходного';
           const line = document.createElement('span');
+          line.dataset.diff = String(diff);
           line.dataset.state = diff >= 0 ? 'above' : 'neutral';
-          line.textContent = label + ' · ' + value + ' против ' + metric.score + ' (' + change + ')';
+          line.textContent = label + ' · ' + change + ' за 2026 г.';
           return line;
         }) : ['Нет сопоставимого проходного за 2026 год']));
         for (const tag of card.tags) {
@@ -391,11 +370,11 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
     empty.hidden = total > 0;
     scoreHelp.textContent = !sum.validity.valid ? 'Введи целую сумму от 0 до 300.'
       : !achievements.validity.valid ? 'За достижения можно указать от 0 до 10 целых баллов.'
-      : chosen.size > 3 ? 'Выбрано больше трёх ЕГЭ. Для сравнения оставь только те три, которые входят в сумму.'
-      : chosen.size < 3 ? 'Выбери ещё ' + (chosen.size === 2 ? 'один предмет' : 'два предмета') + ' для сравнения. Баллы можно не вводить.'
-      : !validSum ? ''
+      : chosen.size > 3 ? 'Выбрано больше трёх ЕГЭ. Оставь три для сравнения.'
+      : chosen.size < 3 ? 'Выбери ещё ' + (chosen.size === 2 ? 'один предмет' : 'два предмета') + ' для сравнения.'
+      : !validSum ? 'Введи сумму баллов за три экзамена.'
       : !comparableCount ? 'Для этих условий нет сопоставимых баллов без ДВИ.'
-      : 'ЕГЭ — ' + mySum + (extra ? ', с достижениями — ' + (mySum + extra) : '') + '. Проходной достигнут в ' + aboveCount + ' из ' + comparableCount + ' программ с данными.';
+      : 'Сумма — ' + (mySum + extra) + '. Не ниже проходного в ' + aboveCount + ' из ' + comparableCount + ' программ с данными.';
     emptyDescription.textContent = above.checked
       ? 'Сними ограничение по проходному, чтобы увидеть остальные варианты.'
       : hasDviSuggestions
@@ -411,17 +390,18 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
     document.dispatchEvent(new CustomEvent('priem-results-updated', { detail: { empty: total === 0, comparable: (above.checked ? aboveCount : comparableCount) > 0 } }));
   }
 
-  resultSort.addEventListener('change', () => {
+  sort.addEventListener('change', () => {
     manualSort = true;
-    sort.value = resultSort.value;
     updateResults();
   });
   form.addEventListener('change', event => {
-    if (event.target === sort) manualSort = true;
     // The search input is already handled live. Its blur must not move cards before a link click.
     if (![query, sum, achievements].includes(event.target as HTMLInputElement)) updateResults();
   });
   query.addEventListener('input', () => updateResults());
+  query.addEventListener('keydown', event => {
+    if (event.key === 'Enter') { event.preventDefault(); form.requestSubmit(); }
+  });
   sum.addEventListener('input', () => updateResults());
   achievements.addEventListener('input', () => updateResults());
   form.addEventListener('submit', event => {
@@ -438,6 +418,7 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
     for (const menu of filterMenus) setChoices(menu,[]);
     dvi.checked = above.checked = false;
     form.querySelectorAll('details').forEach(details => details.open = false);
+    document.querySelectorAll<HTMLDetailsElement>('#catalog .program-preview').forEach(details => details.open = false);
     manualSort = false;
     query.value = sort.value = sum.value = achievements.value = '';
     updateResults();
@@ -482,53 +463,76 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
 </script>
 
 <style>
-  .result-order { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.5rem; margin-bottom: 1.2rem; }
-  .result-order label { flex: 0 1 19rem; }
-  #active-filters { margin: -.25rem 0 1rem; color: var(--blue-dark); overflow-wrap: anywhere; }
-  .topic-links { display: flex; flex-wrap: wrap; gap: .6rem 1.2rem; padding: 0; list-style: none; }
-  .hero-copy h1 span { color: var(--blue); }
-  .hero-copy .selection-year { background: var(--blue-soft); border-radius: 2rem; padding: .3rem .85rem; font-size: .92rem; }
-  .search-filters { min-width: 0; }
-  .search-score-fields { padding: clamp(1rem, 1.6vw, 1.4rem); border-radius: 14px; background: linear-gradient(130deg,#edf5ff,#f4f7ff); min-width: 0; }
-  .search-score-fields h2 { display: flex; align-items: center; gap: .55rem; font-size: 1.35rem; }
-  .search-score-fields svg { color: var(--blue); }
-  .search-score-fields .form-grid { margin-top: 1rem; grid-template-columns: repeat(2, minmax(0,1fr)); gap: .6rem; }
-  .search-score-fields .city-filter { align-content: space-between; line-height: 1.3; }
-  .search-score-fields input[type=number] { font-size: 1.06rem; padding-inline: .75rem; }
-  .search-score-fields .dvi-toggle { color: var(--ink); margin: .25rem 0; line-height: 1.35; }
-  .score-rules summary { padding: .55rem 0; font-size: .94rem; }
-  .score-rules p { margin-block: .4rem; color: var(--muted); font-size: .95rem; }
-  #score-help { color: var(--blue-dark); margin: .75rem 0 0; }
-  #selection { display: grid; align-items: start; gap: 1.1rem; }
-  .selection-bottom { grid-column: 1/-1; }
-  @media(min-width: 970px) {
-    #selection { grid-template-columns: minmax(0, 2fr) minmax(19rem, 1fr); column-gap: 1.6rem; }
-    .search-filters .subject { font-size: .92rem; gap: .4rem; }
-    .search-score-fields { align-self: stretch; }
-  }
-  @media(max-width: 600px) {
-    .hero-copy h1 { font-size: clamp(1.75rem,7.6vw,2.1rem); }
-    .hero-copy { gap: .4rem; }
-    .hero-copy .selection-year { order: -1; font-size: .86rem; padding: .2rem .65rem; }
-    .catalog-intro { font-size: .95rem; }
-    #selection { gap: .8rem; }
-    .search-score-fields { padding: .85rem; }
-    .search-score-fields .form-grid { margin-top: .75rem; }
-    .result-order { margin-bottom: .85rem; gap: .35rem; }
-    .result-order label { flex-grow: 1; }
-    #active-filters { font-size: .92rem; }
-    .catalog .section-heading { flex-direction: row; align-items: baseline; justify-content: space-between; }
-  }
-  .filter-grid { display:grid; gap:.9rem; grid-template-columns:repeat(3,minmax(0,1fr)); }
-  .filter-grid .catalog-search { grid-column:auto; }
-  .filter-grid .catalog-search input::placeholder { font-size:.94rem; }
-  #score-help:empty { display:none; }
+  .hero { margin-top:clamp(1.25rem,3vw,2.2rem); }
+  .hero-copy { margin-bottom:1.15rem; }
+  .hero-copy h1 { font-size:clamp(1.9rem,3.55vw,2.85rem); line-height:1.14; }
+  .hero-copy h1 span { color:var(--blue); }
+  #selection { display:grid; grid-template-columns:auto 1fr; gap:1.15rem 1.5rem; padding:clamp(1rem,2.3vw,1.65rem); }
+  #selection fieldset { margin:0; grid-column:1/-1; }
+  #selection legend { margin-bottom:.65rem; }
+  .subject-grid { display:flex; flex-wrap:wrap; gap:.5rem; margin:0; }
+  .subject-grid .subject { border-radius:12px; padding:.66rem .92rem; font-size:1rem; font-weight:550; min-height:44px; }
+  .subject input { width:17px; height:17px; }
+  .subject:has(input:checked) { background:#edf4ff; border-color:#a6c8ff; color:#104ba6; }
+  .subject:has(input:disabled) { cursor:default; }
+  .subject input:disabled { opacity:1; accent-color:var(--blue); }
+  .other-subjects { margin:0; }
+  .other-subjects summary { width:fit-content; padding:.4rem 0; font-size:.94rem; }
+  .other-subjects[open] .subject-grid { margin-top:.4rem; }
+  .filter-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:1rem; grid-column:1/-1; }
+  .score-editor summary { color:var(--blue-dark); display:inline-flex; gap:.5rem; align-items:center; min-height:46px; list-style:none; font-size:.96rem; border-radius:.55rem; }
+  .score-editor summary::-webkit-details-marker { display:none; }
+  .score-editor:not([open]) .score-open-title, .score-editor[open] #score-caption { display:none; }
+  .score-editor[open] .chevron { transform:rotate(180deg); }
+  .score-editor[open] { grid-column:1/-1; }
+  .score-body { display:grid; grid-template-columns:repeat(2,minmax(9rem,1fr)) 2.5fr; align-items:center; gap:.6rem 1.1rem; padding:1rem; border-radius:12px; background:#f3f7fd; }
+  .score-body label:not(.dvi-toggle) { display:grid; min-width:0; gap:.25rem; font-size:.94rem; font-weight:650; }
+  .score-body input[type=number] { width:100%; min-width:0; font-size:1rem; color:var(--ink); background:white; border:1px solid #c7d5e8; border-radius:9px; padding:.56rem .75rem; min-height:44px; }
+  .score-info { font-size:.93rem; color:var(--muted); line-height:1.42; }
+  #score-help:not(:empty) { font-weight:650; margin-bottom:.2rem; color:var(--ink); }
+  .score-body .dvi-toggle { grid-column:1/-1; margin:0; }
+  .selection-bottom { padding:0; border:0; min-width:0; }
+  .score-editor[open] + .selection-bottom { grid-column:1/-1; }
+  .selection-actions { margin:0; }
+  .selection-bottom .primary { min-height:46px; }
+  .catalog-toolbar { display:grid; grid-template-columns: 1fr minmax(16rem,26rem) minmax(14rem,16rem); gap:.85rem; align-items:center; margin-bottom:1rem; }
+  .catalog-toolbar .search-box input { border-color:#ccd8e7; }
+  .sort-control { position:relative; }
+  .sort-control svg { position:absolute; color:var(--blue); top:50%; transform:translateY(-50%); left:.75rem; pointer-events:none; }
+  .sort-control select { padding-left:2.35rem; }
+  .topic-links { display:flex; flex-wrap:wrap; gap:.6rem 1.2rem; padding:0; list-style:none; }
   .visually-hidden { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
-  @media(max-width:800px), (min-width:970px) and (max-width:1130px) {
+  @media(min-width:940px) {
+    #selection fieldset { position:relative; }
+    .other-subjects summary { position:absolute; right:0; top:0; }
+    .other-subjects[open] .subject-grid { margin-top:.65rem; }
+  }
+  @media(max-width:939px) {
+    #selection { grid-template-columns:1fr; gap:.7rem; }
     .filter-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:.65rem; }
+    .subject-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .other-subjects summary { margin-bottom:-.4rem; }
+    .score-body { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .score-info { grid-column:1/-1; }
+    .catalog-toolbar { grid-template-columns:1fr 15rem; gap:.7rem; }
+    .catalog-toolbar > div:first-child { grid-column:1/-1; }
   }
   @media(max-width:600px) {
-    .filter-grid .catalog-search { grid-column:1/-1; }
-    .filter-grid .city-filter:has(#selection-sort) { display:none; }
+    #selection { gap:.6rem; padding:.85rem; }
+    .hero-copy { margin-bottom:.9rem; }
+    .subject-grid .subject { font-size:.92rem; gap:.35rem; padding:.55rem; }
+    .score-body { padding:.75rem; gap:.65rem; }
+    .score-body label:not(.dvi-toggle) { align-content:space-between; line-height:1.3; }
+    .selection-bottom .selection-actions { margin-top:.4rem; }
+    .catalog-toolbar { grid-template-columns:minmax(0,1fr) auto; gap:.7rem .4rem; }
+    .catalog-toolbar > div:first-child { grid-column:auto; }
+    .catalog-toolbar .search-box { grid-column:1/-1; grid-row:2; }
+    .catalog-toolbar .sort-control select { min-height:42px; font-size:.9rem; padding-right:1.25rem; background:none; border:none; color:var(--blue-dark); padding-left:1.6rem; width:100%; max-width:13rem; }
+    .sort-control svg { left:0; }
+    .sort-control::after { content:'⌄'; position:absolute; right:.3rem; top:.4rem; color:var(--blue); pointer-events:none; }
+  }
+  @media(max-width:375px) {
+    .catalog-toolbar { grid-template-columns:minmax(0,1fr); gap:.4rem; }
+    .catalog-toolbar .search-box { grid-row:3; }
   }
 </style>

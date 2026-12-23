@@ -99,18 +99,26 @@ try {
     await more.scrollIntoViewIfNeeded();
     await wait(async()=>await exact.count()>initial,'Automatic pagination did not expand');
   }
+  assert.ok(await main.locator('#selection-sum').isHidden());
+  const loadedBeforeScores=await exact.count();
+  await main.locator('#score-editor summary').click();
+  assert.ok(await main.locator('#selection-sum').isVisible());
+  assert.ok(await exact.count()>=loadedBeforeScores,'Opening score editor reset pagination');
   await main.locator('#selection-sum').fill('250');
   await main.locator('#selection-achievements').fill('5');
   assert.equal(await main.locator('#results-sort').inputValue(), 'score');
   assert.match(await main.locator('#score-help').innerText(),/255/);
+  await main.locator('#score-editor summary').click();
+  assert.match(await main.locator('#score-caption').innerText(),/250 \+ 5/);
+  await main.locator('#score-editor summary').click();
   for (const criterion of ['price','seats','score']) {
     await main.locator('#results-sort').selectOption(criterion);
-    assert.equal(await main.locator('#selection-sort').inputValue(),criterion);
+    assert.equal(await main.locator('#results-sort').inputValue(),criterion);
     const ranks=await exact.evaluateAll((cards,criterion)=>cards.map(card=>{
       const metrics=JSON.parse(card.dataset.metrics);
       if(criterion==='price')return metrics.find(m=>m.basis==='paid')?.price ?? Infinity;
       if(criterion==='seats')return -(metrics.find(m=>m.basis==='budget')?.seats ?? -Infinity);
-      return Math.min(...[...card.querySelectorAll('[data-score-match] span')].map(line=>Number(line.textContent.match(/(\d+) к проходному/)[1])));
+      return Math.min(...[...card.querySelectorAll('[data-score-match] span')].map(line=>Math.abs(Number(line.dataset.diff))));
     }),criterion);
     assert.ok(ranks.some(Number.isFinite) && ranks.every((rank,i)=>!i||rank>=ranks[i-1]),criterion+' order '+ranks);
   }
@@ -118,13 +126,13 @@ try {
   assert.ok(await main.locator('#selection-above').isDisabled());
   assert.match(await main.locator('#score-help').innerText(),/больше трёх/);
   await main.locator('#selection input[value=phys]').uncheck();
-  await main.locator('#selection-sort').selectOption('score');
-  const comparable=await main.locator('[data-score-match]:not([hidden])').evaluateAll(nodes=>nodes.filter(node=>node.closest('article:not([hidden])')&&node.textContent.includes('к проходному')).length);
+  await main.locator('#results-sort').selectOption('score');
+  const comparable=await main.locator('[data-score-match]:not([hidden])').evaluateAll(nodes=>nodes.filter(node=>node.closest('article:not([hidden])')&&node.querySelector('[data-diff]')).length);
   assert.ok(comparable>0,'Expected comparable historical scores for this test selection');
   assert.ok(!new URL(main.url()).searchParams.has('sum'));
   assert.ok(!new URL(main.url()).searchParams.has('achievements'));
   await main.locator('#selection-above').check();
-  assert.ok(await main.locator('#exact-group .result:not([hidden])').evaluateAll(cards=>cards.every(card=>card.querySelector('[data-score-match]')?.textContent.includes('к проходному'))));
+  assert.ok(await main.locator('#exact-group .result:not([hidden])').evaluateAll(cards=>cards.every(card=>card.querySelector('[data-score-match] [data-diff][data-state=above]'))));
   await main.locator('#selection-above').uncheck();
   await main.click('#selection-tag summary');
   await main.check('#selection-tag input[value="software"]');
@@ -133,8 +141,13 @@ try {
   assert.ok(await exact.count()>0 && await exact.evaluateAll(cards=>cards.every(card=>card.dataset.topics.split(' ').some(t=>['software','automation'].includes(t)))));
   await main.click('#selection-tag [data-clear]');
   await main.click('#selection-tag [data-done]');
-  await main.locator('#selection-sort').selectOption('');
+  await main.locator('#results-sort').selectOption('');
+  assert.equal(await main.locator('select').count(),1);
   const card=exact.first();
+  assert.ok(await card.locator('[data-exam-preview]').isHidden());
+  await card.locator('.program-preview summary').click();
+  assert.ok(await card.locator('[data-exam-preview]').isVisible());
+  await card.locator('.program-preview summary').click();
   const route=await card.getAttribute('data-program-route');
   const detail=watch(await Promise.all([context.waitForEvent('page'),card.locator('h3 a').click()]).then(result=>result[0]));
   await detail.waitForLoadState();
@@ -306,6 +319,7 @@ try {
     await consent.locator('[data-analytics-settings]').click();
     await consent.locator('[data-analytics-choice=allow]').click();
     await wait(()=>sdkRequests===1,'Missing consented SDK load');
+    await consent.locator('#score-editor summary').click();
     await consent.locator('#selection-sum').fill('247');
     await wait(()=>consent.evaluate(()=>window.ym.a.some(call=>call[2]==='score_checked')),'No comparison goal');
     await consent.locator('#selection-search').fill('private-query-788');
