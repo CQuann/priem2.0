@@ -4,7 +4,7 @@ seoTitle: "Когда лучше начинать подготовку к ЕГЭ
 subtitle: "Начинать за два года, за год или «ещё успеем»? Разбираем, что именно стоит начать в 10 классе, что — в 11-м, и что реально сделать, если до ЕГЭ пять месяцев."
 category: "Подготовка к ЕГЭ"
 author: "Geekz"
-publishedAt: "2026-12-20"
+publishedAt: "2026-12-24"
 sources:
   - {"name": "ФИПИ. Демоверсии, спецификации и кодификаторы ЕГЭ", "href": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"}
   - {"name": "Срок подачи заявления на ЕГЭ и порядок ГИА-11", "href": "https://obrnadzor.gov.ru/gia/gia-11/"}

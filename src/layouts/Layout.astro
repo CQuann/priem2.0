@@ -60,9 +60,9 @@ const website = canonical && pathname === '/' ? {
         <nav id="main-nav" aria-label="Главная навигация">
           <a href="/about/" aria-current={pathname === '/about/' ? 'page' : undefined}>О проекте</a>
           <a href="/" aria-current={pathname === '/' ? 'page' : undefined}>Подбор</a>
-          <a href="/vuz/" aria-current={pathname.startsWith('/vuz/') ? 'true' : undefined}>Вузы</a>
+          <a href="/vuz/" aria-current={pathname === '/vuz/' ? 'page' : pathname.startsWith('/vuz/') ? 'true' : undefined}>Вузы</a>
           <a href="/calendar/" aria-current={pathname === '/calendar/' ? 'page' : undefined}>Календарь</a>
-          {articles.length > 0 && <a href="/articles/" aria-current={pathname.startsWith('/articles/') ? 'true' : undefined}>Статьи</a>}
+          {articles.length > 0 && <a href="/articles/" aria-current={pathname === '/articles/' ? 'page' : pathname.startsWith('/articles/') ? 'true' : undefined}>Статьи</a>}
         </nav>
         <div class="saved-links">
           <a href="/favorites/" aria-current={pathname === '/favorites/' ? 'page' : undefined} title="Избранное">

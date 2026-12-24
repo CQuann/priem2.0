@@ -4,7 +4,7 @@ seoTitle: "Русский язык на ЕГЭ 2027. Задания и балл�
 subtitle: "ФИПИ утвердил демоверсию ЕГЭ-2027 по русскому: структура прежняя. Разбираем, из чего состоят 50 баллов, где они теряются и что делать с января по май."
 category: "ЕГЭ по предметам"
 author: "Geekz"
-publishedAt: "2026-12-20"
+publishedAt: "2026-12-24"
 sources:
   - {"name": "ФИПИ, демоверсия, спецификация и кодификатор КИМ ЕГЭ 2027 по русскому языку", "href": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"}
   - {"name": "ФИПИ, «Изменения в КИМ ЕГЭ 2027 года»", "href": "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/Izmeneniya_KIM_EGE_2027.pdf"}

@@ -4,7 +4,7 @@ seoTitle: "Нужны ли пятёрки в аттестате для пост�
 subtitle: "Что вуз считает при зачислении: баллы ЕГЭ или оценки в аттестате. Пример расчёта, цена аттестата с отличием и случаи, когда школьные отметки всё же важны."
 category: "Поступление"
 author: "Geekz"
-publishedAt: "2026-12-20"
+publishedAt: "2026-12-24"
 sources:
   - {"name": "Порядок приёма в вузы, приказ № 821 с изменениями на 2027 год (PDF)", "href": "https://brgu.ru/Abitur/bank/2027/doc/bachelor/poryadok821.pdf"}
   - {"name": "Правила приёма 2027, лимит 10 баллов за индивидуальные достижения", "href": "https://rg.ru/2026/11/30/priem-2027-utverzhdeny-novye-pravila-postupleniia-v-vuzy-chto-vazhno-znat.html"}

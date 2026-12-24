@@ -3,7 +3,7 @@ title: "Как помочь ребёнку-старшекласснику и н�
 subtitle: "Что родителю стоит взять на себя в выпускные годы, а что оставить ребёнку. Таблица «помогает — мешает», фразы для трудных разговоров и календарь семьи на год ЕГЭ."
 category: "Родителям"
 author: "Geekz"
-publishedAt: "2026-12-20"
+publishedAt: "2026-12-24"
 sources:
   - {"name": "Порядок приёма в вузы, приказ № 821 с изменениями на 2027 год (PDF)", "href": "https://brgu.ru/Abitur/bank/2027/doc/bachelor/poryadok821.pdf"}
   - {"name": "Расписание ЕГЭ-2027", "href": "https://4ege.ru/novosti-ege/81416-raspisanie-ege-2027.html"}

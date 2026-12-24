@@ -4,7 +4,7 @@ seoTitle: "Как проверить программу подготовки к 
 subtitle: "Шесть признаков программы подготовки к ЕГЭ, которая ведёт к высокому баллу, календарь с января до июня 2027 года и чек-лист, по которому родитель проверит план курса или репетитора."
 category: "Подготовка к ЕГЭ"
 author: "Geekz"
-publishedAt: "2026-12-20"
+publishedAt: "2026-12-24"
 sources:
   - {"name": "ФИПИ — демоверсии, спецификации, кодификаторы ЕГЭ-2027", "href": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"}
   - {"name": "ФИПИ — открытые варианты КИМ ЕГЭ", "href": "https://fipi.ru/ege/otkrytyy-bank-zadaniy-ege/otkrytyye-varianty-kim-ege"}

@@ -4,7 +4,7 @@ seoTitle: "Этапы зачисления на бюджет в 2027 году"
 subtitle: "Когда подать согласие на бюджет, как читать конкурсные списки и чем дополнительный этап отличается от нового приёма заявлений."
 category: "Поступление"
 author: "Geekz"
-publishedAt: "2026-12-20"
+publishedAt: "2026-12-24"
 priority: 3
 sources:
   - {"name": "Порядок приёма в вузы, приказ № 821 с изменениями на 2027 год (PDF)", "href": "https://brgu.ru/Abitur/bank/2027/doc/bachelor/poryadok821.pdf"}

@@ -4,7 +4,7 @@ seoTitle: "С чего начать подготовку к ЕГЭ в 10 кла�
 subtitle: "В 10 классе не нужно решать варианты ЕГЭ пачками. Нужно другое: выбрать предметы, закрыть пробелы и попробовать олимпиады. План до сентября — внутри."
 category: "Подготовка к ЕГЭ"
 author: "Geekz"
-publishedAt: "2026-12-20"
+publishedAt: "2026-12-24"
 sources:
   - {"name": "Кодификаторы, спецификации и демоверсии ЕГЭ (ФИПИ)", "href": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"}
   - {"name": "Открытый банк заданий ЕГЭ", "href": "https://fipi.ru/ege/otkrytyy-bank-zadaniy-ege"}

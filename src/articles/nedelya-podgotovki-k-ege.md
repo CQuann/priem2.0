@@ -3,7 +3,7 @@ title: "Как составить расписание подготовки к �
 subtitle: "Практика выпускников и пример плана с короткими занятиями, разбором ошибок и выходным."
 category: "Подготовка к ЕГЭ"
 author: "Geekz"
-publishedAt: "2026-12-20"
+publishedAt: "2026-12-24"
 sources:
   - {"name": "ФИПИ. Демоверсии, спецификации и кодификаторы ЕГЭ", "href": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"}
 ---

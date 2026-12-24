@@ -4,7 +4,7 @@ seoTitle: "Как выбрать профессию и вуз в 10 классе
 subtitle: "Шесть шагов для десятиклассника: от сферы интересов к направлениям, экзаменам, списку вузов и цели в баллах. С таблицей, которую можно заполнить за вечер."
 category: "Выбор профессии"
 author: "Geekz"
-publishedAt: "2026-12-20"
+publishedAt: "2026-12-24"
 sources:
   - {"name": "Правила приёма 2027 и изменения по олимпиадам с 2028 года", "href": "https://rg.ru/2026/11/30/priem-2027-utverzhdeny-novye-pravila-postupleniia-v-vuzy-chto-vazhno-znat.html"}
   - {"name": "Проект изменений перечня вступительных испытаний", "href": "https://www.interfax.ru/russia/1117705"}

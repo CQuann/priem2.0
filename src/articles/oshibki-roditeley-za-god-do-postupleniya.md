@@ -4,7 +4,7 @@ seoTitle: "Семь ошибок родителей за год до посту�
 subtitle: "Семь типичных ошибок родителей одиннадцатиклассников: от набора ЕГЭ без сверки с вузом до неготовности к платному варианту. С датами 2027 года и чек-листом на неделю."
 category: "Родителям"
 author: "Geekz"
-publishedAt: "2026-12-20"
+publishedAt: "2026-12-24"
 sources:
   - {"name": "Порядок приёма в вузы, приказ № 821 с изменениями на 2027 год (PDF)", "href": "https://brgu.ru/Abitur/bank/2027/doc/bachelor/poryadok821.pdf"}
   - {"name": "Порядок приёма 2027", "href": "https://rg.ru/2026/11/30/priem-2027-utverzhdeny-novye-pravila-postupleniia-v-vuzy-chto-vazhno-znat.html"}

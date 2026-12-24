@@ -79,6 +79,11 @@ const programSchema = summary || description ? {
         </details>
       : <p class="profile-line">{subtitle.replace(/^\((.*)\)$/, '$1')}</p>)}
     <p>{program.code} · {program.level} · Очная форма{duration ? ' · ' + durationFormat.format(duration) : ''}</p>
+    <div class="program-topics">
+      {programTopics(program).map(topic => <a href={topic.route} target="_blank" rel="noopener">
+        <span aria-hidden="true">#</span>{topic.name}
+      </a>)}
+    </div>
     <div class="program-actions">
       <button type="button" class="favorite-toggle" data-favorite={program.route} aria-label={'Избранное — ' + program.name} hidden></button>
       <button type="button" class="compare-toggle" data-compare={program.route} hidden></button>
@@ -94,17 +99,17 @@ const programSchema = summary || description ? {
     <div><dt>Бюджетные места</dt>{budgetPlaces !== null ? <><dd>{number.format(budgetPlaces)}</dd><dd class="meta">С квотами{budget && ['direction', 'enlarged_group'].includes(budget.current.scope) && <span class="scope">{scopeLabel(budget.current.scope)}</span>}</dd></> : <dd class="meta">Нет данных</dd>}</div>
     <div><dt>Стоимость обучения</dt><dd class:list={{meta:!cost}}>{cost ?? (paid ? 'Нет данных' : 'Нет платного варианта в каталоге')}</dd></div>
   </dl>
-  <nav class="program-nav" aria-label="Разделы программы">
-    <a href="#conditions">Поступление</a>
-    <a href="#scores">Баллы по годам</a>
-    <a href="#study">Учёба</a>
-    <a href="#departments">Кафедры</a>
-    <a href="#campus">Общежитие и ВУЦ</a>
+  <nav class="program-nav" aria-label="Содержание страницы">
+    <strong>На странице</strong>
+    <ol>
+      <li><a href="#conditions">Поступление</a></li>
+      <li><a href="#scores">Баллы по годам</a></li>
+      <li><a href="#study">Что изучают</a></li>
+      <li><a href="#departments">Кафедры</a></li>
+      <li><a href="#campus">Общежитие и ВУЦ</a></li>
+    </ol>
   </nav>
-  <div class="program-overview">
-    {summary && <p class="program-summary">{summary}</p>}
-    <div class="program-topics">{programTopics(program).map(topic => <a href={topic.route} target="_blank" rel="noopener">{topic.name}</a>)}</div>
-  </div>
+  {summary && <p class="program-summary">{summary}</p>}
   <section id="conditions" class="program-section" aria-labelledby="conditions-title">
     <h2 id="conditions-title">Условия поступления</h2>
     {admissionNote && <p class="meta">{admissionNote}</p>}
@@ -182,13 +187,26 @@ const programSchema = summary || description ? {
   .program-key-facts dt { font-weight: 650; color: var(--muted); }
   .program-key-facts dd:not(.meta) { margin-top: .2rem; font-variant-numeric: tabular-nums; }
   .program-key-facts .meta { font-size: .86rem; line-height: 1.45; }
-  .program-overview { margin-block: 1rem; max-width: 80ch; }
-  .program-summary { font-size: 1rem; line-height: 1.55; }
-  .program-topics a { background: white; }
-  .program-nav { display:flex; flex-wrap:wrap; gap:.55rem; margin-block:1.15rem; }
-  .program-nav a { display:inline-flex; gap:.7rem; align-items:center; justify-content:space-between; min-height:44px; padding:.5rem .9rem; border:1px solid #bfd0e4; border-radius:10px; background:white; color:var(--ink); font-weight:630; font-size:.94rem; line-height:1.35; text-decoration:none; box-shadow:0 2px 3px #18396508; }
-  .program-nav a::after { content:''; flex:none; width:.46rem; height:.46rem; border:solid var(--blue-dark); border-width:0 1.7px 1.7px 0; transform:translateY(-2px) rotate(45deg); }
-  .program-nav a:is(:hover,:focus-visible) { border-color:#8baede; color:var(--blue-dark); background:var(--blue-soft); }
+  .program-topics { display:flex; flex-wrap:wrap; gap:.45rem; margin-top:.85rem; }
+  .program-topics a { display:inline-flex; gap:.32rem; align-items:baseline; background:#deebff; border:1px solid #c1d9ff; color:#123f90; border-radius:.6rem; padding:.38rem .72rem; font-size:.96rem; font-weight:650; line-height:1.35; text-decoration:none; overflow-wrap:anywhere; }
+  .program-topics span { color:#376cd6; font-weight:750; }
+  .program-topics a:is(:hover,:focus-visible) { background:#cbdfff; border-color:#84acf0; }
+  .program-summary { margin-block:1.2rem; max-width:80ch; font-size:1rem; line-height:1.55; }
+  .program-nav { display:flex; align-items:center; gap:1.35rem; margin-top:1.3rem; padding:.65rem 0; border-block:1px solid #d5e0ee; }
+  .program-nav strong { color:var(--muted); font-size:.93rem; white-space:nowrap; }
+  .program-nav ol { display:flex; flex:1; flex-wrap:wrap; gap:0 1.15rem; list-style:none; margin:0; padding:0; counter-reset:section; }
+  .program-nav li { counter-increment:section; }
+  .program-nav a { display:flex; align-items:center; min-height:44px; gap:.4rem; line-height:1.3; font-size:.96rem; font-weight:650; color:var(--ink); text-decoration:none; }
+  .program-nav a::before { content:counter(section,decimal-leading-zero); font-size:.82rem; font-weight:700; font-variant-numeric:tabular-nums; color:var(--blue); }
+  .program-nav a:is(:hover,:focus-visible) { color:var(--blue-dark); text-decoration:underline; }
+  @media(max-width:1100px) {
+    .program-nav { display:block; padding:.8rem 0 .45rem; }
+    .program-nav ol { margin-top:.2rem; }
+  }
+  @media(max-width:890px) {
+    .program-nav ol { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 .7rem; }
+    .program-nav li:last-child { grid-column:1/-1; }
+  }
   .program-section:target > h2 { color:var(--blue-dark); }
   .department-panel .plain-list { padding:0; list-style:none; }
   .department-panel li a { display:inline-flex; align-items:baseline; gap:.6rem; color:var(--ink); text-decoration:none; font-weight:600; padding:.4rem 0; }
@@ -213,9 +231,8 @@ const programSchema = summary || description ? {
     .program-key-facts > div:nth-child(3) { grid-column: 1/-1; border-top: 1px solid var(--line); border-left: 0; }
     .program-key-facts dt { line-height: 1.32; }
     .program-key-facts dd:not(.meta) { font-size: 1.2rem; }
-    .program-nav { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.45rem; }
-    .program-nav a:last-child { grid-column:1/-1; }
-    .program-nav a { padding-inline:.65rem; font-size:.88rem; gap:.35rem; }
+    .program-nav a { font-size:.9rem; }
+    .program-topics a { font-size:.9rem; }
     .program-summary { font-size: .97rem; }
   }
 </style>

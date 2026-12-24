@@ -349,8 +349,6 @@ summary { color: var(--blue-dark); font-weight: 680; }
 .score-match span { display: block; padding: .3rem .55rem; border-radius: .48rem; background: #f3f5f8; line-height: 1.4; }
 .score-match span + span { margin-top: .24rem; }
 .score-match [data-state=above] { color: #155e38; background: #e6f7ed; }
-.program-topics { display: flex; flex-wrap: wrap; gap: .4rem; margin-block: .6rem; }
-.program-topics a { border: 1px solid var(--line); padding: .25rem .55rem; border-radius: 2rem; font-size: .88rem; text-decoration: none; }
 @media (max-width: 540px) { .extra-filters { grid-template-columns: minmax(0,1fr); } }
 
 /* Keep score controls within narrow screens; checkbox keeps the shared 17px size. */
@@ -395,7 +393,7 @@ h1,h2,h3 { text-wrap: pretty; }
 p,li,dt,dd { overflow-wrap: anywhere; }
 .brand-mark { background: linear-gradient(145deg,#2875ed,#0d49ba); box-shadow: 0 3px 7px #1759ce22; }
 .site-header { box-shadow: 0 2px 8px #18345604; }
-.header-inner nav a[aria-current=page] { color: var(--blue); text-decoration: underline; text-underline-offset: .48rem; text-decoration-thickness: 2px; }
+.header-inner #main-nav a[aria-current] { color:var(--blue); text-decoration:underline; text-decoration-color:currentColor; text-underline-offset: .48rem; text-decoration-thickness: 2px; }
 .button.primary { box-shadow: 0 3px 7px #1759ce19; }
 .button, .subject, .city-filter select, .search-box input { transition: background-color .15s, border-color .15s; }
 .city-filter select:hover, .search-box input:hover, .choice-menu summary:hover { border-color: #8daede; }

@@ -4,7 +4,7 @@ seoTitle: "День открытых дверей в вузе. Что спрос
 subtitle: "Как отобрать 3–4 дня открытых дверей из десятков, что спросить у приёмной комиссии и студентов и какие обещания проверять по документам вуза."
 category: "Выбор профессии"
 author: "Geekz"
-publishedAt: "2026-12-20"
+publishedAt: "2026-12-24"
 sources:
   - {"name": "Порядок приёма в вузы, приказ № 821 с изменениями на 2027 год (PDF)", "href": "https://brgu.ru/Abitur/bank/2027/doc/bachelor/poryadok821.pdf"}
   - {"name": "Правила приёма 2027", "href": "https://rg.ru/2026/11/30/priem-2027-utverzhdeny-novye-pravila-postupleniia-v-vuzy-chto-vazhno-znat.html"}

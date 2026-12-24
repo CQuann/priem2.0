@@ -4,7 +4,7 @@ seoTitle: "Какие навыки для ИТ развивать в школе"
 subtitle: "Что на самом деле помогает учиться программированию, зачем айтишнику русский и английский и как тренировать нужные навыки в школе — с таблицей и планом на месяц."
 category: "Выбор профессии"
 author: "Geekz"
-publishedAt: "2026-12-20"
+publishedAt: "2026-12-24"
 sources:
   - {"name": "Prat C. S. и др. Relating Natural Language Aptitude to Individual Differences in Learning Programming Languages. Scientific Reports, 2020", "href": "https://www.nature.com/articles/s41598-020-60661-8"}
   - {"name": "Популярный пересказ исследования с данными о выборке (Psychology Today)", "href": "https://www.psychologytoday.com/ie/blog/brain-waves/202003/learning-code-requires-language-skills-not-math/amp"}

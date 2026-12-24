@@ -150,7 +150,12 @@ jobs:
             "$deploy_script" < "${archives[0]}"
 
           verify_dir=$(mktemp -d "$RUNNER_TEMP/priem2-http.XXXXXXXX")
-          for file in index.html privacy/index.html sitemap.xml; do
+          # Check both listing pages and real nested routes from this archive.
+          unzip -Z1 "${archives[0]}" > "$verify_dir/files"
+          program=$(awk -F/ '$1=="vuz" && NF==4 && $4=="index.html" {print; exit}' "$verify_dir/files")
+          article=$(awk -F/ '$1=="articles" && NF==3 && $3=="index.html" {print; exit}' "$verify_dir/files")
+          test -n "$program" && test -n "$article" || exit 1
+          for file in index.html privacy/index.html sitemap.xml about/index.html vuz/index.html articles/index.html calendar/index.html compare/index.html favorites/index.html "$program" "$article"; do
             echo "Checking public $file"
             route=${file%index.html}
             curl --fail --silent --show-error --retry 2 --connect-timeout 8 --max-time 20 \
@@ -160,4 +165,4 @@ jobs:
           status=$(curl --silent --show-error --connect-timeout 8 --max-time 20 \
             -o /dev/null -w '%{http_code}' "https://edu-traektoria.online/priem2-missing-$GITHUB_SHA/")
           test "$status" = 404
-          echo 'Public homepage, privacy page and sitemap match the build. Missing route returns 404.'
+          echo 'Public pages and sitemap match the build. Missing route returns 404.'

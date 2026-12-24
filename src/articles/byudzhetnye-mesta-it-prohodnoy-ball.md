@@ -4,7 +4,7 @@ seoTitle: "Почему на ИТ растут и проходные баллы,
 subtitle: "Бюджетных мест на ИТ-направлениях добавляют почти каждый год, а проходной балл не падает. Объясняем на официальных цифрах вуза, почему так выходит и как оценить свои шансы."
 category: "Поступление"
 author: "Geekz"
-publishedAt: "2026-12-20"
+publishedAt: "2026-12-24"
 sources:
   - {"name": "Порядок приёма в вузы, приказ № 821 с изменениями на 2027 год (PDF)", "href": "https://brgu.ru/Abitur/bank/2027/doc/bachelor/poryadok821.pdf"}
   - {"name": "СПбГЭТУ «ЛЭТИ», проходные баллы прошлых лет и итоги приёма (официальный сайт приёмной комиссии)", "href": "https://abit.etu.ru/ru/postupayushhim/bakalavriat-i-specialitet/prohodnye-bally-proshlyh-let"}

@@ -43,6 +43,14 @@ try {
     assert.ok(await short.locator('footer.site-footer').evaluate(el=>Math.abs(el.getBoundingClientRect().bottom-innerHeight)<2));
     await short.close();
   }
+  async function checkCurrentTab(page, href) {
+    const current=page.locator('#main-nav a[aria-current]');
+    assert.equal(await current.count(),1);
+    assert.equal(await current.getAttribute('href'),href);
+    assert.equal(await current.evaluate(link=>getComputedStyle(link).textDecorationLine),'underline');
+  }
+  const universityList=await go(context,'/vuz/');
+  await checkCurrentTab(universityList,'/vuz/');
   const searchPage=await go(context,'/about/');
   await searchPage.locator('#main-nav a').filter({hasText:'Подбор'}).click();
   await searchPage.locator('#selection').waitFor();
@@ -174,6 +182,9 @@ try {
   const detail=watch(await Promise.all([context.waitForEvent('page'),card.locator('h3 a').click()]).then(result=>result[0]));
   await detail.waitForLoadState();
   assert.equal(new URL(detail.url()).pathname,route);
+  await checkCurrentTab(detail,'/vuz/');
+  assert.ok(await detail.locator('.program-heading .program-topics a').first().isVisible());
+  assert.equal(await detail.locator('.program-nav ol a').count(),5);
   await detail.locator('[data-favorite]').click();
   await wait(async()=>await card.locator('[data-favorite]').getAttribute('aria-pressed')==='true','Favorite not synchronized between tabs');
   await detail.locator('[data-compare]').click();
@@ -313,6 +324,8 @@ try {
     await narrow.close();
     console.log('Library QA: '+routes.length+' mobile articles checked');
     const reader=await go(context,'/articles/pravila-priema-2027/');
+    await checkCurrentTab(publicArticles,'/articles/');
+    await checkCurrentTab(reader,'/articles/');
     assert.ok(await reader.locator('.prose table').count());
     for(const width of [320,390,768,1024,1440]) {
       await fits(publicArticles,width,'library');

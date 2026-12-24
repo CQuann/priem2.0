@@ -4,7 +4,7 @@ seoTitle: "Как заметить выгорание в 11 классе и по
 subtitle: "Как отличить обычную усталость одиннадцатиклассника от выгорания, что изменить в режиме уже на этой неделе и в каких случаях пора к специалисту."
 category: "Родителям"
 author: "Geekz"
-publishedAt: "2026-12-20"
+publishedAt: "2026-12-24"
 sources:
   - {"name": "ВОЗ о выгорании в МКБ-11", "href": "https://www.who.int/news/item/28-05-2019-burn-out-an-occupational-phenomenon-international-classification-of-diseases"}
   - {"name": "Американская академия медицины сна, согласованное заявление о продолжительности сна у детей и подростков (J Clin Sleep Med, 2016)", "href": "https://aasm.org/resources/pdf/pediatricsleepdurationconsensus.pdf"}

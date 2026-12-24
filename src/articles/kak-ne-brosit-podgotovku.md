@@ -3,7 +3,7 @@ title: "Как вернуться к подготовке после перер�
 subtitle: "Шесть способов снова начать решать задачи, если пропустил несколько занятий и теперь трудно открыть учебник."
 category: "Подготовка к ЕГЭ"
 author: "Geekz"
-publishedAt: "2026-12-20"
+publishedAt: "2026-12-24"
 sources:
   - {"name": "ФИПИ. Демоверсии, спецификации и кодификаторы ЕГЭ", "href": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"}
 ---

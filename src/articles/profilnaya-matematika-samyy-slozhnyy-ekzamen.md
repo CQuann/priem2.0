@@ -4,7 +4,7 @@ seoTitle: "Сложно ли сдать профильную математик�
 subtitle: "Профиль называют самым сложным ЕГЭ, но средний балл по нему один из самых высоких. Разбираем по данным ФИПИ, какие задания решают почти все, а какие — единицы."
 category: "ЕГЭ по предметам"
 author: "Geekz"
-publishedAt: "2026-12-20"
+publishedAt: "2026-12-24"
 sources:
   - {"name": "Демоверсия ЕГЭ-2027 по профильной математике", "href": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"}
   - {"name": "Предварительные средние баллы ЕГЭ-2026 по предметам", "href": "https://www.vedomosti.ru/society/articles/2026/07/02/1210157-fizika-i-profilnaya-matematika-stali-liderami-po-srednemu-ballu-ege"}

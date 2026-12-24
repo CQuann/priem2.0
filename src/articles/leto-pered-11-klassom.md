@@ -4,7 +4,7 @@ seoTitle: "План на лето перед 11 классом"
 subtitle: "Лето перед 11 классом — не для марафона по вариантам ЕГЭ. Разбираем по месяцам, что стоит успеть: отдых, диагностика, выбор предметов и вузов, первые темы."
 category: "Подготовка к ЕГЭ"
 author: "Geekz"
-publishedAt: "2026-12-20"
+publishedAt: "2026-12-24"
 sources:
   - {"name": "Демоверсии, спецификации и кодификаторы ЕГЭ, ФИПИ", "href": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"}
   - {"name": "Открытый банк заданий ЕГЭ, ФИПИ", "href": "https://ege.fipi.ru/bank"}

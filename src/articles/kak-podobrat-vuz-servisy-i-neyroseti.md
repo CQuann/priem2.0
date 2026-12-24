@@ -4,7 +4,7 @@ seoTitle: "Сервисы для выбора вуза. Где проверит�
 subtitle: "Сравниваем сайты вузов, «Подбор вуза» на Госуслугах, агрегаторы и нейросети: что каждый инструмент умеет, где ошибается и как проверить данные за 10 минут."
 category: "Выбор профессии"
 author: "Geekz"
-publishedAt: "2026-12-20"
+publishedAt: "2026-12-24"
 sources:
   - {"name": "Порядок приёма в вузы, приказ № 821 с изменениями на 2027 год (PDF)", "href": "https://brgu.ru/Abitur/bank/2027/doc/bachelor/poryadok821.pdf"}
   - {"name": "Сервис «Подбор вуза» на Госуслугах", "href": "https://aif.ru/society/education/chto_za_servis_podbor_vuza_na_gosuslugah"}

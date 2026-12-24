@@ -3,7 +3,7 @@ title: "Шесть привычек перед ЕГЭ и две ошибки в 
 subtitle: "Как связать подготовку с выбором направления и понять, что делать после очередного пробника."
 category: "Подготовка к ЕГЭ"
 author: "Geekz"
-publishedAt: "2026-12-20"
+publishedAt: "2026-12-24"
 sources:
   - {"name": "ФИПИ. Демоверсии, спецификации и кодификаторы ЕГЭ", "href": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"}
 ---

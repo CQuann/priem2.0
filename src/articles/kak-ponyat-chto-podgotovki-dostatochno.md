@@ -4,7 +4,7 @@ seoTitle: "Как оценить готовность к ЕГЭ по пробн�
 subtitle: "«Вроде готовлюсь» — не ответ. Показываем, как посчитать разрыв между текущим и нужным баллом ЕГЭ и по каким пяти признакам видно, что подготовки достаточно."
 category: "Подготовка к ЕГЭ"
 author: "Geekz"
-publishedAt: "2026-12-20"
+publishedAt: "2026-12-24"
 sources:
   - {"name": "Демоверсии, кодификаторы и критерии ЕГЭ-2027", "href": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"}
   - {"name": "Минимальные баллы ЕГЭ для вузов Минобрнауки на 2027/28 учебный год", "href": "https://profile.ru/news/society/minobrnauki-ustanovilo-minimalnye-bally-ege-dlya-svoih-vuzov-na-2027-god-1935706/"}

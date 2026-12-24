@@ -4,7 +4,7 @@ seoTitle: "Как проверить репетитора по ЕГЭ. Семь 
 subtitle: "Стаж, отзывы и цена мало говорят о репетиторе. Семь неочевидных критериев, по которым его можно проверить до оплаты и в первый месяц занятий, и девять вопросов для первого разговора."
 category: "Родителям"
 author: "Geekz"
-publishedAt: "2026-12-20"
+publishedAt: "2026-12-24"
 sources:
   - {"name": "HSE Daily, 21.05.2026 — оценка эффекта занятий с репетитором и на курсах", "href": "https://daily.hse.ru/post/scyot-po-ballam-kakoi-effekt-dayut-zanyatiya-s-repetitorom-pri-podgotovke-k-ege"}
   - {"name": "«Авито Услуги» о ценах на репетиторов в 2026 году", "href": "https://finance.mail.ru/article/spros-na-repetitorov-dlya-podgotovki-k-ege-i-oge-vyros-vdvoe-69227200/"}

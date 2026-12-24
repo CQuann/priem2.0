@@ -3,7 +3,7 @@ title: "Как распределить время на ЕГЭ по информ
 subtitle: "Пример на 235 минут. Как оставить время на сложные задачи, вернуться к пропущенным номерам и проверить ответы."
 category: "ЕГЭ по предметам"
 author: "Geekz"
-publishedAt: "2026-12-20"
+publishedAt: "2026-12-24"
 sources:
   - {"name": "ФИПИ. Демоверсии, спецификации и кодификаторы ЕГЭ", "href": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"}
 ---

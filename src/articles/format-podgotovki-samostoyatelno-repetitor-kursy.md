@@ -4,7 +4,7 @@ seoTitle: "Как выбрать формат подготовки к ЕГЭ"
 subtitle: "Самостоятельно, с репетитором или на курсах — какой формат подготовки к ЕГЭ подойдёт вашему ребёнку. Сравнительная таблица, расчёт расходов и пять вопросов, которые определяют выбор."
 category: "Родителям"
 author: "Geekz"
-publishedAt: "2026-12-20"
+publishedAt: "2026-12-24"
 sources:
   - {"name": "Skillbox Media, 24.04.2025 — расчёты И. Прахова (НИУ ВШЭ) по данным Мониторинга экономики образования — 2022", "href": "https://skillbox.ru/media/education/podschitano-naskolko-v-srednem-povyshayut-bally-za-ege-zanyatiya-s-repetitorami-i-na-kursah/"}
   - {"name": "«Авито Услуги» о ценах на репетиторов, 2026", "href": "https://finance.mail.ru/article/spros-na-repetitorov-dlya-podgotovki-k-ege-i-oge-vyros-vdvoe-69227200/"}

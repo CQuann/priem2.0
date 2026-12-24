@@ -4,7 +4,7 @@ seoTitle: "План подготовки к ЕГЭ 2027 с декабря до �
 subtitle: "До ЕГЭ-2027 меньше полугода. Пять шагов, календарь с декабря по июнь и шаблон учебной недели, чтобы готовиться по плану, а не «когда получится»."
 category: "Подготовка к ЕГЭ"
 author: "Geekz"
-publishedAt: "2026-12-20"
+publishedAt: "2026-12-24"
 priority: 5
 sources:
   - {"name": "Демоверсии, спецификации и кодификаторы ЕГЭ-2027 (ФИПИ)", "href": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"}

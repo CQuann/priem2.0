@@ -4,7 +4,7 @@ seoTitle: "С каким преподавателем готовиться к Е
 subtitle: "Школьный учитель, студент-стобалльник, эксперт ЕГЭ или репетитор со стажем — с каким преподавателем готовиться к экзамену. Что важнее регалий и как оценить это на пробном занятии."
 category: "Родителям"
 author: "Geekz"
-publishedAt: "2026-12-20"
+publishedAt: "2026-12-24"
 sources:
   - {"name": "ФИПИ — демоверсии, спецификации, кодификаторы ЕГЭ-2027", "href": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"}
   - {"name": "Изменения в заданиях ЕГЭ-2027 (история, профильная математика)", "href": "https://sotkaonline.ru/blog/ege/ege-2027-fipi-itogi-izmeneniy/"}

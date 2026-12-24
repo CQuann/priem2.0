@@ -4,7 +4,7 @@ seoTitle: "Восемь привычек для подготовки к ЕГЭ"
 subtitle: "Задавать вопросы, не считать на калькуляторе, вести журнал ошибок. Собрали советы преподавателей и разработчиков ЕГЭ, которые можно начать применять сегодня."
 category: "Подготовка к ЕГЭ"
 author: "Geekz"
-publishedAt: "2026-12-20"
+publishedAt: "2026-12-24"
 sources:
   - {"name": "Демоверсии ЕГЭ-2027", "href": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"}
   - {"name": "Навигатор самостоятельной подготовки к ЕГЭ (рекомендации по всем предметам)", "href": "https://fipi.ru/navigator-podgotovki/navigator-ege"}

@@ -4,7 +4,7 @@ seoTitle: "План подготовки к ЕГЭ по обществознан
 subtitle: "Что входит в ЕГЭ по обществознанию в 2027 году, почему предмет только кажется простым и как разложить подготовку на полтора года. С планом и чек-листом на неделю."
 category: "ЕГЭ по предметам"
 author: "Geekz"
-publishedAt: "2026-12-20"
+publishedAt: "2026-12-24"
 sources:
   - {"name": "ФИПИ, демоверсии, спецификации, кодификаторы ЕГЭ-2027", "href": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"}
   - {"name": "ФИПИ, «Изменения в КИМ ЕГЭ 2027 года»", "href": "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/Izmeneniya_KIM_EGE_2027.pdf"}

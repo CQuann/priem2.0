@@ -4,7 +4,7 @@ seoTitle: "ЕГЭ по обществознанию 2027. Где теряют б
 subtitle: "В ЕГЭ-2027 по обществознанию изменений нет — меняется список направлений, куда его принимают. Что проверить до 1 февраля и как готовиться к 58 баллам."
 category: "ЕГЭ по предметам"
 author: "Geekz"
-publishedAt: "2026-12-20"
+publishedAt: "2026-12-24"
 sources:
   - {"name": "ФИПИ, демоверсия, спецификация и кодификатор КИМ ЕГЭ 2027 по обществознанию", "href": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"}
   - {"name": "ФИПИ, «Изменения в КИМ ЕГЭ 2027 года»", "href": "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/Izmeneniya_KIM_EGE_2027.pdf"}

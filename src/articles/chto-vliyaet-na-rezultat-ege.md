@@ -3,7 +3,7 @@ title: "Что влияет на результат ЕГЭ: курсы, репе
 subtitle: "Исследователи ВШЭ оценили, сколько баллов добавляют курсы и репетиторы. Разбираем, что влияет на результат ЕГЭ сильнее оплаченных занятий и как это проверить дома."
 category: "Подготовка к ЕГЭ"
 author: "Geekz"
-publishedAt: "2026-12-20"
+publishedAt: "2026-12-24"
 sources:
   - {"name": "ФИПИ — демоверсии, спецификации, кодификаторы ЕГЭ-2027", "href": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"}
   - {"name": "HSE Daily, 21.05.2026 — «Счёт по баллам: какой эффект дают занятия с репетитором при подготовке к ЕГЭ»", "href": "https://daily.hse.ru/post/scyot-po-ballam-kakoi-effekt-dayut-zanyatiya-s-repetitorom-pri-podgotovke-k-ege"}
