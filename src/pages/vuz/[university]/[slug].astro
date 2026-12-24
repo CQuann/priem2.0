@@ -1,10 +1,12 @@
 ---
+import { programTopics } from '../../../data/topics';
 import Layout from '../../../layouts/Layout.astro';
 import Breadcrumbs from '../../../components/Breadcrumbs.astro';
 import ExamRequirements from '../../../components/ExamRequirements.astro';
 import AdmissionDetails from '../../../components/AdmissionDetails.astro';
 import CampusGuide from '../../../components/CampusGuide.astro';
-import ScoreComparison from '../../../components/ScoreComparison.astro';
+import Sources from '../../../components/Sources.astro';
+import { programEnrichment, enrichmentValue, enrichmentSources } from '../../../data/enrichment';
 import ScoreHistory from '../../../components/ScoreHistory.astro';
 import {
   basisNames, confirmed, copy, landings, missingScore, number, priceText, programById, programs,
@@ -17,6 +19,13 @@ export function getStaticPaths() {
 }
 const { program }: { program: Program } = Astro.props;
 const { record, university, campus } = program;
+// Keep the full official wording searchable and available when a name lists several profiles.
+const parts = program.name.length > 78 ? program.name.match(/^(.{12,105}?)(?: — | (?=\((?:профил|факультет|программ)))(.+)$/iu) : null;
+const primaryTitle = parts?.[1] ?? program.name;
+const subtitle = parts?.[2] ?? '';
+const profiles = subtitle.split(' / ');
+const departmentFact = programEnrichment(record.id)?.departments;
+const departments = enrichmentValue(departmentFact) ?? [];
 const programUrl = publicUrl(confirmed(record.url));
 const admissionsUrl = publicUrl(confirmed(campus?.admissions_contacts)?.url);
 const duration = copy(record.duration_years);
@@ -26,7 +35,10 @@ const summary = copy(record.short_description);
 const description = copy(record.long_description);
 const admissionNote = confirmed(record.admission_note);
 const profileChoice = confirmed(record.profile_choice)?.trim() ?? (program.profileAfterAdmission ? 'Профиль выбирают после зачисления.' : null);
-const searchDescription = program.name + ' (' + program.code + '), ' + university.short_name + ', ' + program.city + '. ' + (summary ?? 'Условия поступления, баллы и места.');
+const sameTitle = programs.some(other => other.id !== program.id && other.university.id === program.university.id
+  && other.name === program.name && other.code === program.code);
+const pageName = sameTitle ? program.name + ' · ' + program.level : program.name;
+const searchDescription = pageName + ' (' + program.code + '), ' + university.short_name + ', ' + program.city + '. ' + (summary ?? 'Условия поступления, баллы и места.');
 const similar = [...new Set<string>(record.similar_option_ids ?? [])].flatMap(id => {
   const match = programById.get(id);
   return match && match.unit !== program.unit ? [match] : [];
@@ -38,8 +50,7 @@ const budgetScore = confirmed(budget?.score);
 const budgetScale = scoreScale(budget?.score);
 const budgetPlaces = confirmed(budget?.places);
 const cost = priceText(paid?.price);
-const scoreHistory = program.admissions.filter(item => item.history.some(entry =>
-  entry.results?.pass_score != null || entry.results?.reference_score != null));
+const scoreHistory = program.admissions;
 const examSets = program.admissions.map(item => item.combinations);
 const examKey = (sets: string[][]) => sets.map(combo => [...combo].sort().join(',')).sort().join('|');
 const firstExamSet = examSets[0];
@@ -57,28 +68,48 @@ const programSchema = summary || description ? {
   provider: { '@type': 'CollegeOrUniversity', name: university.full_name },
 } : undefined;
 ---
-<Layout title={program.name + ' (' + program.code + ') · ' + university.short_name + ' — Приём 2.0'} description={searchDescription} structuredData={programSchema}>
+<Layout title={pageName + ' (' + program.code + ') · ' + university.short_name + ' — Приём 2.0'} description={searchDescription} structuredData={programSchema}>
   <Breadcrumbs items={[{ label: 'Вузы', href: '/vuz/' }, { label: university.short_name, href: universityPath(university.slug) }]} current={program.name} />
   <section class="page-heading program-heading" data-program-page>
     <p class="eyebrow">{university.short_name} · {program.city}</p>
-    <h1>{program.name}</h1>
+    <h1 class:list={{ 'long-heading': primaryTitle.length > 78 }}>{primaryTitle}</h1>
+    {subtitle && (profiles.length > 1 || subtitle.length > 105
+      ? <details class="profile-list"><summary>Профили и полное название</summary>
+          {profiles.length > 1 ? <ul>{profiles.map(name => <li>{name}</li>)}</ul> : <p>{subtitle}</p>}
+        </details>
+      : <p class="profile-line">{subtitle.replace(/^\((.*)\)$/, '$1')}</p>)}
     <p>{program.code} · {program.level} · Очная форма{duration ? ' · ' + durationFormat.format(duration) : ''}</p>
-    {summary && <p class="program-summary">{summary}</p>}
+    <div class="program-topics">
+      {programTopics(program).map(topic => <a href={topic.route} target="_blank" rel="noopener">
+        <span aria-hidden="true">#</span>{topic.name}
+      </a>)}
+    </div>
     <div class="program-actions">
-      <a class="button primary" href="#comparison" data-jump-score hidden>Проверить баллы</a>
+      <button type="button" class="favorite-toggle" data-favorite={program.route} aria-label={'Избранное — ' + program.name} hidden></button>
       <button type="button" class="compare-toggle" data-compare={program.route} hidden></button>
-      {programUrl && <a class="button secondary" href={programUrl} data-analytics-goal="university_outbound">Программа на сайте вуза</a>}
-      {admissionsUrl && admissionsUrl !== programUrl && <a class={programUrl ? 'admissions-link' : 'button secondary'} href={admissionsUrl} data-analytics-goal="university_outbound">Приёмная комиссия</a>}
+      {programUrl && <a class="button secondary" href={programUrl} target="_blank" rel="noopener noreferrer" data-analytics-goal="university_outbound">{record.url.scope === 'direction' ? 'Направление на сайте вуза' : 'Программа на сайте вуза'} ↗</a>}
+      {admissionsUrl && admissionsUrl !== programUrl && <a class="button secondary" href={admissionsUrl} target="_blank" rel="noopener noreferrer" data-analytics-goal="university_outbound">Приёмная комиссия ↗</a>}
     </div>
   </section>
-  <p class="program-year"><strong>Условия {referenceYear} года</strong> · Правила на {targetYear} год уточняй в вузе</p>
-  {(budget || cost) && <dl class="program-key-facts">
-    {budget && <div><dt>Проходной на бюджет</dt>
-      {budgetScore === null ? <dd class="meta">{missingScore(budget.score)}</dd> : <dd>{scoreText(budgetScore, budgetScale)}</dd>}
-    </div>}
-    {budgetPlaces !== null && <div><dt>Бюджетные места</dt><dd>{number.format(budgetPlaces)}</dd><dd class="meta">С квотами{budget && ['direction', 'enlarged_group'].includes(budget.current.scope) && <span class="scope">{scopeLabel(budget.current.scope)}</span>}</dd></div>}
-    {cost && <div><dt>Стоимость обучения</dt><dd>{cost}</dd></div>}
-  </dl>}
+  <p class="program-year"><strong>Условия {referenceYear} года</strong><span>Правила на {targetYear} год уточняй в вузе</span></p>
+  <dl class="program-key-facts">
+    <div><dt>Проходной на бюджет</dt>
+      {!budget ? <dd class="meta">Нет бюджетного варианта в каталоге</dd> : budgetScore === null ? <dd class="meta">{missingScore(budget.score)}</dd> : <dd>{scoreText(budgetScore, budgetScale)}</dd>}
+    </div>
+    <div><dt>Бюджетные места</dt>{budgetPlaces !== null ? <><dd>{number.format(budgetPlaces)}</dd><dd class="meta">С квотами{budget && ['direction', 'enlarged_group'].includes(budget.current.scope) && <span class="scope">{scopeLabel(budget.current.scope)}</span>}</dd></> : <dd class="meta">Нет данных</dd>}</div>
+    <div><dt>Стоимость обучения</dt><dd class:list={{meta:!cost}}>{cost ?? (paid ? 'Нет данных' : 'Нет платного варианта в каталоге')}</dd></div>
+  </dl>
+  <nav class="program-nav" aria-label="Содержание страницы">
+    <strong>На странице</strong>
+    <ol>
+      <li><a href="#conditions">Поступление</a></li>
+      <li><a href="#scores">Баллы по годам</a></li>
+      <li><a href="#study">Что изучают</a></li>
+      <li><a href="#departments">Кафедры</a></li>
+      <li><a href="#campus">Общежитие и ВУЦ</a></li>
+    </ol>
+  </nav>
+  {summary && <p class="program-summary">{summary}</p>}
   <section id="conditions" class="program-section" aria-labelledby="conditions-title">
     <h2 id="conditions-title">Условия поступления</h2>
     {admissionNote && <p class="meta">{admissionNote}</p>}
@@ -98,46 +129,110 @@ const programSchema = summary || description ? {
       </div>
       : <p class="meta section-intro">Уточни условия поступления в приёмной комиссии.</p>}
   </section>
-  {(studyDescription || profileChoice || disciplines.length > 0 || roles.length > 0) && (
-    <section id="study" class="program-section study-section">
+  <section id="scores" class="program-section" aria-labelledby="scores-title">
+    <h2 id="scores-title">Проходные баллы</h2>
+    {scoreHistory.length ? <div class:list={['detail-grid', { 'single-detail': scoreHistory.length === 1 }]}>{scoreHistory.map(item => <ScoreHistory item={item} />)}</div> : <p class="meta">Нет подтверждённых проходных баллов.</p>}
+  </section>
+  <section id="study" class="program-section study-section">
       <h2>Что изучают</h2>
-      {studyDescription && <p>{studyDescription}</p>}
+      {studyDescription && <p class="study-description">{studyDescription}</p>}
       {profileChoice && <p>{profileChoice.charAt(0).toLocaleUpperCase('ru') + profileChoice.slice(1)}</p>}
       <div class="description-grid">
         {disciplines.length > 0 && <div><h3>Дисциплины</h3><ul class="plain-list">{disciplines.map(item => <li>{item}</li>)}</ul></div>}
         {roles.length > 0 && <div><h3>Кем можно работать</h3><ul class="plain-list">{roles.map(item => <li>{item}</li>)}</ul></div>}
       </div>
+      {!studyDescription && !profileChoice && !disciplines.length && !roles.length && <p class="meta">Описание и учебный план уточняй на сайте вуза.</p>}
     </section>
-  )}
-  {scoreHistory.length > 0 && <section id="scores" class="program-section" aria-labelledby="scores-title">
-    <div class="section-heading"><h2 id="scores-title">Проходные баллы</h2></div>
-    <div class:list={['detail-grid', { 'single-detail': scoreHistory.length === 1 }]}>{scoreHistory.map(item => <ScoreHistory item={item} />)}</div>
-  </section>}
-  <ScoreComparison program={program} />
-  <section class="program-section" aria-labelledby="campus-title">
-    <h2 id="campus-title">Подготовка к поступлению</h2>
+  <section id="departments" class="program-section">
+    <h2>Кафедры и подразделения</h2>
+    <div class="panel department-panel">
+      {departments.length ? <>
+        {departmentFact?.year && departmentFact.year < referenceYear && <p class="meta">Данные {departmentFact.year} года</p>}
+        <ul class="plain-list">{departments.map(unit => {
+          const url = publicUrl(unit.url);
+          return <li>{url ? <a href={url} target="_blank" rel="noopener noreferrer" data-analytics-goal="university_outbound">{unit.name}</a> : unit.name}</li>;
+        })}</ul>
+        <Sources links={enrichmentSources(departmentFact)} />
+      </> : <p class="meta">Подразделение программы пока не подтверждено.</p>}
+    </div>
+  </section>
+  <section class="program-section" id="campus" aria-labelledby="campus-title">
+    <h2 id="campus-title">Условия и возможности вуза</h2>
     <CampusGuide campus={campus} />
   </section>
-  {similar.length > 0 && <section class="program-section"><h2>Похожие программы</h2><ul class="link-list">{similar.map(item => <li><a href={item.route}>{item.university.short_name} · {item.name}</a></li>)}</ul></section>}
+  {similar.length > 0 && <section class="program-section"><h2>Похожие программы</h2><ul class="link-list">{similar.map(item => <li><a href={item.route} target="_blank" rel="noopener">{item.university.short_name} · {item.name}</a></li>)}</ul></section>}
   {topics.length > 0 && <section class="program-section"><h2>Подборки с этой программой</h2><ul class="link-list">{topics.map(page => <li><a href={page.route}>{page.h1}</a></li>)}</ul></section>}
 </Layout>
 
 <style>
+  .profile-list, .profile-line { margin-top: .6rem; max-width: 70ch; line-height: 1.45; }
+  .profile-list summary { padding: .5rem 0; }
+  .profile-list ul { margin-block: .2rem; padding-left: 1.2rem; }
+  .profile-list li + li { margin-top: .5rem; }
+  .program-heading h1.long-heading { font-size: clamp(1.25rem, 3vw, 2.2rem); max-width: 48ch; }
+
+  .program-heading h1 { max-width: 39ch; text-wrap: pretty; hyphens: auto; overflow-wrap: break-word; }
+  .program-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: 1rem; }
+  .program-actions :is(a, button) { min-height:44px; }
+  .program-actions .secondary { color:var(--muted); border-color:var(--line); font-weight:600; }
+  .program-actions .secondary:hover { color:var(--blue-dark); border-color:#a6c1e9; }
   .scope { display: block; }
-  .program-actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: .25rem 1rem;
-    margin-top: .85rem;
-  }
-  .admissions-link {
-    display: inline-flex;
-    min-height: 44px;
-    align-items: center;
-  }
-  .admission-card { scroll-margin-top: 1rem; }
-  .admission-card-intro { padding: 1rem; border-bottom: 1px solid var(--line); }
-  .admission-card-intro h3 { margin-bottom: .75rem; }
+  .program-year { display: flex; flex-wrap: wrap; gap: .2rem .8rem; align-items: baseline; margin: 1rem 0 .5rem; }
   .program-year strong { color: var(--blue-dark); }
+  .program-year span { color: var(--muted); font-size: .89rem; }
+  .program-key-facts { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 0; border-radius: 16px; padding: 0; margin-top: 0; overflow: hidden; box-shadow: 0 8px 18px rgb(23 41 65 / 3%); }
+  .program-key-facts > div { min-width: 0; padding: 1rem 1.15rem; overflow-wrap: break-word; }
+  .program-key-facts > div + div { border-left: 1px solid var(--line); }
+  .program-key-facts > div:first-child { background: #edf4ff; }
+  .program-key-facts dt { font-weight: 650; color: var(--muted); }
+  .program-key-facts dd:not(.meta) { margin-top: .2rem; font-variant-numeric: tabular-nums; }
+  .program-key-facts .meta { font-size: .86rem; line-height: 1.45; }
+  .program-topics { display:flex; flex-wrap:wrap; gap:.45rem; margin-top:.85rem; }
+  .program-topics a { display:inline-flex; gap:.32rem; align-items:baseline; background:#deebff; border:1px solid #c1d9ff; color:#123f90; border-radius:.6rem; padding:.38rem .72rem; font-size:.96rem; font-weight:650; line-height:1.35; text-decoration:none; overflow-wrap:anywhere; }
+  .program-topics span { color:#376cd6; font-weight:750; }
+  .program-topics a:is(:hover,:focus-visible) { background:#cbdfff; border-color:#84acf0; }
+  .program-summary { margin-block:1.2rem; max-width:80ch; font-size:1rem; line-height:1.55; }
+  .program-nav { display:flex; align-items:center; gap:1.35rem; margin-top:1.3rem; padding:.65rem 0; border-block:1px solid #d5e0ee; }
+  .program-nav strong { color:var(--muted); font-size:.93rem; white-space:nowrap; }
+  .program-nav ol { display:flex; flex:1; flex-wrap:wrap; gap:0 1.15rem; list-style:none; margin:0; padding:0; counter-reset:section; }
+  .program-nav li { counter-increment:section; }
+  .program-nav a { display:flex; align-items:center; min-height:44px; gap:.4rem; line-height:1.3; font-size:.96rem; font-weight:650; color:var(--ink); text-decoration:none; }
+  .program-nav a::before { content:counter(section,decimal-leading-zero); font-size:.82rem; font-weight:700; font-variant-numeric:tabular-nums; color:var(--blue); }
+  .program-nav a:is(:hover,:focus-visible) { color:var(--blue-dark); text-decoration:underline; }
+  @media(max-width:1100px) {
+    .program-nav { display:block; padding:.8rem 0 .45rem; }
+    .program-nav ol { margin-top:.2rem; }
+  }
+  @media(max-width:890px) {
+    .program-nav ol { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 .7rem; }
+    .program-nav li:last-child { grid-column:1/-1; }
+  }
+  .program-section:target > h2 { color:var(--blue-dark); }
+  .department-panel .plain-list { padding:0; list-style:none; }
+  .department-panel li a { display:inline-flex; align-items:baseline; gap:.6rem; color:var(--ink); text-decoration:none; font-weight:600; padding:.4rem 0; }
+  .department-panel li a::after { content:'↗'; color:var(--blue-dark); }
+  .department-panel li a:hover { color:var(--blue-dark); }
+  .program-section > h2 { margin-bottom: .85rem; }
+  .admission-card { scroll-margin-top: 1rem; }
+  .admission-card-intro { padding: clamp(1rem, 3vw, 1.3rem); border-bottom: 1px solid var(--line); }
+  .admission-card-intro > h3 { margin-bottom: .85rem; color: var(--blue-dark); }
+  .department-panel { padding: 1rem 1.15rem; overflow-wrap: anywhere; }
+  .department-panel .plain-list { margin-top: 0; }
+  .description-grid > div { background: var(--white); border: 1px solid var(--line); border-radius: 16px; padding: clamp(1rem, 3vw, 1.3rem); overflow-wrap: anywhere; min-width: 0; }
+  .description-grid h3 { font-size: 1.1rem; }
+  @media (max-width: 640px) {
+    .program-heading h1 { text-wrap: pretty; }
+    .program-actions { display:grid; grid-template-columns:44px 1fr; gap:.45rem; }
+    .program-actions .secondary { grid-column:1/-1; }
+    .program-actions .compare-toggle { inline-size:100%; }
+    .program-year { line-height: 1.35; }
+    .program-key-facts { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .program-key-facts > div { padding: .75rem; }
+    .program-key-facts > div:nth-child(3) { grid-column: 1/-1; border-top: 1px solid var(--line); border-left: 0; }
+    .program-key-facts dt { line-height: 1.32; }
+    .program-key-facts dd:not(.meta) { font-size: 1.2rem; }
+    .program-nav a { font-size:.9rem; }
+    .program-topics a { font-size:.9rem; }
+    .program-summary { font-size: .97rem; }
+  }
 </style>

@@ -21,14 +21,23 @@
 | Область | Где смотреть |
 | --- | --- |
 | Главная, подбор, фильтры, состояние интерфейса | [src/pages/index.astro](../../src/pages/index.astro), [src/data/selection.ts](../../src/data/selection.ts) |
-| Сравнение программ | [ComparePrograms.astro](../../src/components/ComparePrograms.astro) и [compare.json.ts](../../src/pages/compare.json.ts) формируют список во вкладке и сводку из опубликованных программ |
-| Личные даты и экспорт календаря | [calendar.astro](../../src/pages/calendar.astro), [calendar-export.ts](../../src/data/calendar-export.ts) |
+| Сравнение программ | [ComparePrograms.astro](../../src/components/ComparePrograms.astro) и [compare.json.ts](../../src/pages/compare.json.ts) формируют локальный список и сводку из опубликованных программ |
+| Календарь кампании и вузов | [calendar.astro](../../src/pages/calendar.astro), [admissions-calendar.ts](../../src/data/admissions-calendar.ts) |
 | Условия общежитий | Краткие формулировки в [housing.ts](../../src/data/housing.ts) сверять при изменении campus.dormitory и подтверждающих источников |
 | Вузы, карточки, условия и история | [src/pages/vuz](../../src/pages/vuz), [src/components](../../src/components) |
 | Данные каталога и их чтение | [catalog.json](../../src/data/catalog.json), [catalog.ts](../../src/data/catalog.ts), [landing-pages.json](../../src/data/landing-pages.json) |
 | Маршруты, индексация и продакшен-адрес | [src/pages](../../src/pages), [site.ts](../../src/data/site.ts), [public/.htaccess](../../public/.htaccess) |
 | CI и выкладка | [GitHub Actions](../../.github/workflows/ci.yml), [README репозитория](../../README.md) |
 
-Сайт собирается в статические файлы с Astro и Node.js 22. Продакшен размещён на SprintHost. Регистрация домена ведётся через NIC.RU. Сборка для основного домена получает `PUBLIC_SITE_URL` и генерирует sitemap. Локальная сборка без этой переменной закрыта от индексации.
+Сайт собирается в статические файлы с Astro 7 и Node.js от 22.23.4. Продакшен размещён на SprintHost. Регистрация домена ведётся через NIC.RU. Сборка для основного домена получает `PUBLIC_SITE_URL` и генерирует sitemap. Локальная сборка без этой переменной закрыта от индексации.
 
-[Первоначальное задание на сбор MVP](../../PROMPT-admissions-data-mvp.md) остаётся исторической справкой. Текущие пути, контракты, объём и приоритеты сверяй по коду и рабочим документам выше.
+Страница проекта находится на `/about/`. Избранное и сравнение используют [saved-programs.ts](../../src/data/saved-programs.ts). Тематики определены в [topics.ts](../../src/data/topics.ts). Пакет новых данных сверяй с [правилами каталога](DATA.md).
+
+## Как добавить статью
+
+После согласования материалов добавь один Markdown-файл в [src/articles](../../src/articles). Имя из строчных латинских букв, цифр и дефисов становится постоянным адресом. Например, [pravila-priema-2027.md](../../src/articles/pravila-priema-2027.md) открывается по пути `/articles/pravila-priema-2027/`. Черновики, персональные истории без разрешения и редакционные пометки оставляем за пределами репозитория.
+
+1. В блоке между двумя строками `---` укажи title, subtitle, category, author (организация) и publishedAt в кавычках в формате ГГГГ-ММ-ДД. Поле seoTitle задаёт короткий заголовок для поиска. Для обновлений добавь updatedAt. Если в один день выходит несколько текстов, меньший priority ставит материал выше в списке.
+2. Укажи sources со ссылками HTTPS и подписями. Сверь даты, числа и статус проектов документов с первоисточниками. Для обложки можно указать image с полями src, alt, width и height. Изображения хранятся в public/articles-media.
+3. Начни с вводного абзаца. Разделы `##` попадут в оглавление. Таблицы, списки и чек-листы пишутся в Markdown. Чек-листы можно отмечать до обновления страницы. Не добавляй HTML и скрипты.
+4. Выполни [проверки](../../README.md). [Шаблон](../../src/pages/articles/%5Bslug%5D.astro) формирует страницу и разметку Article. [Список](../../src/components/ArticleIndex.astro) показывает по шесть карточек с поиском по всему разделу. Сборка автоматически обновляет меню и sitemap. Отдельно открой внешние источники, проверка сборки не подтверждает их доступность и содержание.

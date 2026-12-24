@@ -1,0 +1,39 @@
+---
+import { subjects } from '../data/catalog';
+
+interface Props { legend: string }
+const { legend } = Astro.props;
+---
+<fieldset>
+  <legend>{legend}</legend>
+  <div class="subject-grid">
+    {subjects.map(({id, name}) => (
+      <label class="subject">
+        <input type="checkbox" name="exam" value={id} data-name={name} checked={id === 'rus'} disabled={id === 'rus'} />
+        <span>{name.replace('Обществознание', 'Общество\u00adзнание')}</span>
+      </label>
+    ))}
+  </div>
+</fieldset>
+
+<style>
+  fieldset { margin:0; grid-column:1/-1; }
+  legend { margin-bottom:.65rem; }
+  .subject-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.5rem; }
+  .subject { display:flex; align-items:center; gap:.5rem; border:1px solid var(--line); border-radius:11px; padding:.55rem .75rem; min-height:46px; font-size:.96rem; font-weight:550; line-height:1.28; overflow-wrap:anywhere; cursor:pointer; }
+  .subject:hover { border-color:#7ba1d8; }
+  .subject:has(input:checked) { background:#edf4ff; border-color:#a6c8ff; color:#104ba6; }
+  .subject:has(input:disabled) { cursor:default; }
+  .subject input:disabled { opacity:1; }
+  .subject:has(input:focus-visible) { outline:2px solid var(--blue); outline-offset:2px; }
+  @media(max-width:980px) {
+    .subject-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  }
+  @media(max-width:720px) {
+    .subject-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .subject { font-size:.92rem; gap:.35rem; padding:.5rem; min-height:44px; }
+  }
+  @media(max-width:375px) {
+    .subject { font-size:.875rem; padding-inline:.3rem; gap:.25rem; }
+  }
+</style>

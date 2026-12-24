@@ -1,57 +1,60 @@
 ---
+import SubjectPicker from '../components/SubjectPicker.astro';
+import CatalogFilters from '../components/CatalogFilters.astro';
 import Layout from '../layouts/Layout.astro';
 import ProgramList from '../components/ProgramList.astro';
-import { cities, landings, programs, referenceYear, subjects } from '../data/catalog';
+import { cities, landings, programs, referenceYear } from '../data/catalog';
 
-const mainSubjectIds = ['math', 'rus', 'inf', 'phys'];
-const mainSubjects = mainSubjectIds.map(id => subjects.find(subject => subject.id === id)!);
-const otherSubjects = subjects.filter(subject => !mainSubjectIds.includes(subject.id));
+import { topics } from '../data/topics';
+
+const sortOptions = [
+  ['', 'По соответствию ЕГЭ'], ['score', 'Ближе к моим баллам'],
+  ['seats', 'Больше мест'], ['price', 'Сначала дешевле за год'],
+];
 const citiesWithLandings = cities.filter(city => landings.some(page => page.filter.city === city));
 ---
 <Layout title="Подбор ИТ-направлений по ЕГЭ — Приём 2.0" description="ИТ-программы вузов России. Подбор по ЕГЭ и городу, условия бюджетного и платного набора, исторические проходные баллы.">
   <section class="hero" aria-labelledby="intro-title">
     <div class="hero-copy">
-      <h1 id="intro-title">Куда поступить с моими ЕГЭ?</h1>
-      <span class="selection-year">Условия {referenceYear} года</span>
+      <h1 id="intro-title">Куда поступить <span>с моими ЕГЭ?</span></h1>
     </div>
     <form id="selection" class="selection panel">
-      <div class="form-grid">
-        <div class="city-filter catalog-search">
-          <label for="selection-search">Поиск по каталогу</label>
-          <div class="search-box">
-            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
-            <input class="ym-disable-keys" id="selection-search" name="q" type="search" placeholder="Вуз, программа или код" autocomplete="off" />
+      <SubjectPicker legend="Какие ЕГЭ сдаёшь?" />
+      <div class="score-editor ym-disable-keys ym-hide-content" id="score-editor">
+        <p id="score-prompt" role="status"></p>
+        <div class="score-body" hidden>
+          <div class="score-info">
+            <strong>Сравни с проходными за {referenceYear} год</strong>
+            <p id="score-help" role="status"></p>
           </div>
+          <label>Сумма трёх ЕГЭ<input id="selection-sum" aria-describedby="score-help" type="number" min="0" max="300" step="1" inputmode="numeric" placeholder="До 300" autocomplete="off" /></label>
+          <label>Достижения<input id="selection-achievements" aria-describedby="score-help" type="number" min="0" max="10" step="1" inputmode="numeric" placeholder="0–10" autocomplete="off" /></label>
+          <label class="dvi-toggle" hidden><input type="checkbox" id="selection-above" disabled /> Только программы, где я набираю проходной балл за {referenceYear} год</label>
         </div>
-        <div class="city-filter"><label for="selection-city">Город</label><select id="selection-city" name="city"><option value="">Все города</option>{cities.map(city => <option value={city}>{city}</option>)}</select></div>
-        <div class="city-filter"><label for="selection-basis">Обучение</label><select id="selection-basis" name="basis"><option value="">Любое</option><option value="budget">Бюджет</option><option value="paid">Платное</option></select></div>
       </div>
-      <fieldset>
-        <legend>Мои предметы ЕГЭ</legend>
-        <div class="subject-grid">
-          {mainSubjects.map(subject => <label class="subject"><input name="exam" type="checkbox" value={subject.id} data-name={subject.name} /><span>{subject.name}</span></label>)}
-        </div>
-        <details class="other-subjects" id="other-subjects">
-          <summary>Другие предметы <span id="extra-count" class="subject-count" hidden></span></summary>
-          <div class="subject-grid">
-            {otherSubjects.map(subject => <label class="subject"><input name="exam" type="checkbox" value={subject.id} data-name={subject.name} /><span>{subject.name}</span></label>)}
-          </div>
-        </details>
-        <p id="extra-names" class="field-help" hidden></p>
-      </fieldset>
+      <div class="filter-grid"><CatalogFilters /></div>
       <div class="selection-bottom">
-        <label class="dvi-toggle"><input name="dvi" type="checkbox" /> Включить программы с дополнительным экзаменом (ДВИ)</label>
+        <label class="dvi-toggle" title="Дополнительные вступительные испытания вуза"><input name="dvi" type="checkbox" /> С экзаменом вуза (ДВИ)</label>
         <div class="selection-actions">
           <button class="text-button" type="reset">Сбросить</button>
           <button class="button primary" type="submit" id="show-results">Показать программы</button>
         </div>
       </div>
-      <noscript><p class="field-help">Для подбора нужен JavaScript. Каталог доступен ниже.</p></noscript>
+      <noscript><p class="field-help">Для подбора нужен JavaScript. Все программы доступны в разделе «Вузы».</p></noscript>
     </form>
   </section>
   <section class="catalog" id="catalog" aria-labelledby="catalog-title">
-    <div class="section-heading">
-      <div><h2 id="catalog-title" tabindex="-1">Программы</h2><p id="result-status" class="meta" role="status">{programs.length} программ в каталоге.</p></div>
+    <div class="catalog-toolbar">
+      <div><h2 id="catalog-title" tabindex="-1">Программы</h2><p id="result-status" class="visually-hidden" role="status"></p></div>
+          <div class="search-box">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+            <input class="ym-disable-keys" id="selection-search" type="search" aria-label="Поиск по программам, вузам и кодам" placeholder="Программа, вуз или код" form="selection" autocomplete="off" />
+          </div>
+      <label class="city-filter sort-control">
+        <span class="visually-hidden">Сортировка</span>
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 20V4m-4 4 4-4 4 4M17 4v16m-4-4 4 4 4-4"/></svg>
+        <select id="results-sort" aria-label="Сортировка">{sortOptions.map(([value, name]) => <option value={value}>{name}</option>)}</select>
+      </label>
     </div>
     <div class="panel empty" id="empty-state" hidden>
       <h3>Программ по этим условиям не найдено</h3>
@@ -62,12 +65,14 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
       </div>
     </div>
     <section id="exact-group" aria-labelledby="exact-title">
-      <h3 id="exact-title" class="result-group-title" hidden>Подходят по предметам</h3>
-      <ProgramList filterable />
+      <h3 id="exact-title" class="result-group-title" hidden>С твоими ЕГЭ</h3>
+      <ProgramList items={programs.slice(0,24)} filterable />
+      <template id="catalog-rest"><ProgramList items={programs.slice(24)} filterable /></template>
+      <noscript><p class="meta">Показаны первые 24 программы. <a href="/vuz/">Все направления по вузам</a>.</p></noscript>
       <div class="more-results"><button class="button secondary" id="show-more" type="button" hidden>Показать ещё</button></div>
     </section>
     <section id="possible-group" aria-labelledby="possible-title" hidden>
-      <h3 id="possible-title" class="result-group-title">Нужно добавить предметы</h3>
+      <h3 id="possible-title" class="result-group-title">Какие ещё ЕГЭ нужны</h3>
       <div class="result-grid"></div>
       <div class="more-results"><button class="button secondary" id="show-more-possible" type="button" hidden>Показать ещё варианты</button></div>
     </section>
@@ -78,6 +83,10 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
     </section>
   </section>
   <details class="topic-picker">
+    <summary>Все тематики обучения</summary>
+    <ul class="topic-links">{topics.map(topic => <li><a href={topic.route}>{topic.name} · {topic.items.length}</a></li>)}</ul>
+  </details>
+  <details class="topic-picker">
     <summary>Подборки по городам, предметам и направлениям</summary>
     <div class="topic-columns">
       {citiesWithLandings.map(city => <div><h3>{city}</h3><ul class="link-list">{landings.filter(page => page.filter.city === city).map(page => <li><a href={page.route}>{page.h1}</a></li>)}</ul></div>)}
@@ -86,17 +95,22 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
 </Layout>
 
 <script>
-  import { compareMatches, examPreview, matchChoice, searchTerms, type Choice, type SubjectMatch } from '../data/selection';
+  import { compareMatches, matchChoice, searchTerms, matchesSearch, type Choice, type SubjectMatch } from '../data/selection';
 
+  import { compareHistoricalScore, type SearchScore } from '../data/search-scores';
+
+  import { chosenValues, setChoices } from '../data/choices';
   const form = document.querySelector<HTMLFormElement>('#selection')!;
   const subjectFields = [...form.querySelectorAll<HTMLInputElement>('[name="exam"]')];
   const subjectNames = new Map(subjectFields.map(input => [input.value, input.dataset.name!]));
-  const city = form.querySelector<HTMLSelectElement>('[name="city"]')!;
-  const basis = form.querySelector<HTMLSelectElement>('[name="basis"]')!;
-  const query = form.querySelector<HTMLInputElement>('[name="q"]')!;
+  const filterMenus = [...form.querySelectorAll<HTMLDetailsElement>('[data-choice]')];
+  const selection = (key:string) => chosenValues(document.getElementById('selection-' + key)!);
+  const sort = document.querySelector<HTMLSelectElement>('#results-sort')!;
+  const sum = form.querySelector<HTMLInputElement>('#selection-sum')!;
+  const achievements = form.querySelector<HTMLInputElement>('#selection-achievements')!;
+  const above = form.querySelector<HTMLInputElement>('#selection-above')!;
+  const query = document.querySelector<HTMLInputElement>('#selection-search')!;
   const dvi = form.querySelector<HTMLInputElement>('[name="dvi"]')!;
-  const extraCount = document.getElementById('extra-count')!;
-  const extraNames = document.getElementById('extra-names')!;
   const status = document.getElementById('result-status')!;
   const empty = document.getElementById('empty-state')!;
   const emptyDescription = document.getElementById('empty-description')!;
@@ -105,6 +119,11 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
   const submit = document.getElementById('show-results')!;
   const plural = new Intl.PluralRules('ru');
   const batchSize = 12;
+  const scoreHelp = document.getElementById('score-help')!;
+  const scorePrompt = document.getElementById('score-prompt')!;
+  const scoreBody = document.querySelector<HTMLElement>('#score-editor .score-body')!;
+  let manualSort = false;
+  const renderCard = new Map<HTMLElement, () => void>();
 
   function group(id: string) {
     const section = document.getElementById(id)!;
@@ -120,50 +139,61 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
   const exact = group('exact-group');
   const possible = group('possible-group');
   const alternative = group('alternative-group');
-  const cards = [...exact.grid.querySelectorAll<HTMLElement>('[data-program]')].map(element => ({
+  const rest = document.querySelector<HTMLTemplateElement>('#catalog-rest')!;
+  const cards = [...exact.grid.querySelectorAll<HTMLElement>('[data-program]'), ...rest.content.querySelectorAll<HTMLElement>('[data-program]')].map(element => ({
     element,
+    school: element.dataset.programRoute?.split('/')[2] ?? '',
     choices: JSON.parse(element.dataset.program!) as Choice[],
+    metrics: JSON.parse(element.dataset.metrics ?? '[]') as SearchScore[],
+    scoreNote: element.querySelector<HTMLElement>('[data-score-match]')!,
+    topics: (element.dataset.topics ?? '').split(' '),
     searchable: searchTerms(element.dataset.search ?? '').join(' '),
     tags: [...element.querySelectorAll<HTMLElement>('[data-basis-tag]')],
     note: element.querySelector<HTMLElement>('[data-match-note]')!,
-    examPreview: element.querySelector<HTMLElement>('[data-exam-preview]'),
+    topicLabels: [...element.querySelectorAll<HTMLElement>('[data-topic]')],
   }));
-  const filterKeys = ['exam', 'city', 'basis', 'q', 'dvi'];
+  rest.remove();
+  const filterKeys = ['exam', 'city', 'school', 'basis', 'q', 'dvi', 'tag', 'sort'];
 
   function readUrl() {
     const params = new URLSearchParams(location.search);
     const exams = new Set(params.getAll('exam'));
-    for (const field of subjectFields) field.checked = exams.has(field.value);
-    city.value = [...city.options].some(option => option.value === params.get('city')) ? params.get('city')! : '';
-    basis.value = ['budget', 'paid'].includes(params.get('basis') ?? '') ? params.get('basis')! : '';
+    for (const field of subjectFields) field.checked = field.value === 'rus' || exams.has(field.value);
+    for (const menu of filterMenus) setChoices(menu,params.getAll(menu.id.slice('selection-'.length)));
     query.value = params.get('q') ?? history.state?.catalogQuery ?? '';
     dvi.checked = params.get('dvi') === '1';
+    manualSort = params.has('sort');
+    sort.value = [...sort.options].some(option => option.value === params.get('sort')) ? params.get('sort')! : '';
   }
 
   function writeUrl(chosen: Set<string>) {
     const url = new URL(location.href);
     for (const key of filterKeys) url.searchParams.delete(key);
     for (const subject of chosen) url.searchParams.append('exam', subject);
-    if (city.value) url.searchParams.set('city', city.value);
-    if (basis.value) url.searchParams.set('basis', basis.value);
+    for (const field of form.querySelectorAll<HTMLInputElement>('[data-choice] input:checked')) url.searchParams.append(field.name, field.value);
     if (dvi.checked) url.searchParams.set('dvi', '1');
+    if (sort.value && sort.value !== 'score') url.searchParams.set('sort', sort.value);
     if (url.href !== location.href || query.value !== history.state?.catalogQuery) {
       history.replaceState({ ...history.state, catalogQuery: query.value }, '', url.href);
     }
   }
 
   function showGroup(target: ReturnType<typeof group>) {
-    for (const [index, card] of target.matches.entries()) card.hidden = index >= target.limit;
+    const visible = target.matches.slice(0, target.limit);
+    for (const card of visible) {
+      renderCard.get(card)?.();
+      renderCard.delete(card);
+      card.hidden = false;
+    }
+    target.grid.replaceChildren(...visible);
     target.section.hidden = target.matches.length === 0;
     target.more.hidden = target.matches.length <= target.limit;
+    document.dispatchEvent(new Event('priem-cards-rendered'));
   }
 
   function setGroup(target: ReturnType<typeof group>, matches: HTMLElement[]) {
     target.limit = batchSize;
     target.matches = matches;
-    const fragment = document.createDocumentFragment();
-    for (const card of matches) fragment.append(card);
-    target.grid.append(fragment);
     showGroup(target);
   }
 
@@ -173,26 +203,57 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
 
   function updateResults(updateAddress = true) {
     const chosen = new Set(subjectFields.filter(input => input.checked).map(input => input.value));
-    const selectedExtras = subjectFields.filter(input => input.checked && input.closest('.other-subjects'));
+    // Russian is preselected, but on its own means no subject filter yet.
+    if (chosen.size === 1 && chosen.has('rus')) chosen.clear();
+    const selectedCities = selection('city');
+    const schools = selection('school');
+    const tags = selection('tag');
+    const bases = selection('basis');
+    const basis = bases.length === 1 ? bases[0] : '';
+    renderCard.clear();
     const terms = searchTerms(query.value);
-    extraCount.hidden = extraNames.hidden = selectedExtras.length === 0;
-    extraCount.textContent = String(selectedExtras.length);
-    extraNames.textContent = selectedExtras.map(input => input.dataset.name).join(', ');
 
     const exactCards: HTMLElement[] = [];
     const incomplete: { element: HTMLElement; match: SubjectMatch }[] = [];
     const alternatives: typeof incomplete = [];
     let hasDviSuggestions = false;
+    const rankings = new Map<HTMLElement, number | null>();
+    const threeExams = chosen.size === 3;
+    scorePrompt.hidden = threeExams;
+    scoreBody.hidden = sum.disabled = achievements.disabled = !threeExams;
+    scorePrompt.textContent = threeExams ? '' : chosen.size > 3
+      ? 'Выбрано больше трёх ЕГЭ. Оставь три, чтобы сравнить баллы с проходными.'
+      : 'Выбери ещё ' + (chosen.size === 2 ? 'один предмет' : 'два предмета') + ', чтобы сравнить свои баллы с проходными.';
+    const validSum = threeExams && sum.value !== '' && sum.validity.valid && achievements.validity.valid;
+    const mySum = validSum ? sum.valueAsNumber : NaN;
+    const extra = achievements.value === '' ? 0 : achievements.valueAsNumber;
+    let comparableCount = 0;
+    let aboveCount = 0;
+    above.disabled = !validSum;
+    above.parentElement!.hidden = !validSum;
+    for (const option of sort.options) {
+      option.disabled = (option.value === 'score' && !validSum)
+        || (option.value === 'price' && basis === 'budget')
+        || (option.value === 'seats' && basis === 'paid');
+    }
+    if (sort.selectedOptions[0]?.disabled) {
+      sort.value = '';
+      manualSort = false;
+    }
+    if (validSum && !manualSort) sort.value = 'score';
+    if (above.disabled) above.checked = false;
 
     for (const card of cards) {
-      card.element.hidden = true;
-      if ((city.value && city.value !== card.element.dataset.city)
-        || !terms.every(term => card.searchable.includes(term))) continue;
+
+      if ((selectedCities.length && !selectedCities.includes(card.element.dataset.city ?? ''))
+        || (schools.length && !schools.includes(card.school))
+        || (tags.length && !tags.some(tag => card.topics.includes(tag)))
+        || !matchesSearch(card.searchable, terms, card.element.dataset.code ?? '')) continue;
 
       const options = card.choices.flatMap(choice => {
-        const match = matchChoice(choice, chosen, basis.value);
+        const match = matchChoice(choice, chosen, basis);
         if (!match) return [];
-        if (choice.dvi === true && !dvi.checked) {
+        if (choice.dvi === true && !dvi.checked && !terms.length) {
           hasDviSuggestions ||= match.kind !== 'alternative';
           return [];
         }
@@ -203,82 +264,100 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
       if (!best) continue;
       const relevant = options.filter(option => compareMatches(best, option) === 0
         && option.missing.every(subject => best.missing.includes(subject)));
-      for (const tag of card.tags) {
-        tag.hidden = !relevant.some(option => option.choice.basis === tag.dataset.basisTag);
-      }
-
-      card.note.hidden = best.kind === 'exact';
-      card.note.textContent = 'Не хватает — ' + formatSubjects(best.missing)
-        + (best.anotherMissing ? ' или ' + formatSubjects(best.anotherMissing) : '');
-      if (card.examPreview) {
-        const applicable = relevant.map(option => ({
-          ...option.choice,
-          combos: chosen.size ? option.choice.combos.filter(combo => {
-            const candidate = matchChoice({ ...option.choice, combos: [combo] }, chosen, basis.value);
-            return candidate && compareMatches(best, candidate) === 0;
-          }) : option.choice.combos,
-        }));
-        const preview = examPreview(applicable);
-        const key = JSON.stringify(preview);
-        if (card.examPreview.dataset.preview !== key) {
-          card.examPreview.dataset.preview = key;
-          card.examPreview.hidden = !preview.length;
-          card.examPreview.replaceChildren(...preview.map(row => {
-            const line = document.createElement('div');
-            const label = document.createElement('span');
-            label.textContent = row.label;
-            const subjects = document.createElement('p');
-            row.subjects.forEach((id, i) => {
-              const name = document.createElement('strong');
-              if (i) {
-                const separator = document.createElement('span');
-                separator.textContent = row.alternative ? ' или ' : ' + ';
-                name.append(separator);
-              }
-              name.append(subjectNames.get(id) ?? id);
-              subjects.append(name);
-            });
-            line.append(label, subjects);
-            return line;
-          }));
+      const relevantMetrics = card.metrics.filter(metric => relevant.some(option => option.choice.basis === metric.basis));
+      const comparable = relevantMetrics.flatMap(metric => {
+        const matched = relevant.some(option => option.choice.basis === metric.basis && option.kind === 'exact' && option.required.length === 3 && chosen.size === 3);
+        const diff = matched && validSum ? compareHistoricalScore(metric, 3, mySum, extra) : null;
+        return diff === null ? [] : [{ metric, diff }];
+      });
+      const passing = comparable.filter(item => item.diff >= 0);
+      if (comparable.length) comparableCount++;
+      if (passing.length) aboveCount++;
+      if (above.checked && !passing.length) continue;
+      const budget = relevantMetrics.find(metric => metric.basis === 'budget');
+      const paid = relevantMetrics.find(metric => metric.basis === 'paid');
+      const preferred = [...(above.checked ? passing : comparable)].sort((a,b) => Math.abs(a.diff) - Math.abs(b.diff))[0];
+      rankings.set(card.element, sort.value === 'seats' ? (budget?.seats == null ? null : -budget.seats) : sort.value === 'price' ? paid?.price ?? null : sort.value === 'score' && preferred ? Math.abs(preferred.diff) : null);
+      // Defer DOM work until this result is actually displayed.
+      renderCard.set(card.element, () => {
+        card.scoreNote.hidden = !validSum || best.kind !== 'exact';
+        card.scoreNote.replaceChildren(...(comparable.length ? comparable.map(({metric, diff}) => {
+          const label = metric.basis === 'budget' ? 'Бюджет' : 'Платное';
+          const change = diff === 0 ? 'ровно проходной' : 'на ' + Math.abs(diff) + (diff > 0 ? ' выше' : ' ниже') + ' проходного';
+          const line = document.createElement('span');
+          line.dataset.diff = String(diff);
+          line.dataset.state = diff >= 0 ? 'above' : 'neutral';
+          line.textContent = label + ' · ' + change + ' (2026)';
+          return line;
+        }) : ['Нет сопоставимого проходного за 2026 год']));
+        for (const tag of card.tags) {
+          tag.hidden = !relevant.some(option => option.choice.basis === tag.dataset.basisTag);
         }
-      }
+
+        const requiresDvi = best.choice.dvi === true;
+        card.note.hidden = best.kind === 'exact' && !requiresDvi;
+        card.note.textContent = [best.kind === 'exact' ? '' : 'Не хватает: ' + formatSubjects(best.missing) + (best.anotherMissing ? ' или ' + formatSubjects(best.anotherMissing) : ''), requiresDvi ? 'Нужен дополнительный экзамен (ДВИ)' : ''].filter(Boolean).join(' · ');
+        // Keep a matching topic visible even when the program has more than two.
+        const ordered = [...card.topicLabels].sort((a,b) =>
+          Number(tags.includes(b.dataset.topic!)) - Number(tags.includes(a.dataset.topic!)));
+        ordered.forEach((label, index) => {
+          label.hidden = index >= 2;
+          label.style.order = String(index);
+        });
+      });
       if (best.kind === 'exact') exactCards.push(card.element);
       else if (best.kind === 'incomplete') incomplete.push({ element: card.element, match: best });
       else alternatives.push({ element: card.element, match: best });
     }
 
-    const rankedCards = (items: typeof incomplete) => items.sort((a, b) => compareMatches(a.match, b.match)).map(item => item.element);
+    const byRank = (a: HTMLElement, b: HTMLElement) => (rankings.get(a) ?? Infinity) - (rankings.get(b) ?? Infinity) || 0;
+    if (sort.value) exactCards.sort(byRank);
+    const rankedCards = (items: typeof incomplete) => items.sort((a, b) => (sort.value ? byRank(a.element, b.element) : 0) || compareMatches(a.match, b.match)).map(item => item.element);
     const possibleCards = rankedCards(incomplete);
     const alternativeCards = exactCards.length === 0 ? rankedCards(alternatives) : [];
     setGroup(exact, exactCards);
     setGroup(possible, possibleCards);
     setGroup(alternative, alternativeCards);
-    exactTitle.hidden = chosen.size === 0;
+    exactTitle.hidden = !possibleCards.length && !alternativeCards.length;
     const total = exactCards.length + possibleCards.length + alternativeCards.length;
     empty.hidden = total > 0;
-    emptyDescription.textContent = hasDviSuggestions
+    scoreHelp.textContent = !sum.validity.valid ? 'Введи целую сумму от 0 до 300.'
+      : !achievements.validity.valid ? 'За достижения можно указать от 0 до 10 целых баллов.'
+      : !validSum ? 'Введи сумму трёх ЕГЭ или пропусти этот шаг.'
+      : !comparableCount ? 'Для этих условий нет сопоставимых баллов без ДВИ.'
+      : 'Сумма — ' + (mySum + extra) + '. Не ниже проходного в ' + aboveCount + ' из ' + comparableCount + ' программ с данными.';
+    emptyDescription.textContent = above.checked
+      ? 'Сними ограничение по проходному, чтобы увидеть остальные варианты.'
+      : hasDviSuggestions
       ? 'Попробуй включить программы с ДВИ.'
       : 'Измени запрос или сбрось фильтры.';
 
     const countForm = plural.select(total);
     const unit = countForm === 'one' ? 'программу' : countForm === 'few' ? 'программы' : 'программ';
-    submit.textContent = total ? 'Показать ' + total + ' ' + unit : 'Нет результатов';
-    status.textContent = !total ? '' : !chosen.size ? 'Найдено программ — ' + total
-      : [exactCards.length && 'По твоим ЕГЭ — ' + exactCards.length,
-        possibleCards.length && 'С дополнительными предметами — ' + possibleCards.length,
-        alternativeCards.length && 'С заменой предметов — ' + alternativeCards.length].filter(Boolean).join(' · ');
+    submit.textContent = total ? 'Показать ' + total + ' ' + unit : 'Почему нет результатов?';
+    status.textContent = 'Найдено программ — ' + total;
 
     if (updateAddress) writeUrl(chosen);
+    document.dispatchEvent(new CustomEvent('priem-results-updated', { detail: { empty: total === 0, comparable: (above.checked ? aboveCount : comparableCount) > 0 } }));
   }
 
+  sort.addEventListener('change', () => {
+    manualSort = true;
+    updateResults();
+  });
   form.addEventListener('change', event => {
     // The search input is already handled live. Its blur must not move cards before a link click.
-    if (event.target !== query) updateResults();
+    if (![query, sum, achievements].includes(event.target as HTMLInputElement)) updateResults();
   });
   query.addEventListener('input', () => updateResults());
+  query.addEventListener('keydown', event => {
+    if (event.key === 'Enter') { event.preventDefault(); form.requestSubmit(); }
+  });
+  sum.addEventListener('input', () => updateResults());
+  achievements.addEventListener('input', () => updateResults());
   form.addEventListener('submit', event => {
     event.preventDefault();
+    if (!form.checkValidity()) return;
     updateResults();
     catalogTitle.focus();
     catalogTitle.scrollIntoView({ block: 'start' });
@@ -286,10 +365,12 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
   form.addEventListener('reset', event => {
     event.preventDefault();
     const fromEmpty = empty.contains(document.activeElement);
-    for (const field of subjectFields) field.checked = false;
-    dvi.checked = false;
-    form.querySelector('details')!.open = false;
-    city.value = basis.value = query.value = '';
+    for (const field of subjectFields) field.checked = field.value === 'rus';
+    for (const menu of filterMenus) setChoices(menu,[]);
+    dvi.checked = above.checked = false;
+    form.querySelectorAll('details').forEach(details => details.open = false);
+    manualSort = false;
+    query.value = sort.value = sum.value = achievements.value = '';
     updateResults();
     if (fromEmpty) query.focus();
   });
@@ -313,6 +394,71 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
     });
   }
 
+  // Keep the manual control as a keyboard and unsupported-browser fallback.
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        const target = [exact, possible, alternative].find(group => group.more === entry.target);
+        if (target && !target.more.hidden && !target.section.hidden) {
+          target.limit += batchSize;
+          showGroup(target);
+        }
+      }
+    });
+    for (const target of [exact, possible, alternative]) observer.observe(target.more);
+  }
   readUrl();
   updateResults(false);
 </script>
+
+<style>
+  .hero { margin-top:clamp(1.25rem,3vw,2.2rem); }
+  .hero-copy { margin-bottom:1.15rem; }
+  .hero-copy h1 { font-size:clamp(1.9rem,3.55vw,2.85rem); line-height:1.14; }
+  .hero-copy h1 span { color:var(--blue); }
+  #selection { display:grid; grid-template-columns:minmax(0,1fr); gap:1rem; padding:clamp(1rem,2.3vw,1.65rem); }
+  .score-editor, .selection-bottom { grid-column:1/-1; }
+  #score-prompt { margin-top:-.35rem; font-size:.94rem; line-height:1.4; color:var(--muted); }
+  .score-body { display:grid; grid-template-columns:2.5fr minmax(11rem,1fr) minmax(9rem,.85fr); align-items:center; gap:.6rem 1rem; padding:.9rem 1rem; border-radius:12px; background:#f0f6ff; }
+  .score-body label:not(.dvi-toggle) { display:grid; min-width:0; gap:.25rem; font-size:.94rem; font-weight:650; }
+  .score-body input[type=number] { width:100%; min-width:0; font-size:1rem; color:var(--ink); background:white; border:1px solid #c7d5e8; border-radius:9px; padding:.56rem .75rem; min-height:44px; }
+  .score-info { font-size:.93rem; color:var(--muted); line-height:1.42; }
+  .score-info strong { display:block; font-size:1.02rem; margin-bottom:.18rem; color:var(--ink); }
+  .score-body .dvi-toggle { grid-column:1/-1; margin:0; }
+  .selection-bottom { padding:0; border:0; min-width:0; }
+  .selection-actions { margin:0; }
+  .selection-bottom .primary { min-height:46px; }
+  .catalog-toolbar { display:grid; grid-template-columns: 1fr minmax(16rem,26rem) minmax(14rem,16rem); gap:.85rem; align-items:center; margin-bottom:1rem; }
+  .catalog-toolbar .search-box input { border-color:#ccd8e7; }
+  .sort-control { position:relative; }
+  .sort-control svg { position:absolute; color:var(--blue); top:50%; transform:translateY(-50%); left:.75rem; pointer-events:none; }
+  .sort-control select { padding-left:2.35rem; }
+  .topic-links { display:flex; flex-wrap:wrap; gap:.6rem 1.2rem; padding:0; list-style:none; }
+  .visually-hidden { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+  @media(max-width:939px) {
+    #selection { grid-template-columns:1fr; gap:.7rem; }
+    .score-body { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .score-info { grid-column:1/-1; }
+    .catalog-toolbar { grid-template-columns:1fr 15rem; gap:.7rem; }
+    .catalog-toolbar > div:first-child { grid-column:1/-1; }
+  }
+  @media(max-width:600px) {
+    #selection { gap:.6rem; padding:.85rem; }
+    .hero-copy { margin-bottom:.9rem; }
+    .score-body { padding:.75rem; gap:.65rem; }
+    .score-body label:not(.dvi-toggle) { align-content:space-between; line-height:1.3; }
+    .selection-bottom .selection-actions { margin-top:.4rem; }
+    .catalog-toolbar { grid-template-columns:minmax(0,1fr) auto; gap:.7rem .4rem; }
+    .catalog-toolbar > div:first-child { grid-column:auto; }
+    .catalog-toolbar .search-box { grid-column:1/-1; grid-row:2; }
+    .catalog-toolbar .sort-control select { min-height:42px; font-size:.9rem; padding-right:1.25rem; background:none; border:none; color:var(--blue-dark); padding-left:1.6rem; width:100%; max-width:13rem; }
+    .sort-control svg { left:0; }
+    .sort-control::after { content:'⌄'; position:absolute; right:.3rem; top:.4rem; color:var(--blue); pointer-events:none; }
+  }
+  @media(max-width:375px) {
+    .score-body { align-items:end; }
+    .catalog-toolbar { grid-template-columns:minmax(0,1fr); gap:.4rem; }
+    .catalog-toolbar .search-box { grid-row:3; }
+  }
+</style>

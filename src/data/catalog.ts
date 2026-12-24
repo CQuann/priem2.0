@@ -1,4 +1,5 @@
 import catalogData from './catalog.json';
+import susuPrices from './susu-prices-2026.json';
 import landingData from './landing-pages.json';
 import { examCombinations, type Choice } from './selection';
 import { universityNames, universityTitle } from './university-names';
@@ -8,7 +9,7 @@ export type Fact<T> = {
   status: string;
   source_ids: string[];
   checked_at?: string;
-  year?: number;
+  year?: number | null;
   special?: string;
   evidence?: string;
   unit?: string;
@@ -40,7 +41,7 @@ type RecordOfProgram = {
   direction_code: string;
   official_name: Fact<string>;
   level: string;
-  url: Fact<string>;
+  url: Fact<string> & { scope?: 'direction' };
   short_description?: Fact<string>;
   admission_note?: Fact<string>;
   profile_choice?: Fact<string>;
@@ -70,6 +71,7 @@ type Option = {
   university_id: string;
   program_ids: string[];
   competition_ids: string[];
+  min_scores_by_competition?: Record<string, Fact<Record<string, number>>>;
   selection_unit_id: string;
   has_budget_2026?: boolean;
   profile_after_admission?: boolean;
@@ -93,6 +95,7 @@ const universitiesById = new Map(catalogData.universities.map(record => {
 const campusesById = new Map((catalogData.campuses as Campus[]).map(record => [record.id, record]));
 const sourcesById = new Map(catalogData.sources.map(record => [record.id, record]));
 
+export const catalogSource = (id: string) => sourcesById.get(id);
 export const subjectName = (id: string) => subjectNames.get(id) ?? id;
 export const universityPath = (slug: string) => `/vuz/${slug}/`;
 export const confirmed = <T>(fact?: Fact<T>) => fact && ['verified', 'derived'].includes(fact.status) ? fact.value : null;
@@ -139,7 +142,7 @@ export function publicUrl(value?: string | null) {
 export function sourceLinks(facts: (Fact<unknown> | undefined)[]) {
   const ids = new Set(facts.flatMap(fact => fact?.source_ids ?? []));
   return [...ids].flatMap(id => {
-    const source = sourcesById.get(id);
+    const source = sourcesById.get(id) ?? (id === susuPrices.source.id ? susuPrices.source : undefined);
     const href = publicUrl(source?.url);
     return source && href ? [{ href, name: source.title.trim() || source.publisher || 'Документ вуза' }] : [];
   }).filter((source, index, sources) => sources.findIndex(item => item.href === source.href) === index);
@@ -171,6 +174,17 @@ function withConfirmedHseScale(competition: Competition) {
   return { ...competition, results: { ...competition.results, pass_score: { ...score, scale_max: 310, includes_id: true, includes_dvi: false, source_ids } } };
 }
 
+// Distinguish identically named NSTU programs using their catalog descriptions.
+const focusByOption: Record<string, string> = {
+  'opt-nstu-09-03-02-avtf-10': 'обучение на английском',
+  'opt-nstu-27-03-04-avtf-8': 'автоматика',
+  'opt-nstu-27-03-04-fla-9': 'бортовые системы',
+  'opt-nstu-16-03-01-fla-3': 'климатическая и холодильная техника',
+  'opt-nstu-16-03-01-ftf-5': 'геофизика',
+  'opt-nstu-15-03-04-mtf-2': 'машиностроение',
+  'opt-nstu-15-03-04-fma-2': 'нефтегазовый комплекс',
+};
+
 function makeProgram(option: Option) {
   const record = programsById.get(option.program_ids[0]);
   const university = universitiesById.get(option.university_id);
@@ -180,12 +194,34 @@ function makeProgram(option: Option) {
   const competitions = option.competition_ids.map(id => {
     const competition = competitionsById.get(id);
     if (!competition) throw new Error(`Missing competition ${id}`);
+    if (competition.id === 'comp-itmo-grp-itmo-01-03-02-2026-budget' && competition.results?.pass_score?.status === 'not_applicable') {
+      // The public university statistic does not establish a general-EGE admission;
+      // retain the actual order and display the published figure separately.
+      const reference_score: Fact<number> & { label: string } = { value: 310, status: 'verified', source_ids: ['src-itmo-bachelor-scores'], checked_at: '2026-12-19', year: 2026, includes_id: true, label: 'Показатель, опубликованный ИТМО (ЕГЭ + ИД); основание конкурса не уточнено', evidence: 'Раздел «Проходной балл (ЕГЭ + ИД)», 2026, 01.03.02 — 310; средний балл 98,4.' };
+      return { ...competition, results: { ...competition.results, reference_score } };
+    }
+    // Audit identified unsupported metadata: keep the original figures as references,
+    // never use them as a confirmed general-competition cutoff.
+    if (['comp-urfu-01-03-04-prikladnaya-matematika-9987-2026-budget','comp-urfu-01-03-04-prikladnaya-matematika-9987-2025-budget'].includes(competition.id) && competition.results?.pass_score) {
+      const fact = competition.results.pass_score;
+      return { ...competition, results: { ...competition.results, pass_score: undefined, reference_score: { ...fact, includes_id: null, includes_dvi: null, scale_max: null, label: 'Показатель вуза по бюджету; основание конкурса не подтверждено' } } };
+    }
+    if (competition.id === 'comp-nstu-09-03-01-avtf-1-2025-budget' && competition.results?.reference_score) {
+      return { ...competition, results: { ...competition.results, reference_score: { ...competition.results.reference_score, includes_id: null, scale_max: null } } };
+    }
     return university.id === 'uni-hse' ? withConfirmedHseScale(competition) : competition;
   });
   const admissions = (['budget', 'paid'] as const).flatMap(basis => {
     if (basis === 'budget' && option.has_budget_2026 === false) return [];
-    const current = competitions.find(competition => competition.basis === basis && competition.year === referenceYear);
+    let current = competitions.find(competition => competition.basis === basis && competition.year === referenceYear);
     if (!current) return [];
+    const minima = option.min_scores_by_competition?.[current.id];
+    if (minima) current = { ...current, requirements: { ...current.requirements, min_scores: minima } };
+    const pricePatch = (susuPrices.prices as Record<string, { competition_id: string; value: number; evidence: string }>)[option.id];
+    if (basis === 'paid' && current.year === 2026 && current.id === pricePatch?.competition_id && confirmed(current.cost?.price) === null) {
+      const price: Fact<number> = { value: pricePatch.value, status: 'verified', source_ids: [susuPrices.source.id], checked_at: susuPrices.source.checked_at, year: 2026, unit: 'RUB/год', period: '2026/2027', evidence: pricePatch.evidence };
+      current = { ...current, cost: { ...current.cost, price } };
+    }
     const places = basis === 'budget' ? current.places?.kcp_total : current.places?.planned;
     if (basis === 'paid' && confirmed(places) === 0) return [];
     const combos = confirmed(current.requirements?.exam_combinations);
@@ -203,7 +239,7 @@ function makeProgram(option: Option) {
   return {
     id: option.id, route: option.route, slug: option.route.split('/').filter(Boolean).at(-1)!,
     unit: option.selection_unit_id, city, university, record, admissions, campus,
-    name: displayProgramName(record, university.id), code: record.direction_code,
+    name: [displayProgramName(record, university.id), focusByOption[option.id]].filter(Boolean).join(' · '), code: record.direction_code,
     profileAfterAdmission: option.profile_after_admission === true,
     level: ({ specialist: 'Специалитет', basic_higher: 'Базовое высшее образование' } as Record<string, string>)[record.level] ?? 'Бакалавриат',
   };
@@ -285,7 +321,7 @@ const topicLandings: typeof existingLandings = existingLandings
   });
 export const landings = [...existingLandings, ...directionLandings, ...topicLandings];
 export const contestCountHelp = 'Общий конкурс нескольких программ считается один раз.';
-export const scopeLabel = (scope: string) => ({ program: 'Конкурс по программе', direction: 'Общий конкурс по направлению', enlarged_group: 'Общий конкурс по группе направлений' })[scope] ?? 'Уровень конкурса уточняется';
+export const scopeLabel = (scope: string) => ({ program: 'Конкурс по программе', direction: 'Места делят несколько программ', enlarged_group: 'Места делят несколько направлений' })[scope] ?? 'Уровень конкурса уточняется';
 export const number = new Intl.NumberFormat('ru-RU');
 
 export function priceText(fact?: Fact<number>) {

@@ -1,10 +1,21 @@
 ---
-import { basisNames, confirmed, number, priceText, programChoices, programs, referenceYear, scoreScale, scoreText, subjectName, type Program } from '../data/catalog';
-import { examPreview } from '../data/selection';
+import { confirmed, number, priceText, programChoices, programs, scoreScale, scoreText, type Program } from '../data/catalog';
+import { universitySearchAliases } from '../data/selection';
+import { programEnrichment, enrichmentValue } from '../data/enrichment';
+import { programTopics } from '../data/topics';
+import { scoreDviFlag, type SearchScore } from '../data/search-scores';
+
+function annualCost(price: Program['admissions'][number]['price']) {
+  const value = confirmed(price);
+  if (!price?.period || value === null) return null;
+  if (price.unit === 'RUB/семестр') return value * 2;
+  return ['RUB/год', 'RUB/year'].includes(price.unit ?? '') ? value : null;
+}
+
 
 const { items = programs, filterable = false, selectedSubjects }: { items?: Program[]; filterable?: boolean; selectedSubjects?: string[] } = Astro.props;
 ---
-<div class="result-grid">
+<div class="result-grid program-list">
   {items.map(program => {
     const choices = programChoices(program, selectedSubjects);
     const admissions = program.admissions.filter(item => choices.some(choice => choice.basis === item.basis));
@@ -16,48 +27,71 @@ const { items = programs, filterable = false, selectedSubjects }: { items?: Prog
     const openSeats = confirmed(budget?.current.places?.open_competition);
     const shared = budget && ['direction', 'enlarged_group'].includes(budget.current.scope);
     const price = priceText(paid?.price);
-    const preview = examPreview(choices);
-    const searchText = [program.name, confirmed(program.record.official_name), program.code, program.university.full_name, program.university.short_name, program.university.source_short_name, program.city].join(' ');
+    const topics = programTopics(program);
+    const metrics: SearchScore[] = filterable ? admissions.map(item => {
+      const dvi = item.dvi?.required ?? null;
+      const scale = scoreScale(item.score);
+      const includesId = item.score?.includes_id ?? null;
+      return {
+        basis: item.basis, scale, dvi, includesId,
+        score: item.current.cohort === 'general_ege' ? confirmed(item.score) : null,
+        includesDvi: scoreDviFlag(item.score?.includes_dvi, dvi, item.combinations, scale, includesId),
+        seats: confirmed(item.current.places?.kcp_total), price: annualCost(item.price),
+      };
+    }) : [];
+    const units = enrichmentValue(programEnrichment(program.record.id)?.departments);
+    const searchText = [program.name, confirmed(program.record.official_name), program.code, program.university.full_name, program.university.short_name, program.university.source_short_name, program.city, ...(units ?? []).map(unit => unit.name), ...topics.map(topic => topic.name), universitySearchAliases(program.university.slug)].join(' ');
     return (
-      <article class="result panel" data-program={filterable ? JSON.stringify(choices) : undefined}
-        data-city={filterable ? program.city : undefined} data-search={filterable ? searchText : undefined}>
-        <header class="result-top">
-          <p class="result-university">{program.university.short_name} <span>· {program.city}</span></p>
-          <p>{program.code} · {referenceYear}</p>
-        </header>
-        <h3 class="result-title"><a href={program.route}>{program.name}</a></h3>
-        <ul class="result-bases" aria-label="Варианты поступления">
-          <li>{program.level}</li>
-          {admissions.map(item => <li data-basis-tag={filterable ? item.basis : undefined}>{basisNames[item.basis]}{item.dvi?.required ? ' · ДВИ' : !item.dvi ? ' · ДВИ уточняется' : ''}</li>)}
-        </ul>
-        <div class="result-exams" data-exam-preview={filterable || undefined} hidden={!preview.length}>
-          {preview.map(row => <div>
-            <span>{row.label}</span>
-            <p>{row.subjects.map((id, i) => <strong>{i > 0 && <span>{row.alternative ? 'или ' : '+ '}</span>}{subjectName(id)}</strong>)}</p>
-          </div>)}
+      <article class="result panel" data-program-route={program.route} data-program={filterable ? JSON.stringify(choices) : undefined}
+        data-topics={filterable ? topics.map(topic => topic.id).join(' ') : undefined} data-metrics={filterable ? JSON.stringify(metrics) : undefined} data-code={filterable ? program.code : undefined} data-city={filterable ? program.city : undefined} data-search={filterable ? searchText : undefined}>
+        <div class="result-head">
+          <p class="result-university"><strong>{program.university.short_name}</strong> · {program.city} · {program.code}</p>
+          <h3 class="result-title">
+            <a href={program.route} target="_blank" rel="noopener"><span class="result-title-wrap" data-full-name={program.name}><span class="result-title-text">{program.name}</span></span></a>
+          </h3>
+          <ul class="result-topic-text" aria-label="Тематики">
+            {topics.map((topic, index) => <li data-topic={filterable ? topic.id : undefined} hidden={index >= 2}>{topic.name}</li>)}
+          </ul>
         </div>
+        <dl class="result-facts">
+          {budget && <div data-basis-tag={filterable ? 'budget' : undefined}>
+            <dt>Балл на бюджет</dt><dd>{score === null ? 'Нет данных' : scoreText(score, scale)}</dd>
+          </div>}
+          {seats !== null ? <div data-basis-tag={filterable ? 'budget' : undefined}>
+            <dt>Бюджетных мест</dt><dd>{number.format(seats)}{shared && <small> на группу</small>}</dd>
+          </div> : openSeats !== null ? <div data-basis-tag={filterable ? 'budget' : undefined}>
+            <dt>Основных мест</dt><dd>{number.format(openSeats)}{shared && <small> на группу</small>}</dd>
+          </div> : budget && <div data-basis-tag={filterable ? 'budget' : undefined}><dt>Бюджетных мест</dt><dd>Нет данных</dd></div>}
+          {paid && <div data-basis-tag={filterable ? 'paid' : undefined}><dt>{price?.endsWith('за год') ? 'Цена за год' : price?.endsWith('за семестр') ? 'За семестр' : 'Стоимость'}</dt><dd>{price?.replace(/ за (год|семестр)$/, '') ?? 'Нет данных'}</dd></div>}
+        </dl>
         {filterable && <p class="match-note" data-match-note hidden></p>}
-        <div class="result-bottom">
-          <dl class="result-facts">
-            {score !== null && <div data-basis-tag={filterable ? 'budget' : undefined}>
-              <dt>Проходной на бюджет</dt><dd>{scoreText(score, scale)}</dd>
-            </div>}
-            {seats !== null ? <div data-basis-tag={filterable ? 'budget' : undefined}>
-              <dt>Бюджетные места</dt><dd>{number.format(seats)} <span>с квотами</span></dd>
-            </div> : openSeats !== null && <div data-basis-tag={filterable ? 'budget' : undefined}>
-              <dt>Места основного конкурса</dt><dd>{number.format(openSeats)}</dd>
-            </div>}
-            {price && <div data-basis-tag={filterable ? 'paid' : undefined}><dt>Стоимость</dt><dd>{price}</dd></div>}
-          </dl>
-          {shared && <span class="competition-note" data-basis-tag={filterable ? 'budget' : undefined}>
-            {budget.current.scope === 'direction' ? 'Общий конкурс по направлению' : 'Общий конкурс по группе направлений'}
-          </span>}
-          <div class="card-end">
-            <button type="button" class="compare-toggle" data-compare={program.route} aria-label={'Сравнить — ' + program.university.short_name + ', ' + program.name} hidden></button>
-            <span>О программе</span>
-          </div>
+        {filterable && <p class="score-match" data-score-match hidden></p>}
+        {!filterable && admissions.some(item => item.dvi?.required) && <p class="match-note">Есть вариант с ДВИ</p>}
+        <div class="result-actions">
+          <a class="program-link" href={program.route} target="_blank" rel="noopener">О программе <span aria-hidden="true">↗</span></a>
+          <button type="button" class="favorite-toggle" data-favorite={program.route} aria-label={'Избранное — ' + program.name} hidden></button>
+          <button type="button" class="compare-toggle" data-compare={program.route} aria-label={'Сравнить — ' + program.university.short_name + ', ' + program.name} hidden></button>
         </div>
       </article>
     );
   })}
 </div>
+
+<script>
+  // Measure only the title a visitor points at or focuses. Cards can be mounted after filtering.
+  function markClippedTitle(event: Event) {
+    const target = event.target as Element | null;
+    const link = target?.closest<HTMLAnchorElement>('.result-title a');
+    if (!link) return;
+    const wrap = link.querySelector<HTMLElement>('.result-title-wrap')!;
+    const title = wrap.querySelector<HTMLElement>('.result-title-text')!;
+    const clipped = title.scrollHeight > title.clientHeight + 1;
+    wrap.dataset.clipped = String(clipped);
+    if (clipped) {
+      const bounds = wrap.getBoundingClientRect();
+      wrap.classList.toggle('above', bounds.bottom > innerHeight - 225 && bounds.top > 225);
+    }
+  }
+  document.addEventListener('pointerover', markClippedTitle);
+  document.addEventListener('focusin', markClippedTitle);
+</script>

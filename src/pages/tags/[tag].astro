@@ -1,0 +1,16 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import ProgramList from '../../components/ProgramList.astro';
+import { topics } from '../../data/topics';
+import { referenceYear, unitCount } from '../../data/catalog';
+export function getStaticPaths() {
+  return topics.filter(topic => topic.indexable).map(topic => ({ params: { tag: topic.id }, props: { topic } }));
+}
+const { topic } = Astro.props;
+---
+<Layout title={topic.name + ' — направления и вузы · Приём 2.0'} description={'Программы вузов по теме «' + topic.name + '»: экзамены, места, стоимость и исторические проходные баллы.'}>
+  <Breadcrumbs items={[{label:'Подбор',href:'/'}]} current={topic.name} />
+  <section class="page-heading"><h1>{topic.name}: направления в вузах</h1><p>{unitCount(topic.items)} вариантов выбора · условия {referenceYear} года. Подборка по тематике обучения, а не официальное название специальности.</p><a class="button primary" href={'/?tag=' + encodeURIComponent(topic.id)}>Подобрать по моим ЕГЭ</a></section>
+  <ProgramList items={topic.items} />
+</Layout>

@@ -1,0 +1,121 @@
+---
+import ChoiceMenu from './ChoiceMenu.astro';
+import Layout from '../layouts/Layout.astro';
+import Breadcrumbs from './Breadcrumbs.astro';
+import { articles, pageCount } from '../data/publications';
+import { articlePath, listPath, formatDate, minutes, pageSize } from '../data/articles';
+const { page }: { page:number } = Astro.props;
+const items = articles.slice((page-1)*pageSize, page*pageSize);
+const topics = [...new Set(articles.map(item=>item.category))];
+const suffix = page > 1 ? ' · Страница ' + page : '';
+---
+<Layout title={'Статьи о поступлении' + suffix + ' — Приём 2.0'} description={'Как выбрать направление, сравнить вузы и подать документы. Статьи и инструкции для абитуриентов.' + suffix} indexable={items.length > 0}>
+  <Breadcrumbs current={'Статьи' + suffix} />
+  <section class="page-heading"><h1>Статьи о поступлении{suffix}</h1>
+    {!items.length && <p>Первые статьи готовятся. Пока можно проверить сроки приёма или подобрать программы по своим предметам.</p>}
+  </section>
+  {items.length > 0 && <div id="article-tools" hidden>
+    <div class="filters">
+      <label>Поиск по всем статьям
+        <input type="search" placeholder="Например, информатика" id="article-query" />
+      </label>
+      <ChoiceMenu id="article-topic" name="category" label="Темы" empty="Все темы" search="Найти тему"
+        options={topics.map(topic=>({label:topic,value:topic}))} />
+      <button type="button" class="button secondary" id="article-reset">Сбросить</button>
+    </div>
+    <p role="status" id="article-status">Всего статей — {articles.length}</p>
+    <ul class="matches" hidden>
+      {articles.map(item=><li data-topic={item.category} class="panel">
+        <p class="meta">{item.category} · {minutes(item)} мин</p>
+        <a href={articlePath(item)}>{item.title}</a>
+        <p>{item.subtitle}</p>
+      </li>)}
+    </ul>
+  </div>}
+  <div id="article-list">
+  <div class="articles">
+    {items.map((article,index) => <article class="panel preview">
+      {article.image && <img {...article.image} loading={index === 0 ? 'eager' : 'lazy'} />}
+      <div>
+        <p class="eyebrow">{article.category}</p>
+        <h2><a href={articlePath(article)}>{article.title}</a></h2>
+        <p class="article-description">{article.subtitle}</p>
+        <p class="meta"><time datetime={article.publishedAt}>{formatDate(article.publishedAt)}</time> · {minutes(article)} мин</p>
+      </div>
+    </article>)}
+  </div>
+  {pageCount > 1 && <nav aria-label="Страницы статей" class="pages">
+    {Array.from({length:pageCount},(_,i)=><a href={listPath(i+1)} aria-current={page===i+1 ? 'page' : undefined}>{i+1}</a>)}
+  </nav>}
+  </div>
+  <div class="selection-actions"><a class="button primary" href="/">Подобрать программы</a><a class="button secondary" href="/calendar/">Календарь приёма</a></div>
+</Layout>
+<script>
+  import { chosenValues, setChoices } from '../data/choices';
+  const tools = document.querySelector<HTMLElement>('#article-tools');
+  if (tools) {
+    const input = tools.querySelector<HTMLInputElement>('#article-query')!;
+    const topic = tools.querySelector<HTMLDetailsElement>('#article-topic')!;
+    const reset = tools.querySelector<HTMLButtonElement>('#article-reset')!;
+    const status = tools.querySelector<HTMLElement>('#article-status')!;
+    const matches = tools.querySelector<HTMLUListElement>('.matches')!;
+    const list = document.querySelector<HTMLElement>('#article-list')!;
+    const normalize = (value:string) => value.toLowerCase().replaceAll('ё','е').replace(/[^а-яa-z0-9]+/g,' ').trim();
+    const entries = Array.from(matches.querySelectorAll('li'),node=>({node,text:normalize(node.innerText || node.textContent || '')}));
+    function update() {
+      const terms = normalize(input.value).split(' ').filter(Boolean);
+      const topics = chosenValues(topic);
+      const active = Boolean(topics.length || terms.length);
+      list.hidden = active;
+      matches.hidden = !active;
+      reset.disabled = !input.value && !topics.length;
+      let count = 0;
+      for (const {node,text} of entries) {
+        node.hidden = Boolean(topics.length && !topics.includes(node.dataset.topic!)) || !terms.every(term=>text.includes(term));
+        if (!node.hidden) count++;
+      }
+      status.textContent = !active ? 'Всего статей — '+count : count ? 'Найдено статей — '+count : 'Совпадений нет. Попробуй другое слово или выбери все темы.';
+    }
+    reset.addEventListener('click',()=>{ input.value=''; setChoices(topic,[]); topic.open=false; update(); input.focus(); });
+    input.addEventListener('input',update);
+    topic.addEventListener('change',update);
+    window.addEventListener('pageshow',update);
+    tools.hidden=false;
+    update();
+  }
+</script>
+<style>
+  .filters { display:grid; grid-template-columns:2fr 1fr auto; align-items:end; gap:.9rem; margin-block:1.4rem .8rem; }
+  .filters label { display:grid; min-width:0; gap:.4rem; font-weight:650; }
+  .filters input, .filters select { min-width:0; width:100%; min-height:46px; border:1px solid #aebed3; background:white; border-radius:.6rem; padding:.65rem; font-weight:400; color:inherit; }
+  .filters button:disabled { color:var(--muted); border-color:var(--line); cursor:default; opacity:.72; }
+  #article-status { color:var(--muted); }
+  .matches { list-style:none; padding:0; margin:1rem 0; display:grid; gap:.8rem; }
+  .matches li { position:relative; padding:1.2rem; }
+  .matches a { display:block; font-size:1.2rem; line-height:1.3; font-weight:700; margin-block:.4rem; text-decoration:none; }
+  .matches li > p:last-child { color: var(--muted); }
+  .matches a::after { position:absolute; inset:0; content:''; }
+  .matches a:hover { text-decoration:underline; }
+  @media (max-width:680px) {
+    .filters { grid-template-columns:1fr auto; gap:.6rem; }
+    .filters label:first-child { grid-column:1 / -1; }
+  }
+  .articles { display:grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,20rem),1fr)); gap:1.15rem; margin-block:1.5rem; }
+  .preview { position:relative; overflow:hidden; overflow-wrap:anywhere; }
+  .preview:hover, .preview:focus-within { border-color:var(--blue); box-shadow:0 6px 20px #1045a714; }
+  .preview { display:flex; flex-direction:column; }
+  .preview div { padding:clamp(1rem,2vw,1.3rem); display:flex; flex-direction:column; flex:1; gap:.65rem; }
+  .preview .eyebrow { align-self: flex-start; color:var(--blue-dark); margin:0; padding: .18rem .55rem; background: var(--blue-soft); border-radius: 6px; }
+  .preview .meta { margin-top:auto; padding-top:.35rem; }
+  .preview h2 { font-size:clamp(1.18rem,2vw,1.32rem); line-height:1.23; }
+  .preview .article-description { color:var(--muted); line-height:1.55; }
+  .preview .article-description, .matches li > p:last-child { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+  .preview h2 a:hover { color: var(--blue-dark); text-decoration: underline; }
+  .preview a { color:var(--ink); text-decoration:none; }
+  .preview a::after { position:absolute; inset:0; content:''; }
+  .preview img { width:100%; aspect-ratio:16/9; height:auto; object-fit:cover; display:block; }
+  .pages { display:flex; flex-wrap:wrap; gap:.4rem; margin-bottom:1.5rem; }
+  .pages a { min-width:44px; padding:.65rem; border-radius:.6rem; text-decoration:none; text-align:center; background:white; }
+  .pages [aria-current] { color:white; background:var(--blue); }
+  @media (max-width:680px) { .articles { gap:.8rem; margin-block:1rem; } .preview .article-description, .matches li > p:last-child { -webkit-line-clamp: 3; } .matches li { padding:1rem; } }
+</style>

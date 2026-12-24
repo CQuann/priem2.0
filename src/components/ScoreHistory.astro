@@ -22,11 +22,11 @@ const axisMax = knownScale ?? Math.max(50, Math.ceil(largestValue / 50) * 50);
 const comparable = scopes.size === 1 && scales.size < 2 && largestValue <= axisMax
   && new Set(available.flatMap(row => row.fact?.includes_id == null ? [] : [row.fact.includes_id])).size < 2
   && new Set(available.flatMap(row => row.fact?.includes_dvi == null ? [] : [row.fact.includes_dvi])).size < 2;
-const showChart = available.length > 1 && comparable;
+const showChart = available.length > 0 && comparable;
 const title = budget ? 'Бюджет' : 'Платное';
 const headingId = 'score-' + item.basis;
 const chartLabel = 'Проходные баллы. ' + available.map(row => row.year + ' год — ' + row.value).join('. ');
-const chartCaption = knownScale !== null && available.every(row => row.scale !== null) ? 'Максимум — ' + knownScale + '.' : '';
+const chartCaption = knownScale !== null && available.every(row => row.scale !== null) ? 'Максимум — ' + knownScale + '.' : 'Максимальный балл известен не за каждый год.';
 ---
 <section class="panel score-panel" aria-labelledby={headingId}>
   <h3 id={headingId}>{title}</h3>
@@ -46,12 +46,13 @@ const chartCaption = knownScale !== null && available.every(row => row.scale !==
         </div>
       </div>
       {chartCaption && <p class="meta score-caption">{chartCaption}</p>}
+      {available.length === 1 && <p class="meta score-caption">Данные есть за один год.</p>}
     </>
   ) : !comparable && available.length > 1 && (
-    <p class="meta score-caption">Условия конкурса менялись.</p>
+    <p class="meta score-caption">Условия конкурса менялись, сравнивать результаты по годам некорректно.</p>
   )}
   <details class="score-table" open={!showChart}>
-    <summary>Баллы и источники</summary>
+    <summary>Баллы по годам и источники</summary>
     <table aria-label={'Баллы по годам · ' + title}>
       <thead><tr><th scope="col">Год</th><th scope="col">Баллы</th><th scope="col">Источник</th></tr></thead>
       <tbody>
@@ -60,7 +61,7 @@ const chartCaption = knownScale !== null && available.every(row => row.scale !==
           <td>
             {row.value === null
               ? missingScore(row.fact)
-              : <><strong>{scoreText(row.value, row.scale)}</strong>{row.scope !== 'program' && row.scope !== 'unknown' && <small class="metric-label">{scopeLabel(row.scope)}</small>}{row.fact?.status === 'derived' && <small class="metric-label">Расчёт по документам вуза</small>}</>}
+              : <><strong>{scoreText(row.value, row.scale)}</strong>{row.scope !== 'program' && row.scope !== 'unknown' && <small class="metric-label">{scopeLabel(row.scope)}</small>}{row.fact?.status === 'derived' && <small class="metric-label">Расчёт по документам вуза</small>}{row.fact?.includes_id === true && <small class="metric-label">С индивидуальными достижениями</small>}{row.fact?.includes_dvi === true && <small class="metric-label">С ДВИ</small>}</>}
             {row.referenceValue !== null && <small class="metric-label">
               {row.reference?.label} · {scoreText(row.referenceValue, scoreScale(row.reference))}
             </small>}
@@ -73,3 +74,20 @@ const chartCaption = knownScale !== null && available.every(row => row.scale !==
     </table>
   </details>
 </section>
+
+<style>
+  .score-panel { min-width: 0; }
+  .score-panel h3 { display: flex; align-items: center; gap: .55rem; }
+  .score-panel h3::before { content: ''; width: .75rem; height: .75rem; background: #326ed1; border-radius: .2rem; flex: none; }
+  .score-panel:has(.score-chart-paid) h3::before { background: #5b778e; }
+  .score-chart { --plot-height: 9.5rem; padding-top: .2rem; }
+  .score-grid { border-radius: 0 0 .25rem .25rem; }
+  .score-caption { font-size: .9rem; }
+  .score-table:not([open]) { margin-top: .7rem; border-top: 1px solid var(--line); }
+  .score-table summary { padding-inline: .15rem; }
+  .score-table :is(th,td) { line-height: 1.35; font-size: .9rem; }
+  .score-table th:first-child { width: 3rem; }
+  .score-table table :is(th,td):last-child { min-width: 5.25rem; }
+  .score-table table :is(th,td) { overflow-wrap: anywhere; }
+  @media(max-width: 480px) { .score-chart { --plot-height: 7rem; } .score-years { font-size: .83rem; } }
+</style>

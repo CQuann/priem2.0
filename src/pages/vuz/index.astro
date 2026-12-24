@@ -1,7 +1,10 @@
 ---
+import ChoiceMenu from '../../components/ChoiceMenu.astro';
 import Layout from '../../layouts/Layout.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import { cities, programs, universities, universityPath, unitCount } from '../../data/catalog';
+
+import { searchTerms, universitySearchAliases } from '../../data/selection';
 
 const cityGroups = cities.map((city, index) => {
   const cityPrograms = programs.filter(program => program.city === city);
@@ -15,16 +18,20 @@ const cityGroups = cities.map((city, index) => {
 <Layout title="Вузы в каталоге — Приём 2.0" description="Вузы с ИТ-программами в каталоге. Найди вуз по городу и проверь условия поступления.">
   <Breadcrumbs current="Вузы" />
   <section class="page-heading"><h1>Вузы в каталоге</h1>
-    <p>Один вариант поступления может объединять несколько программ.</p>
-    <nav class="city-nav" aria-label="Вузы по городам">
-      {cityGroups.map(group => <a class="button secondary" href={'#' + group.id}>{group.city}</a>)}
-    </nav>
+    <div class="university-search" hidden>
+      <label class="catalog-search city-filter">Поиск по вузам и городам
+        <input id="uni-query" type="search" class="ym-disable-keys" placeholder="Например, ИТМО или Пермь" autocomplete="off" />
+      </label>
+      <ChoiceMenu id="uni-cities" label="Города" name="city" search="Найти город" empty="Все города"
+        options={cities.map(city=>({label:city,value:city,aliases:city==='Санкт-Петербург' ? 'Питер СПб' : ''}))} />
+    </div>
+    <p class="meta" role="status" id="uni-status"></p>
   </section>
-  {cityGroups.map(group => <section class="catalog" aria-labelledby={group.id}>
+  {cityGroups.map(group => <section class="catalog" data-city={group.city} aria-labelledby={group.id}>
     <h2 id={group.id}>{group.city}</h2>
-    <div class="result-grid">
+    <div class="institution-grid">
       {group.institutions.map(({ university, items }) => (
-        <article class="panel institution">
+        <article class="panel institution" data-university={searchTerms([group.city,university.full_name,university.short_name,universitySearchAliases(university.slug)].join(" ")).join(" ")}>
           <div class="institution-heading">
             <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M2 9h20L12 3 2 9ZM5 12v6m5-6v6m4-6v6m5-6v6M2 21h20"/>
@@ -42,13 +49,50 @@ const cityGroups = cities.map((city, index) => {
   </section>)}
 </Layout>
 
-<style>
-  .city-nav {
-    display: flex;
-    flex-wrap: wrap;
-    gap: .5rem;
-    margin-top: .8rem;
+<script>
+  import { searchTerms } from '../../data/selection';
+  const query = document.querySelector<HTMLInputElement>('#uni-query')!;
+  const groups = document.querySelectorAll<HTMLElement>('.catalog[aria-labelledby]');
+  const status = document.getElementById('uni-status')!;
+  import { chosenValues, setChoices } from '../../data/choices';
+  const menu = document.getElementById('uni-cities')!;
+  document.querySelector<HTMLElement>('.university-search')!.hidden = false;
+  function restore() {
+    setChoices(menu,new URLSearchParams(location.search).getAll('city'));
+    filterUniversities();
   }
+  function filterUniversities() {
+    const terms = searchTerms(query.value);
+    const cities = chosenValues(menu);
+    let count = 0;
+    for (const group of groups) {
+      let found = false;
+      const allowed = !cities.length || cities.includes(group.dataset.city!);
+      for (const card of group.querySelectorAll<HTMLElement>('[data-university]')) {
+        card.hidden = !allowed || !terms.every(term => term === 'мгу'
+          ? card.dataset.university!.split(/[^\p{L}\p{N}]+/u).includes(term)
+          : card.dataset.university!.includes(term));
+        if (!card.hidden) { found = true; count++; }
+      }
+      group.hidden = !found;
+    }
+    status.textContent = !terms.length && !cities.length ? '' : count ? 'Найдено вузов — ' + count : 'Ничего не найдено. Попробуй другое название или город.';
+  }
+  query.addEventListener('input', filterUniversities);
+  menu.addEventListener('change', () => {
+    const url = new URL(location.href);
+    url.searchParams.delete('city');
+    chosenValues(menu).forEach(city=>url.searchParams.append('city',city));
+    history.replaceState(history.state,'',url);
+    filterUniversities();
+  });
+  window.addEventListener('pageshow', restore);
+  restore();
+</script>
+<style>
+  .university-search { display:grid; gap:1rem; grid-template-columns: minmax(0,2fr) minmax(0,1fr); margin-block:1.25rem 1rem; max-width:50rem; }
+  .university-search input { font-size:1rem; min-height:48px; }
+  @media(max-width:600px) { .university-search { grid-template-columns: minmax(0,1fr); gap:.7rem; } }
   .catalog h2 {
     scroll-margin-top: 1.25rem;
   }

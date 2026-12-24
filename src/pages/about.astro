@@ -1,10 +1,26 @@
 ---
+import { articles } from '../data/publications';
+import { articlePath } from '../data/articles';
+import SubjectPicker from '../components/SubjectPicker.astro';
+import CatalogFilters from '../components/CatalogFilters.astro';
 import Layout from '../layouts/Layout.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
-import { checkedAt, referenceYear, targetYear } from '../data/catalog';
+import { referenceYear, targetYear, programs, universities, cities } from '../data/catalog';
 import { feedbackUrl } from '../data/site';
 
 const questions = [
+  {
+    question: 'Что покажет сравнение по баллам?',
+    answer: 'Выбери три ЕГЭ и укажи их сумму в каталоге. Достижения можно добавить отдельно. Сравнение работает для конкурсов без ДВИ с известным составом балла. Если проходной неизвестен, программу всё равно можно изучить.',
+  },
+  {
+    question: 'Как сохранить и отправить подборку?',
+    answer: 'Нажми на сердечко, чтобы сохранить программу в этом браузере. Чтобы отправить несколько вариантов, добавь их в сравнение и скопируй ссылку. В неё войдут только выбранные программы.',
+  },
+  {
+    question: 'Где посмотреть общежитие, военный учебный центр и кафедру?',
+    answer: 'Открой программу или добавь несколько вариантов в сравнение. Для некоторых программ вуз указывает только факультет. Наличие общежития или военного учебного центра не гарантирует место. Проверь правила и год набора в источниках.',
+  },
   {
     question: 'Откуда берутся данные?',
     answer: 'Мы сверяем сведения с официальными страницами и документами вузов. Источники и год указаны в карточках. У рассчитанных по приказам баллов есть отметка о расчёте.',
@@ -29,16 +45,222 @@ const faq = {
     '@type': 'Question', name: question, acceptedAnswer: { '@type': 'Answer', text: answer },
   })),
 };
+const guide = articles.find(item=>item.slug==='svyaz-vuza-i-professii-kak-vybrat-napravlenie');
 ---
-<Layout title="О данных каталога — Приём 2.0" description="Откуда берутся проходные баллы и условия поступления, что означают места КЦП и как работает подбор по ЕГЭ." structuredData={faq}>
-  <Breadcrumbs current="О данных" />
-  <section class="page-heading">
-    <h1>О данных каталога</h1>
-    <p>«Приём 2.0» — открытый каталог ИТ-программ вузов на edu-traektoria.online. Дата сверки выпуска данных — {checkedAt}.</p>
+<Layout title="О проекте — Приём 2.0" description="Приём 2.0 — навигатор по поступлению на ИТ и инженерные направления. Подбор по ЕГЭ, сравнение программ и правила приёма вузов." structuredData={faq}>
+  <Breadcrumbs current="О проекте" />
+  <section class="intro">
+    <div class="intro-copy">
+      <p class="eyebrow">Приём 2.0 · Навигатор по поступлению</p>
+      <h1>Выбери направление.<br/><em>Найди свой вуз.</em></h1>
+      <p class="intro-lead">ИТ и инженерные программы российских вузов в одном каталоге. Сравни условия поступления и проверь их по официальным документам — от предметов ЕГЭ до стоимости обучения.</p>
+      <a class="button primary hero-button" href="#start-selection">Подобрать направления <span aria-hidden="true">→</span></a>
+    </div>
+    <div class="university-art" aria-hidden="true">
+      <svg viewBox="0 0 540 385" fill="none" xmlns="http://www.w3.org/2000/svg" focusable="false">
+        <defs>
+          <linearGradient id="uni-glass" x1="155" y1="80" x2="397" y2="340" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#b6dcff" stop-opacity=".25"/><stop offset="1" stop-color="#8ec6ff" stop-opacity=".04"/>
+          </linearGradient>
+          <linearGradient id="uni-roof" x1="280" y1="88" x2="280" y2="178" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#a8d7ff" stop-opacity=".23"/><stop offset="1" stop-color="#a8d7ff" stop-opacity=".04"/>
+          </linearGradient>
+          <pattern id="uni-dots" width="13" height="13" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#b9ddff" opacity=".34"/></pattern>
+          <g id="uni-window">
+            <path d="M0 39V13a12 12 0 0 1 24 0v26Z" fill="#163778" stroke="#abd3ff" stroke-width="1.5"/>
+            <path d="M12 2v37M0 15h24M0 27h24" stroke="#90bdf4" stroke-width="1"/>
+            <path d="M-3 41h30" stroke="#d7ecff" stroke-width="1.4"/>
+          </g>
+          <g id="uni-column">
+            <path d="M-4 0h22v5H-4zM-2 5h18l-2 5H0zM1 10h12v94H1zM-1 104h16v6H-1zM-4 110h22v5H-4z" fill="#457bb8" fill-opacity=".29" stroke="#d4eaff" stroke-width="1.4" stroke-linejoin="round"/>
+            <path d="M5 11v92M9 11v92" stroke="#acd5ff" stroke-width=".8" opacity=".75"/>
+          </g>
+        </defs>
+        <circle cx="276" cy="199" r="174" stroke="#9cc8ff" stroke-opacity=".28"/>
+        <circle cx="276" cy="199" r="156" stroke="#a9d8ff" stroke-opacity=".18" stroke-dasharray="2 7"/>
+        <path d="M46 109h56M74 81v56M444 81h23M455.5 69.5v23M493 212h18M502 203v18" stroke="#a6d7ff" stroke-opacity=".68" stroke-linecap="round"/>
+        <path d="M58 156h26v26H58zM439 260h39v39h-39z" fill="url(#uni-dots)"/>
+        <circle cx="404" cy="57" r="3" fill="#c5e7ff"/><circle cx="103" cy="252" r="2" fill="#a0d4ff"/><circle cx="449" cy="144" r="2" fill="#c5e7ff"/>
+        <!-- University façade and recessed wings -->
+        <g stroke="#baddff" stroke-width="1.65" stroke-linejoin="round">
+          <path d="M47 302h438M64 316h407M91 330h350" stroke-opacity=".7" stroke-width="1.4"/>
+          <path d="M85 292h370v10H85zM96 282h348v10H96z" fill="#1e498e" fill-opacity=".56"/>
+          <path d="M104 180h332v102H104z" fill="url(#uni-glass)"/>
+          <path d="M96 176h348v9H96zM112 166h316v10H112z" fill="#264d91"/>
+          <path d="M120 159h300v7H120z" fill="#7faee9" fill-opacity=".27"/>
+          <path d="M104 192h332M104 271h332M104 277h332" stroke="#8ab9f3" stroke-opacity=".7" stroke-width="1"/>
+          <path d="M124 185v97M414 185v97" stroke="#a9d5ff" stroke-opacity=".65"/>
+          <use href="#uni-window" x="135" y="215"/><use href="#uni-window" x="173" y="215"/>
+          <use href="#uni-window" x="343" y="215"/><use href="#uni-window" x="381" y="215"/>
+          <path d="M205 167h130v115H205z" fill="url(#uni-glass)"/>
+          <path d="M197 158h146v12H197zM204 149h132v9H204z" fill="#295ba7"/>
+          <path d="M183 150l87-61 87 61H183z" fill="url(#uni-roof)" stroke-width="2"/>
+          <path d="M200 141l70-48 70 48H200z" stroke="#9fcfff" stroke-width="1.2"/>
+          <path d="M174 151h192v8H174z" fill="#3c70b6"/>
+          <circle cx="270" cy="122" r="11" fill="#1e4d96" stroke="#d7edff"/>
+          <path d="M270 114v8l4 3" stroke="#e1f3ff" stroke-width="1.25" stroke-linecap="round"/>
+          <path d="M270 89V45m0 4h35l-11 9 11 9h-35" stroke="#d5eaff" stroke-width="1.8" fill="#9bd1ff" fill-opacity=".33"/>
+          <!-- Portico -->
+          <path d="M194 274h152v8H194zM190 282h160v10H190zM184 292h172v10H184z" fill="#1e4d96" stroke="#d0e7ff"/>
+          <path d="M212 167h116v107H212z" fill="#153c7d" fill-opacity=".44"/>
+          <path d="M250 274v-43a20 20 0 0 1 40 0v43z" fill="#152e68" stroke-width="1.8"/>
+          <path d="M254 274v-43a16 16 0 0 1 32 0v43M270 216v58M250 236h40" stroke="#90c4fc" stroke-width="1.15"/>
+          <use href="#uni-column" x="210" y="159"/><use href="#uni-column" x="231" y="159"/>
+          <use href="#uni-column" x="295" y="159"/><use href="#uni-column" x="316" y="159"/>
+        </g>
+        <!-- Slender landscaped trees and the front path -->
+        <g fill="#9ed7ff" fill-opacity=".09" stroke="#a7d7ff" stroke-width="1.4" stroke-linecap="round">
+          <path d="M66 281v-65M66 252c-18 0-22-20-8-28-6-12 8-24 8-24s14 12 8 24c14 8 10 28-8 28z"/>
+          <path d="M474 281v-65M474 252c-18 0-22-20-8-28-6-12 8-24 8-24s14 12 8 24c14 8 10 28-8 28z"/>
+          <path d="M270 302v45M249 302l-30 45M291 302l30 45" stroke-opacity=".55"/>
+        </g>
+        <path d="M31 347h478" stroke="#9bc5ff" stroke-opacity=".3"/>
+      </svg>
+    </div>
   </section>
-  {questions.map(({ question, answer }) => <section class="program-section study-section"><h2>{question}</h2><p>{answer}</p></section>)}
-  <section class="program-section study-section">
-    <h2>Нашли ошибку?</h2>
-    <p><a href={feedbackUrl}>Напишите команде каталога</a> и приложите ссылку на карточку. Если есть документ с уточнёнными данными, добавьте его ссылку.</p>
+  <dl class="about-catalog-counts" aria-label="Охват каталога">
+    <div><dt>Программы</dt><dd>{programs.length}</dd></div>
+    <div><dt>Вузы</dt><dd>{universities.length}</dd></div>
+    <div><dt>Города</dt><dd>{cities.length}</dd></div>
+  </dl>
+  <section class="program-section team" aria-labelledby="team-title">
+    <div class="team-heading">
+      <p class="eyebrow">Команда проекта</p>
+      <h2 id="team-title">Geekz помогает найти свой путь в ИТ</h2>
+      <p class="team-lead">Образовательный центр Geekz («Гикз») помогает школьникам познакомиться с ИТ‑профессиями, выбрать учебное направление и подготовиться к ЕГЭ.</p>
+    </div>
+    <div class="team-body">
+      <article class="team-story panel">
+        <h3>От интереса к технологиям до поступления</h3>
+        <p>При участии Geekz создан «Приём 2.0». Проект помогает превратить интерес к программированию, данным или другим технологиям в список подходящих университетских программ.</p>
+        <p>В каталоге можно сверить требования вузов и сравнить варианты. В <a href="/articles/">статьях Geekz</a> разбираем выбор профессии, подготовку к экзаменам и этапы зачисления.</p>
+        <a class="team-site" href="https://geekz.ru/" target="_blank" rel="noopener noreferrer">Сайт образовательного центра Geekz <span aria-hidden="true">↗</span></a>
+      </article>
+      <article class="team-sources panel">
+        <h3>Какая профессия стоит за названием программы?</h3>
+        <p>Две программы с похожими названиями могут вести в разные профессии. Команда Geekz предлагает начать с того, чем ты хочешь заниматься.</p>
+        <p>Например, если хочется создавать игры, посмотри, где изучают компьютерную графику, а где — программирование движков. В карточках ищи дисциплины и примеры профессий выпускников.</p>
+      </article>
+      <aside class="team-legal">
+        <div><h3>Документы Geekz</h3><p>Образовательная организация ООО «Гикз»</p></div>
+        <a href="https://drive.google.com/file/d/1FzSrzKvMvox5zJqoe2UtUaFFL28RMEcH/view" target="_blank" rel="noopener noreferrer">Выписка о лицензии № 041269 <span aria-hidden="true">↗</span></a>
+      </aside>
+    </div>
   </section>
+  <section class="program-section" aria-labelledby="about-steps-title">
+    <h2 id="about-steps-title">Как пользоваться сервисом</h2>
+    <div class="about-steps">
+      <article><span aria-hidden="true" class="step-index">01</span><h3>Подбери</h3><p>Выбери города и ЕГЭ. Посмотри, какие экзамены нужны.</p></article>
+      <article><span aria-hidden="true" class="step-index">02</span><h3>Сравни</h3><p>Сохрани интересные варианты и выдели различия между ними.</p></article>
+      <article><span aria-hidden="true" class="step-index">03</span><h3>Поступай</h3><p>Сверь условия вуза и следи за <a href="/calendar/">календарём приёма</a>.</p></article>
+    </div>
+  </section>
+  <section class="program-section" id="start-selection">
+    <h2>Какие ЕГЭ ты сдаёшь?</h2>
+    <p class="meta">Выбор сохранится в каталоге. С тремя ЕГЭ можно сравнить свои баллы с проходными.</p>
+    <form action="/#catalog" method="get" class="selection panel about-picker">
+      <SubjectPicker legend="Предметы ЕГЭ" />
+      <input type="hidden" name="exam" value="rus" />
+      <div class="filter-grid"><CatalogFilters /></div>
+      <label class="dvi-toggle"><input type="checkbox" value="1" name="dvi" /> Включить программы с дополнительным экзаменом (ДВИ)</label>
+      <div class="selection-actions"><button type="submit" class="button primary">Показать программы</button><button type="reset" class="text-button">Сбросить</button></div>
+    </form>
+  </section>
+  <section class="program-section faq"><h2>Частые вопросы</h2>
+    {questions.map(({ question, answer }) => <details><summary>{question}</summary><p>{answer}</p></details>)}
+  </section>
+  <div class="after-faq">
+    {guide && <a class="guide-link" href={articlePath(guide)}>
+      <span>Статья Geekz</span>
+      <strong>Как выбрать направление по будущей профессии</strong>
+    </a>}
+    <div class="correction">
+      <h3>Нашёл ошибку?</h3>
+      <p>Пришли ссылку на программу и расскажи, что нужно исправить.</p>
+      <a class="button secondary" href={feedbackUrl}>Написать нам</a>
+    </div>
+  </div>
 </Layout>
+<style>
+  .intro {
+    position: relative; display: grid; align-items: center;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: clamp(1.25rem, 3.5vw, 3rem); overflow: hidden;
+    margin-block: 1.3rem; padding: clamp(1.2rem,4vw,3rem);
+    color: #f7fbff; border-radius: 22px;
+    background: radial-gradient(ellipse at 98% 5%, #246be0 0, transparent 53%), linear-gradient(132deg,#10295b,#123d9a 72%,#174bba);
+    box-shadow: 0 16px 36px rgb(23 64 148 / 10%);
+  }
+  .intro-copy { min-width: 0; }
+  .intro .intro-copy .eyebrow { color: #b7d6ff; font-weight: 650; }
+  .intro h1 { margin-block: .75rem 1.05rem; color: white; font-size: clamp(2.2rem,4.15vw,3.55rem); font-weight: 780; max-width: 20ch; line-height: 1.08; letter-spacing: -.055em; }
+  .intro h1 em { font-style: normal; color: #b4d7ff; }
+  .intro-lead { max-width: 47ch; color: #e2efff; font-size: clamp(1rem, 1.5vw, 1.12rem); line-height: 1.6; }
+  .hero-button { display:inline-flex; gap:1.75rem; align-items:center; justify-content:space-between; margin-top:1.5rem; min-height:50px; background:white; color:#10367e; padding:.78rem 1.2rem; }
+  .hero-button:hover { background:#e4efff; }
+  .hero-button span { font-size:1.2rem; }
+  .university-art { min-width:0; align-self:center; position:relative; }
+  .university-art svg { width:100%; height:auto; display:block; overflow:visible; filter: drop-shadow(0 15px 20px rgb(6 28 79 / 16%)); }
+  .about-catalog-counts { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin:0; padding: 1rem .5rem; background:white; border: 1px solid var(--line); border-radius:16px; }
+  .about-catalog-counts div { min-width: 0; text-align:center; display:flex; flex-direction:column-reverse; gap: .15rem; }
+  .about-catalog-counts div + div { border-left:1px solid var(--line); }
+  .about-catalog-counts dt { color:var(--muted); font-weight:550; }
+  .about-catalog-counts dd { color:var(--blue-dark); font-size:clamp(1.55rem,3vw,2.2rem); margin:0; line-height:1.1; font-weight:750; font-variant-numeric:tabular-nums; }
+  .team { padding: clamp(1rem,3vw,2.5rem); background:#e9f2ff; border:1px solid #d5e5fb; border-radius:20px; }
+  .team-heading { max-width: 70ch; }
+  .team-heading .eyebrow { color:var(--blue-dark); }
+  .team-heading h2 { font-size:clamp(1.7rem,3.3vw,2.55rem); }
+  .team-lead { margin-top:.75rem; color:var(--ink); font-size:clamp(1rem,1.4vw,1.1rem); line-height:1.65; }
+  .team-body { display:grid; grid-template-columns: minmax(0,1.35fr) minmax(0,1fr); gap:.8rem; margin-top:1.2rem; align-items:stretch; }
+  .team-body article { min-width:0; padding:clamp(1rem,2vw,1.5rem); }
+  .team h3 { font-size: clamp(1.08rem,1.6vw,1.32rem); line-height:1.25; }
+  .team-body article p { margin-top:.7rem; color:var(--muted); line-height:1.58; }
+  .team-site, .team-legal a { text-decoration:none; }
+  .team-site:hover, .team-legal a:hover { text-decoration:underline; }
+  .team-site { display:inline-flex; gap:.45rem; align-items:center; min-height:44px; margin-top:.8rem; color:var(--blue-dark); font-weight:700; }
+  .team-legal { grid-column:1/-1; display:flex; flex-wrap:wrap; gap:.75rem 1.5rem; justify-content:space-between; align-items:center; padding:.9rem 0 0; }
+  .team-legal h3 { font-size:1rem; }
+  .team-legal p { color:var(--muted); font-size:.9rem; margin-top:.25rem; }
+  .team-legal a { min-height:44px; display:inline-flex; gap:.3rem; align-items:center; font-weight:650; }
+  .about-steps { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.8rem; margin-top:1rem; }
+  .about-steps article { padding:clamp(1rem,2vw,1.45rem); background:white; border:1px solid var(--line); border-radius:16px; }
+  .step-index { display:inline-block; color:var(--blue-dark); font-weight:750; font-variant-numeric:tabular-nums; background:var(--blue-soft); padding:.2rem .55rem; border-radius:6px; margin-bottom:.65rem; }
+  .about-steps h3 { font-size:1.25rem; }
+  .about-steps p, .faq p, #start-selection p { margin-top: .6rem; color: var(--muted); }
+  .faq details { margin-top: .5rem; border: 1px solid var(--line); background: white; border-radius: 12px; padding: .5rem 1rem; }
+  .faq details[open] { border-color: #b7cdef; }
+  .faq details summary { min-height:40px; color:var(--ink); }
+  .faq details summary:hover { color:var(--blue-dark); }
+  .faq details summary::marker { color:#6783a5; }
+  .after-faq { display:grid; grid-template-columns:1.2fr 1fr; gap:1.4rem; margin-top:2rem; }
+  .guide-link { display:flex; flex-direction:column; gap:.5rem; border-radius:16px; padding:1.4rem; background:#e6effc; color:var(--ink); text-decoration:none; }
+  .guide-link span { font-size:.9rem; color:var(--blue-dark); font-weight:650; }
+  .guide-link strong { font-size:clamp(1.15rem,2vw,1.42rem); line-height:1.35; max-width:32ch; }
+  .guide-link::after { content:'→'; color:var(--blue-dark); font-size:1.5rem; margin-top:auto; }
+  .guide-link:hover { background:#dae9ff; }
+  .correction { align-self:center; padding:.65rem; }
+  .correction p { color:var(--muted); margin:.5rem 0 .85rem; }
+  @media(max-width:680px) { .after-faq { grid-template-columns:1fr; gap:1rem; } }
+  .faq details p { padding-bottom: .65rem; }
+  .faq p { max-width: 76ch; }
+  summary { font-weight: 650; padding-block: .35rem; }
+  .about-picker { display: grid; gap: 1rem; margin-top: 1rem; }
+  .about-picker .selection-actions { justify-content: flex-start; }
+  @media(max-width: 760px) {
+    .intro, .team-body, .about-steps { grid-template-columns: minmax(0,1fr); }
+    .intro { padding:1.15rem; border-radius:18px; }
+    .intro h1 { font-size: clamp(2rem,7.6vw,2.7rem); max-width: none; }
+    .intro { gap:.7rem; }
+    .hero-button { margin-top:1.15rem; width:100%; min-height:48px; }
+    .university-art { width:min(100%,360px); margin:auto; }
+    .university-art svg { max-height:235px; }
+    .about-catalog-counts { padding:.8rem .25rem; }
+    .about-catalog-counts dt { font-size:.84rem; }
+    .team { padding:.95rem; border-radius:16px; }
+    .team-legal a { line-height:1.4; }
+    .about-steps article { padding:.9rem 1rem; }
+    .about-steps p { margin-top: .4rem; }
+    .about-picker .selection-actions .primary { flex: 1 1 100%; }
+    .about-picker .selection-actions .text-button { min-height: 44px; margin-inline: auto; }
+  }
+</style>

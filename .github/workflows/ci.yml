@@ -23,16 +23,38 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
+      - run: node tests/validate-catalog.mjs
+      - run: node --experimental-strip-types --test tests/*.test.mjs
       - run: npm run build
       - name: Check SprintHost files
         run: |
           set -e
           test -s dist/index.html
           test -s dist/privacy/index.html
+          test -s dist/about/index.html
+          test -s dist/compare/index.html
+          test -s dist/favorites/index.html
+          test -s dist/calendar/index.html
+          test -s dist/compare.json
+          node tests/check-built.mjs
           test -s dist/404.html
           test -s dist/robots.txt
           test -s dist/sitemap.xml
           test -s dist/.htaccess
+      - name: Browser smoke tests (PR only)
+        if: github.event_name == 'pull_request'
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright-core@1.56.1
+          export CHROME_BIN="$(command -v google-chrome || command -v chromium || true)"
+          if [[ -z "$CHROME_BIN" ]]; then npx playwright-core install chromium; fi
+          node tests/browser-smoke.mjs
+      - name: Upload browser screenshots
+        if: github.event_name == 'pull_request' && always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: mvp-browser-smoke
+          path: test-results/
+          if-no-files-found: ignore
       - name: Upload SprintHost ZIP
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: actions/upload-artifact@v7
@@ -128,7 +150,12 @@ jobs:
             "$deploy_script" < "${archives[0]}"
 
           verify_dir=$(mktemp -d "$RUNNER_TEMP/priem2-http.XXXXXXXX")
-          for file in index.html privacy/index.html sitemap.xml; do
+          # Check both listing pages and real nested routes from this archive.
+          unzip -Z1 "${archives[0]}" > "$verify_dir/files"
+          program=$(awk -F/ '$1=="vuz" && NF==4 && $4=="index.html" {print; exit}' "$verify_dir/files")
+          article=$(awk -F/ '$1=="articles" && NF==3 && $3=="index.html" {print; exit}' "$verify_dir/files")
+          test -n "$program" && test -n "$article" || exit 1
+          for file in index.html privacy/index.html sitemap.xml about/index.html vuz/index.html articles/index.html calendar/index.html compare/index.html favorites/index.html "$program" "$article"; do
             echo "Checking public $file"
             route=${file%index.html}
             curl --fail --silent --show-error --retry 2 --connect-timeout 8 --max-time 20 \
@@ -138,4 +165,4 @@ jobs:
           status=$(curl --silent --show-error --connect-timeout 8 --max-time 20 \
             -o /dev/null -w '%{http_code}' "https://edu-traektoria.online/priem2-missing-$GITHUB_SHA/")
           test "$status" = 404
-          echo 'Public homepage, privacy page and sitemap match the build. Missing route returns 404.'
+          echo 'Public pages and sitemap match the build. Missing route returns 404.'

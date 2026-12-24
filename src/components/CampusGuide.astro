@@ -1,12 +1,12 @@
 ---
-import { housingSummary } from '../data/housing';
 import Sources from './Sources.astro';
-import { confirmed, publicUrl, referenceYear, sourceLinks, targetYear, type Campus } from '../data/catalog';
+import { campusInfo, enrichmentSources } from '../data/enrichment';
+import { confirmed, publicUrl, sourceLinks, targetYear, type Campus } from '../data/catalog';
 import { calendarPath } from '../data/admissions-calendar';
 
 const { campus, city }: { campus?: Campus; city?: string } = Astro.props;
 const achievements = campus?.individual_achievements;
-const years = [targetYear, referenceYear];
+const years = [targetYear];
 const year = years.find(candidate =>
   (achievements?.max_total?.year === candidate && confirmed(achievements?.max_total) !== null)
   || (achievements?.examples?.year === candidate && confirmed(achievements?.examples)?.length));
@@ -17,10 +17,9 @@ const achievementSources = year ? sourceLinks([
   examples.length ? achievements?.examples : undefined,
   achievements?.document?.year === year ? achievements.document : undefined,
 ]) : [];
-const dormitory = confirmed(campus?.dormitory);
-const highlights = campus && dormitory ? housingSummary[campus.id] : null;
-const more = dormitory && (!highlights || dormitory.length > 190) && campus?.id !== 'campus-miet-moscow';
-const dormitorySources = dormitory ? sourceLinks([campus?.dormitory]) : [];
+const { extra, training, trainingLabel, housing, dormitory, housingYear, highlights } = campusInfo(campus);
+const more = dormitory && highlights && dormitory.length > 190 && campus?.id !== 'campus-miet-moscow';
+const dormitorySources = housing ? enrichmentSources(extra?.dormitory) : dormitory ? sourceLinks([campus?.dormitory]) : [];
 const admissionsUrl = publicUrl(confirmed(campus?.admissions_contacts)?.url);
 ---
 <div class="detail-grid campus-guide">
@@ -35,30 +34,57 @@ const admissionsUrl = publicUrl(confirmed(campus?.admissions_contacts)?.url);
         </details>}
         <Sources links={achievementSources} />
       </>
-    ) : <p class="meta">Баллы уточняй в вузе.</p>}
+    ) : <p class="meta">Правила на {targetYear} год пока не подтверждены. Уточни условия в вузе.</p>}
   </article>
   <article class="panel campus-fact">
     <h3>Общежитие{city ? ' · ' + city : ''}</h3>
+    {housingYear && dormitory && <p class="meta">Заселение · {housingYear} год</p>}
     {highlights ? <ul class="housing">{highlights.map(text => <li>{text}</li>)}</ul>
-      : !dormitory && <p>Наличие мест уточни в приёмной комиссии.</p>}
+      : dormitory ? <p>{dormitory}</p> : <p class="meta">Уточни наличие общежития в приёмной комиссии.</p>}
     {more && <details>
       <summary>Подробности заселения</summary>
       <p>{dormitory}</p>
     </details>}
     <Sources links={dormitorySources} />
   </article>
+  <article class="panel campus-fact"><h3>Военный учебный центр{city ? ' · ' + city : ''}</h3>
+    {training ? <>
+      <p>{trainingLabel}</p>
+      <details>
+        <summary>О военной подготовке</summary>
+        <p>{training.summary}</p>
+      </details>
+      <Sources links={enrichmentSources(extra?.military_training)} />
+    </> : <p class="meta">Информация о ВУЦ пока не подтверждена.</p>}
+  </article>
 </div>
-<p class="campus-links"><a href={campus ? calendarPath(campus.id) : '/calendar/'}>Календарь приёма</a>{admissionsUrl && <> · <a href={admissionsUrl} data-analytics-goal="university_outbound">Сайт приёмной комиссии</a></>}</p>
+<p class="campus-links">
+  <a class="button secondary" target="_blank" rel="noopener" href={campus ? calendarPath(campus.id) : '/calendar/'}>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M8 15h2m4 0h2"/></svg>
+    Календарь приёма
+  </a>
+  {admissionsUrl && <a class="campus-site" href={admissionsUrl} target="_blank" rel="noopener noreferrer" data-analytics-goal="university_outbound">Сайт приёмной комиссии ↗</a>}
+</p>
 
 <style>
-  .campus-guide { margin-top: .75rem; }
+  .campus-guide { margin-top: .75rem; align-items: stretch; gap: 12px; }
   .campus-fact { padding: clamp(.85rem, 3vw, 1.25rem); min-width: 0; overflow-wrap: anywhere; }
-  .campus-fact h3 { font-size: 1.1rem; }
-  .campus-fact p, .campus-fact details { margin-top: .45rem; }
-  .campus-fact summary { min-height: 34px; align-content: center; }
+  @media (min-width: 960px) { .campus-guide { grid-template-columns: repeat(3,minmax(0,1fr)); } }
+  @media (max-width: 959px) { .campus-fact:last-child { grid-column: 1 / -1; } }
+  .campus-fact h3 { font-size: 1.08rem; margin-bottom: .75rem; padding-bottom: .65rem; border-bottom: 1px solid var(--line); }
+  .campus-fact h3::before { content: ""; display: block; height: .22rem; width: 2rem; background: #9cbff6; border-radius: 8px; margin-bottom: .5rem; }
+  .campus-fact p, .campus-fact details { margin-top: .45rem; line-height: 1.5; }
+  .campus-fact summary { min-height: 44px; align-content: center; }
   .housing { margin: .6rem 0; padding-left: 1.15rem; }
   .housing li + li { margin-top: .45rem; }
   .housing li::marker { color: var(--blue); }
   .campus-fact details p { padding: .8rem; border-radius: .65rem; background: #f5f8fc; }
-  .campus-links { margin-block: .6rem 1rem; }
+  .campus-links { margin-block:1rem; display:flex; flex-wrap:wrap; align-items:center; gap:.3rem 1.3rem; }
+  .campus-links a { display:inline-flex; gap:.5rem; align-items:center; min-height:44px; }
+  .campus-site { text-decoration:none; font-weight:600; color:var(--ink); }
+  .campus-site:hover { color:var(--blue-dark); }
+  @media(max-width:520px) {
+    .campus-links { display:grid; }
+    .campus-site { justify-content:center; text-align:center; }
+  }
 </style>

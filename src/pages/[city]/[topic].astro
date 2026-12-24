@@ -19,8 +19,9 @@ const related = page.related_routes.flatMap(route => {
 });
 const filters = new URLSearchParams({ city: page.filter.city });
 for (const subject of page.filter.subjects ?? []) filters.append('exam', subject);
+if (page.filter.topic) filters.set('tag', page.filter.topic);
 if (page.filter.code) filters.set('q', page.filter.code);
-const customSelectionUrl = '/?' + filters + '#selection';
+const customSelectionUrl = '/?' + filters;
 const contestCount = unitCount(page.programs);
 ---
 <Layout title={page.title} description={page.description}>
