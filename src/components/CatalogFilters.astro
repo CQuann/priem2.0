@@ -12,5 +12,5 @@ const schools = [...new Map(programs.map(({university:u}) => [u.slug, {
 <ChoiceMenu id="selection-school" name="school" label="Вузы" search="Название или сокращение" empty="Все вузы" options={schools} />
 <ChoiceMenu id="selection-basis" name="basis" label="Обучение" empty="Любое"
   options={[{value:'budget',label:'Бюджет'},{value:'paid',label:'Платное'}]} />
-<ChoiceMenu id="selection-tag" name="tag" label="Тематики" search="Найти тему" empty="Все темы"
+<ChoiceMenu id="selection-tag" name="tag" label="Теги" search="Найти тег" empty="Все теги"
   options={topics.map(topic => ({value:topic.id,label:topic.name}))} />

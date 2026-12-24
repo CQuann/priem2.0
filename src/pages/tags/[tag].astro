@@ -1,16 +1,327 @@
 ---
+import ChoiceMenu from '../../components/ChoiceMenu.astro';
 import Layout from '../../layouts/Layout.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import ProgramList from '../../components/ProgramList.astro';
+import { number, referenceYear, type Program } from '../../data/catalog';
+import { siteUrl } from '../../data/site';
+import { topicCopy } from '../../data/topic-copy';
 import { topics } from '../../data/topics';
-import { referenceYear, unitCount } from '../../data/catalog';
+
 export function getStaticPaths() {
   return topics.filter(topic => topic.indexable).map(topic => ({ params: { tag: topic.id }, props: { topic } }));
 }
-const { topic } = Astro.props;
+
+const { topic }: { topic: typeof topics[number] } = Astro.props;
+const editorial = topicCopy[topic.id];
+const heading = editorial?.heading ?? topic.name;
+const summary = editorial?.summary;
+const title = heading + ' в вузах · Приём 2.0';
+const description = (summary ? summary + ' Программы вузов' : 'Программы вузов по теме «' + topic.name + '»')
+  + ' и условия приёма ' + referenceYear + ' года.';
+const selectionUrl = '/?tag=' + encodeURIComponent(topic.id);
+
+const programsByCity = new Map<string, Program[]>();
+for (const program of topic.items) {
+  const items = programsByCity.get(program.city) ?? [];
+  items.push(program);
+  programsByCity.set(program.city, items);
+}
+const cityGroups = [...programsByCity].sort(([first], [second]) => first.localeCompare(second, 'ru'));
+const universityCount = new Set(topic.items.map(program => program.university.id)).size;
+const programIds = new Set(topic.items.map(program => program.id));
+const relatedCandidates = topics.filter(other => other.indexable && other.id !== topic.id);
+const overlappingTopics = relatedCandidates
+  .map(other => {
+    const shared = other.items.filter(program => programIds.has(program.id)).length;
+    return { other, score: shared / Math.sqrt(other.items.length * programIds.size) };
+  })
+  .filter(({ score }) => score > 0)
+  .sort((first, second) => second.score - first.score || first.other.name.localeCompare(second.other.name, 'ru'))
+  .map(({ other }) => other);
+const editorialTopics = (editorial?.related ?? []).flatMap(id => relatedCandidates.filter(other => other.id === id));
+const relatedTopics = [...new Set([...overlappingTopics, ...editorialTopics])].slice(0, 4);
+
+const canonical = siteUrl ? new URL(Astro.url.pathname, siteUrl) : null;
+const structuredData = canonical ? {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  '@id': canonical.href,
+  url: canonical.href,
+  name: heading,
+  description,
+  inLanguage: 'ru',
+  mainEntity: {
+    '@type': 'ItemList',
+    numberOfItems: topic.items.length,
+    itemListElement: cityGroups.flatMap(([, items]) => items).map((program, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      url: new URL(program.route, canonical).href,
+    })),
+  },
+} : null;
 ---
-<Layout title={topic.name + ' — направления и вузы · Приём 2.0'} description={'Программы вузов по теме «' + topic.name + '»: экзамены, места, стоимость и исторические проходные баллы.'}>
-  <Breadcrumbs items={[{label:'Подбор',href:'/'}]} current={topic.name} />
-  <section class="page-heading"><h1>{topic.name}: направления в вузах</h1><p>{unitCount(topic.items)} вариантов выбора · условия {referenceYear} года. Подборка по тематике обучения, а не официальное название специальности.</p><a class="button primary" href={'/?tag=' + encodeURIComponent(topic.id)}>Подобрать по моим ЕГЭ</a></section>
-  <ProgramList items={topic.items} />
+<Layout {title} {description} {structuredData}>
+  <Breadcrumbs current={topic.name} />
+  <section class="topic-hero panel" aria-labelledby="topic-title">
+    <div class="topic-intro">
+      <p class="topic-year">Условия приёма {referenceYear} года</p>
+      <h1 id="topic-title">{heading}</h1>
+      {summary && <p class="topic-summary">{summary}</p>}
+      <div class="topic-actions">
+        <a class="button primary" href={selectionUrl} data-topic-picker>Подобрать по моим ЕГЭ</a>
+        <a class="button secondary" href="#tag-programs">К программам <span aria-hidden="true">↓</span></a>
+      </div>
+    </div>
+    <dl class="topic-stats">
+      <div><dt>Программы</dt><dd>{number.format(topic.items.length)}</dd></div>
+      <div><dt>Вузы</dt><dd>{number.format(universityCount)}</dd></div>
+      <div><dt>Города</dt><dd>{number.format(cityGroups.length)}</dd></div>
+    </dl>
+  </section>
+
+  {relatedTopics.length > 0 && (
+    <nav class="topic-related" aria-labelledby="related-topics-title">
+      <h2 id="related-topics-title">Похожие теги</h2>
+      <ul role="list">
+        {relatedTopics.map(other => <li><a href={other.route}>{other.name}<span aria-hidden="true">→</span></a></li>)}
+      </ul>
+    </nav>
+  )}
+
+  <section id="tag-programs" class="catalog topic-catalog" aria-labelledby="topic-programs-title">
+    <div class="topic-catalog-heading">
+      <h2 id="topic-programs-title">Программы в подборке</h2>
+      {cityGroups.length > 1 && (
+        <div class="topic-city-picker" hidden>
+          <ChoiceMenu id="topic-city" label="Города" name="city" search="Найти город" empty="Все города"
+            options={cityGroups.map(([city]) => ({value:city, label:city}))} />
+        </div>
+      )}
+    </div>
+    <p class="topic-filter-status" data-topic-filter-status aria-live="polite" aria-atomic="true"></p>
+    {cityGroups.map(([city, items]) => (
+      <div class="topic-city-group" data-topic-city={city} data-count={items.length}>
+        <div class="topic-city-heading">
+          <h3>{city}</h3>
+          <span aria-hidden="true">{number.format(items.length)}</span>
+        </div>
+        <ProgramList {items} />
+      </div>
+    ))}
+  </section>
 </Layout>
+
+<script>
+  import { chosenValues } from '../../data/choices';
+  const city = document.querySelector<HTMLDetailsElement>('#topic-city');
+  const picker = document.querySelector<HTMLAnchorElement>('[data-topic-picker]')!;
+  const status = document.querySelector<HTMLElement>('[data-topic-filter-status]');
+  const groups = document.querySelectorAll<HTMLElement>('[data-topic-city]');
+
+  if (city && status) {
+    const number = new Intl.NumberFormat('ru-RU');
+    const total = [...groups].reduce((count, group) => count + Number(group.dataset.count), 0);
+
+    const updateCity = () => {
+      const selected = chosenValues(city);
+      const target = new URL(picker.href);
+      target.searchParams.delete('city');
+      selected.forEach(value => target.searchParams.append('city', value));
+      picker.href = target.pathname + target.search;
+      let shown = 0;
+      for (const group of groups) {
+        group.hidden = selected.length > 0 && !selected.includes(group.dataset.topicCity!);
+        if (!group.hidden) shown += Number(group.dataset.count);
+      }
+      status.textContent = selected.length ? `Показано ${number.format(shown)} из ${number.format(total)}` : '';
+    };
+
+    city.parentElement!.hidden = false;
+    city.addEventListener('change', updateCity);
+    updateCity();
+    window.addEventListener('pageshow', updateCity);
+  }
+</script>
+
+<style>
+  .topic-hero {
+    align-items: center;
+    background: linear-gradient(125deg, var(--white) 40%, #e9f2ff);
+    display: grid;
+    gap: clamp(20px, 4vw, 52px);
+    grid-template-columns: minmax(0, 1fr) minmax(18rem, .55fr);
+    margin-top: 16px;
+    padding: clamp(18px, 3vw, 36px);
+  }
+
+  .topic-year {
+    color: var(--blue-dark);
+    font-weight: 680;
+    margin-bottom: .6rem;
+  }
+
+  .topic-intro h1 {
+    font-size: clamp(1.65rem, 2.8vw + .6rem, 2.8rem);
+    text-wrap: balance;
+  }
+
+  .topic-summary {
+    color: var(--muted);
+    font-size: 1.05rem;
+    margin-top: .75rem;
+    max-width: 57ch;
+  }
+
+  .topic-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 20px;
+  }
+
+  .topic-actions a {
+    gap: .45rem;
+  }
+
+  .topic-stats {
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin: 0;
+    padding-block: 1rem;
+  }
+
+  .topic-stats div {
+    justify-content: flex-end;
+    display: flex;
+    flex-direction: column-reverse;
+    padding-inline: .35rem;
+    text-align: center;
+  }
+
+  .topic-stats div + div {
+    border-inline-start: 1px solid var(--line);
+  }
+
+  .topic-stats dt {
+    color: var(--muted);
+    font-size: .88rem;
+  }
+
+  .topic-stats dd {
+    font-size: clamp(1.5rem, 2.5vw + .4rem, 2.25rem);
+    font-weight: 750;
+    letter-spacing: -.04em;
+    line-height: 1.2;
+    margin: 0 0 .25rem;
+  }
+
+  .topic-related {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: .6rem 1rem;
+    margin-top: 16px;
+  }
+
+  .topic-related h2 {
+    font-size: 1rem;
+  }
+
+  .topic-related ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .topic-related a {
+    align-items: center;
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    color: var(--ink);
+    display: flex;
+    font-size: .93rem;
+    gap: .5rem;
+    min-height: 42px;
+    padding: .38rem .7rem;
+    text-decoration: none;
+  }
+
+  .topic-related a:hover {
+    background: var(--blue-soft);
+    border-color: #9eb9de;
+    color: var(--blue-dark);
+  }
+
+  .topic-catalog-heading {
+    display: flex;
+    align-items: end;
+    flex-wrap: wrap;
+    gap: .7rem 1rem;
+    justify-content: space-between;
+    margin-bottom: .75rem;
+  }
+
+  .topic-city-picker {
+    width: min(100%, 16rem);
+  }
+
+  .topic-filter-status {
+    color: var(--muted);
+    font-size: .9375rem;
+  }
+
+  .topic-filter-status:not(:empty) {
+    margin-bottom: .75rem;
+  }
+
+  .topic-city-group + .topic-city-group {
+    margin-top: 1.5rem;
+  }
+
+  .topic-city-heading {
+    align-items: center;
+    border-block-start: 1px solid var(--line);
+    display: flex;
+    gap: .55rem;
+    padding-top: .8rem;
+  }
+
+  .topic-city-heading span {
+    color: var(--muted);
+    font-size: .9rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (max-width: 820px) {
+    .topic-hero {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .topic-stats {
+      max-width: 29rem;
+    }
+  }
+
+  @media (max-width: 580px) {
+    .topic-stats { grid-template-columns: 1.35fr 1fr 1fr; padding-block: .8rem; }
+    .topic-stats dt { font-size: .82rem; }
+    .topic-actions .secondary { flex: 1 1 100%; }
+
+    .topic-actions .primary {
+      flex: 1 1 100%;
+    }
+
+    .topic-city-picker {
+      width: 100%;
+    }
+  }
+</style>

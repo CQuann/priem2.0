@@ -49,7 +49,7 @@ const { items = programs, filterable = false, selectedSubjects }: { items?: Prog
           <h3 class="result-title">
             <a href={program.route} target="_blank" rel="noopener"><span class="result-title-wrap" data-full-name={program.name}><span class="result-title-text">{program.name}</span></span></a>
           </h3>
-          <ul class="result-topic-text" aria-label="Тематики">
+          <ul class="result-topic-text" aria-label="Теги">
             {topics.map((topic, index) => <li data-topic={filterable ? topic.id : undefined} hidden={index >= 2}>{topic.name}</li>)}
           </ul>
         </div>

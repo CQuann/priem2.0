@@ -19,6 +19,7 @@ titles = {}
 article_urls = set()
 list_urls = set()
 article_descriptions = set()
+tag_descriptions = set()
 class Page(HTMLParser):
     def __init__(self):
         super().__init__()
@@ -29,6 +30,7 @@ class Page(HTMLParser):
         self.capture = ''
         self.title = ''
         self.schemas = []
+        self.program_urls = []
         self.reader = False
         self.listing = False
     def handle_starttag(self, tag, attrs):
@@ -37,6 +39,8 @@ class Page(HTMLParser):
             if info['id'] in self.ids:
                 errors.append((path,'duplicate id',info['id']))
             self.ids.add(info['id'])
+        if tag == 'article' and 'data-program-route' in info:
+            self.program_urls.append(origin + info['data-program-route'])
         if 'data-article-page' in info:
             self.reader = True
         if info.get('id') == 'article-list':
@@ -72,6 +76,21 @@ for file in root.rglob('*.html'):
     anchors[path] = page.ids
     if not page.title or page.h1 != 1 or not page.meta.get('description'):
         errors.append((path,'missing title/description or incorrect h1 count',page.h1))
+    if path.startswith('/tags/'):
+        descriptions = page.meta.get('description')
+        collections = [s for s in page.schemas if s.get('@type') == 'CollectionPage']
+        collection = collections[0] if collections else {}
+        listing = collection.get('mainEntity', {})
+        entries = listing.get('itemListElement', [])
+        if (len(collections) != 1 or collection.get('url') != origin + path
+                or collection.get('description') != descriptions or descriptions in tag_descriptions
+                or origin + path not in indexed or listing.get('@type') != 'ItemList'
+                or listing.get('numberOfItems') != len(page.program_urls) or not entries
+                or [item.get('position') for item in entries] != list(range(1, len(entries)+1))
+                or [item.get('url') for item in entries] != page.program_urls
+                or len(set(page.program_urls)) != len(entries)):
+            errors.append((path,'tag metadata or program list mismatch'))
+        tag_descriptions.add(descriptions)
     if page.reader:
         article_urls.add(path)
         schemas = [s for s in page.schemas if s.get('@type') == 'Article']

@@ -154,8 +154,9 @@ jobs:
           unzip -Z1 "${archives[0]}" > "$verify_dir/files"
           program=$(awk -F/ '$1=="vuz" && NF==4 && $4=="index.html" {print; exit}' "$verify_dir/files")
           article=$(awk -F/ '$1=="articles" && NF==3 && $3=="index.html" {print; exit}' "$verify_dir/files")
-          test -n "$program" && test -n "$article" || exit 1
-          for file in index.html privacy/index.html sitemap.xml about/index.html vuz/index.html articles/index.html calendar/index.html compare/index.html favorites/index.html "$program" "$article"; do
+          tag=$(awk -F/ '$1=="tags" && NF==3 && $3=="index.html" {print; exit}' "$verify_dir/files")
+          test -n "$program" && test -n "$article" && test -n "$tag" || exit 1
+          for file in index.html privacy/index.html sitemap.xml about/index.html vuz/index.html articles/index.html calendar/index.html compare/index.html favorites/index.html "$program" "$article" "$tag"; do
             echo "Checking public $file"
             route=${file%index.html}
             curl --fail --silent --show-error --retry 2 --connect-timeout 8 --max-time 20 \
