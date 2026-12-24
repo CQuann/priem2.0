@@ -404,3 +404,13 @@ p,li,dt,dd { overflow-wrap: anywhere; }
 @media (max-width: 420px) {
   .search-box input::placeholder { font-size: .93rem; }
 }
+
+#back-to-top {
+  position:fixed; right:max(.75rem, env(safe-area-inset-right)); bottom:calc(1rem + env(safe-area-inset-bottom));
+  z-index:8; display:grid; place-items:center; width:46px; height:46px;
+  border-radius:50%; border:1px solid #b1c9ea; background:white; color:var(--blue-dark);
+  box-shadow:0 3px 14px #15294420;
+}
+#back-to-top:is(:hover,:focus-visible) { background:var(--blue); color:white; }
+body:has([data-choice][open], input:focus, #menu-button[aria-expanded=true]) #back-to-top { visibility:hidden; }
+@media print { #back-to-top { display:none; } }

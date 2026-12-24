@@ -23,6 +23,7 @@ export type Fact<T> = {
 type Exam = { required: boolean; name?: string; min?: number; max?: number; counts_in_total?: boolean };
 type Requirements = { exam_combinations?: Fact<string[][]>; min_scores?: Fact<Record<string, number>>; dvi?: Fact<Exam> };
 export type Basis = 'budget' | 'paid';
+export type PlaceFact = Fact<number> & { level?: string };
 type Competition = {
   id: string;
   year: number;
@@ -31,7 +32,14 @@ type Competition = {
   cohort: string;
   requirements?: Requirements;
   results?: { pass_score?: Fact<number>; reference_score?: Fact<number> & { label?: string } };
-  places?: { kcp_total?: Fact<number>; open_competition?: Fact<number>; planned?: Fact<number> };
+  places?: {
+    kcp_total?: PlaceFact;
+    open_competition?: PlaceFact;
+    planned?: PlaceFact;
+    special_quota?: PlaceFact;
+    separate_quota?: PlaceFact;
+    target_quota?: PlaceFact;
+  };
   cost?: { price?: Fact<number> };
 };
 
@@ -211,9 +219,12 @@ function makeProgram(option: Option) {
     }
     return university.id === 'uni-hse' ? withConfirmedHseScale(competition) : competition;
   });
+  const paidCompetition = competitions.find(competition => competition.basis === 'paid' && competition.year === referenceYear);
+  const paidZero = confirmed(paidCompetition?.places?.planned) === 0 ? paidCompetition : undefined;
   const admissions = (['budget', 'paid'] as const).flatMap(basis => {
     if (basis === 'budget' && option.has_budget_2026 === false) return [];
-    let current = competitions.find(competition => competition.basis === basis && competition.year === referenceYear);
+    let current = basis === 'paid' ? paidCompetition
+      : competitions.find(competition => competition.basis === basis && competition.year === referenceYear);
     if (!current) return [];
     const minima = option.min_scores_by_competition?.[current.id];
     if (minima) current = { ...current, requirements: { ...current.requirements, min_scores: minima } };
@@ -238,7 +249,7 @@ function makeProgram(option: Option) {
   const campus = campusesById.get(record.campus_id);
   return {
     id: option.id, route: option.route, slug: option.route.split('/').filter(Boolean).at(-1)!,
-    unit: option.selection_unit_id, city, university, record, admissions, campus,
+    unit: option.selection_unit_id, city, university, record, admissions, campus, paidZero,
     name: [displayProgramName(record, university.id), focusByOption[option.id]].filter(Boolean).join(' · '), code: record.direction_code,
     profileAfterAdmission: option.profile_after_admission === true,
     level: ({ specialist: 'Специалитет', basic_higher: 'Базовое высшее образование' } as Record<string, string>)[record.level] ?? 'Бакалавриат',

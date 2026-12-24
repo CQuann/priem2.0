@@ -50,15 +50,26 @@ const { id, name, label, empty, options, search } = Astro.props;
       const rect = trigger.getBoundingClientRect();
       const left = Math.max(12, Math.min(rect.left, document.documentElement.clientWidth - panel.offsetWidth - 12));
       panel.style.left = (left - rect.left) + 'px';
-      const bottom = innerHeight - rect.bottom;
-      const above = bottom < 260 && rect.top > bottom;
+      const viewport = window.visualViewport;
+      const top = viewport?.offsetTop ?? 0;
+      const bottom = top + (viewport?.height ?? innerHeight) - rect.bottom;
+      const availableAbove = rect.top - top;
+      const above = bottom < 275 && availableAbove > bottom;
       menu.classList.toggle('up',above);
-      panel.style.maxHeight = Math.max(195,(above ? rect.top : bottom) - 18) + 'px';
+      panel.style.maxHeight = Math.max(194, (above ? availableAbove : bottom) - 16) + 'px';
     };
     const done = () => { menu.open = false; trigger.focus({ preventScroll:true }); };
     input?.addEventListener('input', filter);
     input?.addEventListener('change', event => event.stopPropagation());
-    menu.addEventListener('change', () => syncChoices(menu));
+    menu.addEventListener('change', event => {
+      syncChoices(menu);
+      // A filtered selection should leave the other choices available for the next tap.
+      if (event.target instanceof HTMLInputElement && event.target.checked && input?.value) {
+        input.value = '';
+        filter();
+        if (matchMedia('(pointer:fine)').matches) input.focus({ preventScroll:true });
+      }
+    });
     menu.addEventListener('keydown', event => {
       if (!menu.open) return;
       if (event.key === 'Escape') { event.preventDefault(); done(); }
@@ -77,6 +88,8 @@ const { id, name, label, empty, options, search } = Astro.props;
       if (matchMedia('(pointer:fine)').matches) input?.focus({preventScroll:true});
     });
     window.addEventListener('resize', position);
+    window.visualViewport?.addEventListener('resize', position);
+    window.visualViewport?.addEventListener('scroll', position);
     menu.querySelector('[data-done]')!.addEventListener('click', done);
     menu.querySelector('[data-clear]')!.addEventListener('click', () => {
       menu.querySelectorAll<HTMLInputElement>('input:checked').forEach(el => el.checked = false);
@@ -90,8 +103,14 @@ const { id, name, label, empty, options, search } = Astro.props;
     });
     syncChoices(menu);
   }
-  for (const type of ['click','focusin']) document.addEventListener(type, event => {
+  // A press on label text can focus <main> before the browser forwards the click
+  // to the checkbox. Closing on focusin would discard that click.
+  const closeOutside = (event: Event) => {
     for (const menu of menus) if (menu.open && !menu.contains(event.target as Node)) menu.open = false;
+  };
+  document.addEventListener('click', closeOutside);
+  document.addEventListener('keyup', event => {
+    if (event.key === 'Tab') closeOutside(event);
   });
   window.addEventListener('pageshow', () => menus.forEach(syncChoices));
 </script>
@@ -108,16 +127,18 @@ const { id, name, label, empty, options, search } = Astro.props;
   .flyout { position:absolute; z-index:12; left:0; top:calc(100% + 6px); width:min(max(100%,19rem),100vw - 24px); display:flex; flex-direction:column; max-height:22rem; background:white; padding:.65rem; border:1px solid #cfddf1; box-shadow:0 12px 36px #17294122; border-radius:14px; }
   .up .flyout { bottom:calc(100% + 6px); top:auto; }
   input[type=search] { width:100%; min-height:42px; flex:none; margin-bottom:.4rem; border:1px solid #b6c8e0; padding:.5rem .65rem; border-radius:8px; font-size:1rem; color:var(--ink); background:#f7faff; }
+  input[type=search] + .choices { height:13.6rem; }
   .choices { max-height:13.6rem; overflow-y:auto; overscroll-behavior:contain; min-height:0; }
-  .choices label { display:flex; align-items:center; gap:.6rem; padding:.5rem .6rem; min-height:43px; border-radius:8px; cursor:pointer; font-size:.96rem; line-height:1.35; }
+  .choices label { display:flex; align-items:center; gap:.6rem; padding:.5rem .6rem; min-height:44px; border-radius:8px; cursor:pointer; font-size:.96rem; line-height:1.35; }
   .choices label:hover { background:#f4f7fc; }
   .choices label:has(:checked) { background:var(--blue-soft); color:var(--blue-dark); font-weight:600; }
+  .choice-menu:has(input:checked) .trigger { background:var(--blue-soft); color:var(--blue-dark); border-color:#a6c5ed; font-weight:600; }
   @media(max-width: 380px) {
     .trigger { font-size: .92rem; gap:.15rem; padding-inline:.48rem; }
     .trigger svg { width:.85rem; }
   }
   .choices input { margin:0; width:17px; height:17px; accent-color:var(--blue); flex:none; }
   .choices p { padding:.65rem; color:var(--muted); }
-  .actions { display:flex; justify-content:space-between; padding-top:.5rem; margin-top:.4rem; border-top:1px solid var(--line); }
-  .actions button { font-size:.93rem; min-height:40px; }
+  .actions { flex:none; display:flex; justify-content:space-between; padding-top:.5rem; margin-top:.4rem; border-top:1px solid var(--line); }
+  .actions button { font-size:.93rem; min-height:44px; }
 </style>

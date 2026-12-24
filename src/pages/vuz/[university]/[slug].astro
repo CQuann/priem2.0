@@ -10,7 +10,7 @@ import { programEnrichment, enrichmentValue, enrichmentSources } from '../../../
 import ScoreHistory from '../../../components/ScoreHistory.astro';
 import {
   basisNames, confirmed, copy, landings, missingScore, number, priceText, programById, programs,
-  publicUrl, referenceYear, scopeLabel, scoreScale, scoreText, targetYear, universityPath, type Program,
+  publicUrl, referenceYear, scopeLabel, scoreScale, scoreText, sourceLinks, targetYear, universityPath, type PlaceFact, type Program,
 } from '../../../data/catalog';
 import { siteUrl } from '../../../data/site';
 
@@ -49,6 +49,30 @@ const paid = program.admissions.find(item => item.basis === 'paid');
 const budgetScore = confirmed(budget?.score);
 const budgetScale = scoreScale(budget?.score);
 const budgetPlaces = confirmed(budget?.places);
+const paidCompetition = paid?.current ?? program.paidZero;
+const paidPlaces = confirmed(paidCompetition?.places?.planned);
+function placeScope(fact?: PlaceFact, competitionScope?: string) {
+  const level = fact?.level;
+  if (level === 'group') return 'На конкурсную группу';
+  if (level?.startsWith('program')) return competitionScope === 'enlarged_group' ? 'На программу внутри группы' : null;
+  if (level?.startsWith('direction')) {
+    return competitionScope === 'enlarged_group' ? 'На направление внутри группы' : scopeLabel('direction');
+  }
+  return competitionScope && competitionScope !== 'program' ? scopeLabel(competitionScope) : null;
+}
+const budgetPlaceScope = placeScope(budget?.places, budget?.current.scope);
+const paidPlaceScope = placeScope(paidCompetition?.places?.planned, paidCompetition?.scope);
+const quotaTypes = [
+  ['special_quota', 'Особая'],
+  ['separate_quota', 'Отдельная'],
+  ['target_quota', 'Целевая'],
+] as const;
+const quotas = quotaTypes.flatMap(([key, label]) => {
+  const fact = budget?.current.places?.[key];
+  const value = confirmed(fact);
+  return value === null ? [] : [{ label, fact, value, scope: placeScope(fact, budget?.current.scope) }];
+});
+const quotaScope = quotas.every(quota => quota.scope === quotas[0]?.scope) ? quotas[0]?.scope : null;
 const cost = priceText(paid?.price);
 const scoreHistory = program.admissions;
 const examSets = program.admissions.map(item => item.combinations);
@@ -96,9 +120,41 @@ const programSchema = summary || description ? {
     <div><dt>Проходной на бюджет</dt>
       {!budget ? <dd class="meta">Нет бюджетного варианта в каталоге</dd> : budgetScore === null ? <dd class="meta">{missingScore(budget.score)}</dd> : <dd>{scoreText(budgetScore, budgetScale)}</dd>}
     </div>
-    <div><dt>Бюджетные места</dt>{budgetPlaces !== null ? <><dd>{number.format(budgetPlaces)}</dd><dd class="meta">С квотами{budget && ['direction', 'enlarged_group'].includes(budget.current.scope) && <span class="scope">{scopeLabel(budget.current.scope)}</span>}</dd></> : <dd class="meta">Нет данных</dd>}</div>
+    <div>
+      <dt>Бюджетные места</dt>
+      {budgetPlaces !== null
+        ? <><dd>{number.format(budgetPlaces)}</dd><dd class="meta">С квотами{budgetPlaceScope && <span class="scope">{budgetPlaceScope}</span>}</dd></>
+        : <dd class="meta">{budget?.places?.status === 'conflict' ? 'Источники расходятся' : 'Нет данных'}</dd>}
+    </div>
+    <div>
+      <dt>Платные места</dt>
+      {paidPlaces !== null
+        ? <><dd>{number.format(paidPlaces)}</dd>
+            {paidPlaceScope && <dd class="meta">{paidPlaceScope}</dd>}
+            {program.paidZero && <dd class="meta"><Sources links={sourceLinks([program.paidZero.places?.planned])} compact /></dd>}
+          </>
+        : <dd class="meta">{paid?.places?.status === 'conflict' ? 'Источники расходятся' : 'Нет данных'}</dd>}
+    </div>
     <div><dt>Стоимость обучения</dt><dd class:list={{meta:!cost}}>{cost ?? (paid ? 'Нет данных' : 'Нет платного варианта в каталоге')}</dd></div>
   </dl>
+  {budget && <section class="program-quotas" aria-labelledby="program-quotas-title">
+    <div class="program-quotas-heading">
+      <h2 id="program-quotas-title">Бюджетные квоты</h2>
+      {quotaScope && <p class="meta">{quotaScope}</p>}
+    </div>
+    {quotas.length
+      ? <>
+          <dl class="quota-facts">
+            {quotas.map(quota => <div>
+              <dt>{quota.label}</dt>
+              <dd>{number.format(quota.value)}</dd>
+              {!quotaScope && quota.scope && <dd class="meta">{quota.scope}</dd>}
+            </div>)}
+          </dl>
+          <Sources links={sourceLinks(quotas.map(quota => quota.fact))} />
+        </>
+      : <p class="meta">Нет подтверждённых данных</p>}
+  </section>}
   <nav class="program-nav" aria-label="Содержание страницы">
     <strong>На странице</strong>
     <ol>
@@ -180,13 +236,22 @@ const programSchema = summary || description ? {
   .program-year { display: flex; flex-wrap: wrap; gap: .2rem .8rem; align-items: baseline; margin: 1rem 0 .5rem; }
   .program-year strong { color: var(--blue-dark); }
   .program-year span { color: var(--muted); font-size: .89rem; }
-  .program-key-facts { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 0; border-radius: 16px; padding: 0; margin-top: 0; overflow: hidden; box-shadow: 0 8px 18px rgb(23 41 65 / 3%); }
+  .program-key-facts { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 0; border-radius: 16px; padding: 0; margin: 0; overflow: hidden; box-shadow: 0 8px 18px rgb(23 41 65 / 3%); }
   .program-key-facts > div { min-width: 0; padding: 1rem 1.15rem; overflow-wrap: break-word; }
   .program-key-facts > div + div { border-left: 1px solid var(--line); }
   .program-key-facts > div:first-child { background: #edf4ff; }
   .program-key-facts dt { font-weight: 650; color: var(--muted); }
   .program-key-facts dd:not(.meta) { margin-top: .2rem; font-variant-numeric: tabular-nums; }
   .program-key-facts .meta { font-size: .86rem; line-height: 1.45; }
+  .program-quotas { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem 1.4rem; margin-top: .55rem; padding: .65rem 1.15rem; border: 1px solid var(--line); border-radius: 16px; background: var(--white); }
+  .program-quotas h2 { margin: 0; font-size: .96rem; }
+  .program-quotas p { margin: 0; }
+  .program-quotas-heading .meta { margin-top: .15rem; }
+  .quota-facts { display: flex; flex: 1; flex-wrap: wrap; gap: .3rem 1.15rem; margin: 0; }
+  .quota-facts > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .4rem; }
+  .quota-facts dt { font-size: .9rem; }
+  .quota-facts dd { margin: 0; font-weight: 750; font-variant-numeric: tabular-nums; }
+  .quota-facts dd.meta { flex-basis: 100%; font-weight: 400; }
   .program-topics { display:flex; flex-wrap:wrap; gap:.45rem; margin-top:.85rem; }
   .program-topics a { display:inline-flex; gap:.32rem; align-items:baseline; background:#deebff; border:1px solid #c1d9ff; color:#123f90; border-radius:.6rem; padding:.38rem .72rem; font-size:.96rem; font-weight:650; line-height:1.35; text-decoration:none; overflow-wrap:anywhere; }
   .program-topics span { color:#376cd6; font-weight:750; }
@@ -228,9 +293,12 @@ const programSchema = summary || description ? {
     .program-year { line-height: 1.35; }
     .program-key-facts { grid-template-columns: repeat(2,minmax(0,1fr)); }
     .program-key-facts > div { padding: .75rem; }
-    .program-key-facts > div:nth-child(3) { grid-column: 1/-1; border-top: 1px solid var(--line); border-left: 0; }
+    .program-key-facts > div:nth-child(n+3) { border-top: 1px solid var(--line); }
+    .program-key-facts > div:nth-child(odd) { border-left: 0; }
     .program-key-facts dt { line-height: 1.32; }
     .program-key-facts dd:not(.meta) { font-size: 1.2rem; }
+    .program-quotas { padding: .65rem .75rem; }
+    .program-quotas-heading, .quota-facts { flex-basis: 100%; }
     .program-nav a { font-size:.9rem; }
     .program-topics a { font-size:.9rem; }
     .program-summary { font-size: .97rem; }

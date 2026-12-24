@@ -103,7 +103,8 @@ try {
   await main.locator('#selection input[value=inf]').check();
   await main.locator('#selection-city summary').click();
   await main.fill('#selection-city input[type=search]', 'моск');
-  await main.locator('[name=city][value="Москва"]').check();
+  await main.locator('#selection-city label:visible span').first().click();
+  assert.equal(await main.inputValue('#selection-city input[type=search]'),'');
   await main.fill('#selection-city input[type=search]', 'петер');
   await main.locator('[name=city][value="Санкт-Петербург"]').check();
   await main.locator('#selection-city summary').click();
@@ -337,6 +338,51 @@ try {
     assert.ok(await box.isChecked());
     console.log('Library QA: cross-page search, category, empty results, reset, real tables and checklist OK');
   }
+  async function checkMenus(context, touch) {
+    const page = await go(context,'/');
+    const press = async target => touch ? target.tap({timeout:5000}) : target.click({timeout:5000});
+    for (const route of ['/','/about/','/calendar/','/vuz/','/articles/','/tags/software/']) {
+      if (route !== '/') await page.goto(origin+route);
+      const menus = page.locator('[data-choice]');
+      assert.ok(await menus.count(), route);
+      for (const menu of await menus.all()) {
+        const name = await menu.getAttribute('id');
+        await press(menu.locator('summary'));
+        const labels = menu.locator('label span');
+        for (const n of [0,1]) {
+          await press(labels.nth(n));
+          assert.equal(await menu.evaluate(el=>el.open), true, name);
+          assert.equal(await menu.locator('input:checked').count(), n+1, name);
+        }
+        await press(menu.locator('[data-done]'));
+        assert.ok(!await menu.evaluate(el=>el.open), name);
+        if (route === '/tags/software/') {
+          assert.equal(await page.locator('[data-topic-city]:visible').count(),2);
+          const target = new URL(await page.locator('[data-topic-picker]').getAttribute('href'),origin);
+          assert.equal(target.searchParams.getAll('city').length,2);
+          assert.equal(target.searchParams.get('tag'),'software');
+        }
+        await press(menu.locator('summary'));
+        await press(menu.locator('[data-clear]'));
+        assert.equal(await menu.locator('input:checked').count(),0, name);
+        await press(menu.locator('[data-done]'));
+      }
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth > innerWidth+1), false,route);
+    }
+    await page.goto(origin+'/vuz/hse/pmi/');
+    assert.ok(await page.locator('.quota-facts').isVisible());
+    assert.match(await page.locator('main').innerText(),/Платные места\s+220/);
+    await page.evaluate(()=>scrollTo(0,document.body.scrollHeight));
+    await press(page.locator('#back-to-top'));
+    await page.waitForFunction(()=>window.scrollY===0);
+    await page.close();
+  }
+  await checkMenus(context,false);
+  const mobile = await browser.newContext({hasTouch:true,isMobile:true,viewport:{width:375,height:720}});
+  await mobile.route('**/*',route=>route.request().url().startsWith(origin)?route.continue():route.abort());
+  await checkMenus(mobile,true);
+  await mobile.close();
+  console.log('Menu labels, touch, tag handoff, quotas and back to top OK');
   const fixture = preview();
   try {
     dist = resolve(fixture.dist);

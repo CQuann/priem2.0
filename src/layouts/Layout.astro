@@ -99,6 +99,24 @@ const website = canonical && pathname === '/' ? {
     </script>
     <main id="main-content" tabindex="-1" class="shell"><slot /></main>
     <ComparePrograms />
+    <button id="back-to-top" type="button" aria-label="Наверх" title="Наверх" hidden>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"/></svg>
+    </button>
+    <script>
+      const back = document.getElementById('back-to-top')!;
+      const showBack = () => {
+        const hidden = window.scrollY < Math.max(550, innerHeight);
+        if (back.hidden !== hidden) back.hidden = hidden;
+      };
+      back.addEventListener('click', () => {
+        document.querySelector<HTMLElement>('.brand')?.focus({preventScroll:true});
+        window.scrollTo({top:0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
+      });
+      window.addEventListener('scroll', showBack, {passive:true});
+      window.addEventListener('resize', showBack);
+      window.addEventListener('pageshow', showBack);
+      showBack();
+    </script>
     <footer class="shell site-footer">
       <a href="/" class="footer-brand">Приём 2.0</a>
       <nav aria-label="О проекте">
