@@ -39,6 +39,9 @@ for (const option of options) {
   const program = { ...base, ...extra.programs[base.id] };
   const campus = { ...campuses.get(program.campus_id), ...extra.campuses[program.campus_id] };
   const html = read(join('dist', route, 'index.html'));
+  // The consent-gated analytics script references picker selectors on every page.
+  const markup = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
+  assert.doesNotMatch(markup, /minimum-details|selection-sum/, route);
   const row = rows.get(route);
   assert.equal(row.length, 13, route);
   const hasUnits = checkFact(program.departments, id);

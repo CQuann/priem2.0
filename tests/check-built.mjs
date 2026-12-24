@@ -17,7 +17,8 @@ assert.ok(sitemap.includes('/calendar/'));
 assert.ok(!sitemap.includes('/favorites/'));
 assert.ok(!sitemap.includes('/compare/'));
 const main = read('index.html');
-for (const needle of ['selection-sum','selection-tag','results-sort','data-favorite','data-compare']) assert.ok(main.includes(needle),needle);
+assert.match(main,/<input\b[^>]*\bid="selection-sum"/);
+for (const needle of ['selection-tag','results-sort','data-favorite','data-compare']) assert.ok(main.includes(needle),needle);
 assert.ok(!main.includes('name="sum"'));
 assert.equal((main.match(/id="results-sort"/g) ?? []).length,1);
 assert.doesNotMatch(main,/id="selection-sort"|программ по ИТ и инженерии в|Условия 2026 года<\/span>/);
@@ -27,8 +28,6 @@ assert.doesNotMatch(read('compare/index.html'),/Сравнивай баллы с
 assert.doesNotMatch(read('articles/index.html'),/Выбор профессии, ЕГЭ и поступление/);
 assert.ok(main.includes('id="catalog-rest"'));
 assert.ok(read('favorites/index.html').includes('id="favorites-cards"'));
-const itmo=read('vuz/itmo/01-03-02-prikladnaya-matematika-i-informatika/index.html');
-assert.doesNotMatch(itmo,/minimum-details|selection-sum/);
 await import('../scripts/check-enrichment.mjs');
 assert.match(read('about/index.html'),/start-selection/);
 assert.match(read('calendar/index.html'),/27 июля/);
