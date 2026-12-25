@@ -85,7 +85,7 @@ const structuredData = canonical ? {
     <nav class="topic-related" aria-labelledby="related-topics-title">
       <h2 id="related-topics-title">Похожие теги</h2>
       <ul role="list">
-        {relatedTopics.map(other => <li><a href={other.route}>{other.name}<span aria-hidden="true">→</span></a></li>)}
+        {relatedTopics.map(other => <li><a href={other.route} data-analytics-goal="tag_click">{other.name}<span aria-hidden="true">→</span></a></li>)}
       </ul>
     </nav>
   )}

@@ -27,7 +27,7 @@ export function preview() {
         '','## Выбор вуза','','Сравнение','','![Проверка](/articles-media/test.png)','',
       ].join('\n'));
     }
-    execFileSync(process.execPath,['node_modules/astro/bin/astro.mjs','build','--root',temp],{stdio:['ignore','ignore','inherit'],env:{...process.env,PUBLIC_METRIKA_ENABLED:'true'}});
+    execFileSync(process.execPath,['node_modules/astro/bin/astro.mjs','build','--root',temp],{stdio:['ignore','ignore','inherit'],env:{...process.env,PUBLIC_SITE_URL:'https://edu-traektoria.online',PUBLIC_METRIKA_ENABLED:'true'}});
     const dist = join(temp,'dist');
     execFileSync(process.platform === 'win32' ? 'python' : 'python3',['tests/seo.py',dist],{stdio:'inherit'});
     const sitemap=readFileSync(join(dist,'sitemap.xml'),'utf8');

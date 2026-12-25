@@ -439,7 +439,51 @@ try {
       await campus.locator(selector).first().click({timeout:3000});
     }
     const program=await go(isolated,'/vuz/itmo/01-03-02-prikladnaya-matematika-i-informatika/');
-    for (const page of [tracked,campus,program]) {
+    const recordedGoals = page => page.evaluate(()=>window.ym.a.filter(c=>c[1]==='reachGoal').map(c=>c[2]));
+    const tagged = await go(isolated,'/?utm_source=telegram&utm_medium=social&utm_campaign=mvp&utm_content=post_1&utm_term=private-query&city=Москва&sort=seats#selection');
+    const pageHit = page => page.evaluate(()=>window.ym.a.find(c=>c[1]==='hit')[2]);
+    assert.equal(await pageHit(tagged),origin+'/?utm_source=telegram&utm_medium=social&utm_campaign=mvp&utm_content=post_1');
+    assert.deepEqual(await recordedGoals(tagged),[], 'restoring filters is not a manual action');
+    await tagged.selectOption('#results-sort','price');
+    await tagged.selectOption('#results-sort','seats');
+    await tagged.click('#selection-city summary');
+    await tagged.locator('#selection-city label:has(input:not(:checked)) span').first().click();
+    await tagged.click('#selection-city [data-done]');
+    assert.deepEqual(await recordedGoals(tagged),['sort_used','filter_used']);
+    const emptySaved=await go(isolated,'/favorites/?utm_source=private-query&utm_campaign=247&utm_medium=social&utm_medium=email');
+    await emptySaved.locator('#favorites-empty').waitFor();
+    assert.equal(await pageHit(emptySaved), origin+'/favorites/');
+    assert.deepEqual(await recordedGoals(emptySaved),[]);
+    await emptySaved.close();
+    const emptyCompare=await go(isolated,'/compare/#p=unknown');
+    await emptyCompare.locator('#compare-empty').waitFor();
+    assert.deepEqual(await recordedGoals(emptyCompare),[]);
+    await emptyCompare.close();
+    await program.evaluate(()=>document.addEventListener('click',e=>e.preventDefault(),{once:true}));
+    await program.locator('.program-topics a').first().click();
+    await program.locator('[data-favorite]').click();
+    await program.locator('[data-compare]').click();
+    const saved=await go(isolated,'/favorites/');
+    await saved.locator('#favorites-list [data-favorite]').click();
+    assert.deepEqual(await recordedGoals(saved),['favorites_view']);
+    const table=await go(isolated,'/compare/');
+    await table.locator('#compare-table table').waitFor();
+    await table.evaluate(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async()=>{throw Error('denied')}}}));
+    await table.click('#share');
+    await table.locator('#compare-status input').waitFor();
+    assert.deepEqual(await recordedGoals(table),['comparison_view']);
+    await table.evaluate(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:async url=>{window.shared=url}}}));
+    await table.click('#share');
+    await wait(async()=> (await recordedGoals(table)).includes('comparison_link_copied'),'missing copy event');
+    const sharedAddress=await table.evaluate(()=>window.shared);
+    const sharedTable=await go(isolated, new URL(sharedAddress).pathname+new URL(sharedAddress).hash);
+    await sharedTable.locator('#compare-table table').waitFor();
+    assert.equal(await pageHit(sharedTable),origin+'/compare/');
+    assert.deepEqual(await recordedGoals(sharedTable),['comparison_view']);
+    await program.locator('[data-compare]').click();
+    assert.deepEqual(await recordedGoals(program),['program_card_view','tag_click','favorite_added','comparison_added']);
+    assert.deepEqual(await recordedGoals(table),['comparison_view','comparison_link_copied']);
+    for (const page of [tracked,campus,program,tagged,saved,table]) {
       const calls=await page.evaluate(()=>window.ym.a);
       for(const call of calls.filter(e=>e[1]==='reachGoal')){
         assert.equal(call.length,3);
@@ -448,8 +492,39 @@ try {
     }
     assert.deepEqual(goals,new Set(['article_view','article_to_catalog','ege_selection','program_card_view',
       'search_used','results_requested','results_empty','score_started','score_checked','calendar_campus_selected',
-      'calendar_outbound','university_outbound','source_outbound']));
+      'calendar_outbound','university_outbound','source_outbound',
+      'favorite_added','comparison_added','comparison_view','comparison_link_copied',
+      'sort_used','filter_used','tag_click','favorites_view']));
     console.log('Analytics QA: all '+goals.size+' goal identifiers observed');
+    // Follow the same four steps as the article funnel across real navigations.
+    const path = await go(isolated,'/articles/sample-7/');
+    const observed = [];
+    await isolated.exposeFunction('recordStep',goal=>observed.push(goal));
+    const observe = async page => {
+      await page.evaluate(()=>{
+        for (const command of window.ym.a) if(command[1]==='reachGoal') window.recordStep(command[2]);
+        const queue=window.ym;
+        window.ym=(...command)=>{
+          if(command[1]==='reachGoal') window.recordStep(command[2]);
+          queue(...command);
+        };
+      });
+    };
+    await observe(path);
+    await path.click('[data-analytics-goal=article_to_catalog]');
+    await path.waitForURL(origin+'/');
+    const [opened] = await Promise.all([
+      isolated.waitForEvent('page'),
+      path.locator('#exact-group .result-title a').first().click(),
+    ]);
+    await opened.waitForLoadState('domcontentloaded');
+    await opened.waitForSelector('[data-program-page]');
+    await observe(opened);
+    await opened.evaluate(()=>document.addEventListener('click',e=>e.preventDefault(),{once:true}));
+    await opened.locator('a[data-analytics-goal=university_outbound]').first().click({timeout:5000});
+    await wait(()=>observed.length>=4,'Missing step in article funnel');
+    assert.deepEqual(observed,['article_view','article_to_catalog','program_card_view','university_outbound']);
+    console.log('Analytics QA: article to catalog to program to university OK');
     await isolated.close();
     console.log('Analytics QA: consent, denial, withdrawal, clean hit URL and goals OK (SDK intercepted)');
     const list=await go(context,'/articles/');

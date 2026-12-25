@@ -104,7 +104,7 @@ const programSchema = summary || description ? {
       : <p class="profile-line">{subtitle.replace(/^\((.*)\)$/, '$1')}</p>)}
     <p>{program.code} · {program.level} · Очная форма{duration ? ' · ' + durationFormat.format(duration) : ''}</p>
     <div class="program-topics">
-      {programTopics(program).map(topic => <a href={topic.route} target="_blank" rel="noopener">
+      {programTopics(program).map(topic => <a href={topic.route} data-analytics-goal="tag_click" target="_blank" rel="noopener">
         <span aria-hidden="true">#</span>{topic.name}
       </a>)}
     </div>
