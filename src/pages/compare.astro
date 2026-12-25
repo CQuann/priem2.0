@@ -106,12 +106,17 @@ import Layout from '../layouts/Layout.astro';
     });
     if (!body.rows.length) { const row = body.insertRow(); const cell = row.insertCell(); cell.colSpan = visible.length + 1; cell.textContent = 'По показанным параметрам различий нет.'; }
     root.append(table);
+    document.dispatchEvent(new Event('priem-comparison-rendered'));
     if (root.scrollWidth > root.clientWidth) status.textContent += ' · листай вправо →';
   }
   only.addEventListener('change', render);
   share.onclick = async () => {
     const url = urlFor(visible).href;
-    try { await navigator.clipboard.writeText(url); status.textContent = 'Ссылка скопирована.'; }
+    try {
+      await navigator.clipboard.writeText(url);
+      status.textContent = 'Ссылка скопирована.';
+      document.dispatchEvent(new Event('priem-comparison-copied'));
+    }
     catch { const input = document.createElement('input'); input.value = url; input.readOnly = true; input.setAttribute('aria-label', 'Ссылка для копирования'); status.replaceChildren(input); input.select(); }
   };
   clear.onclick = () => {

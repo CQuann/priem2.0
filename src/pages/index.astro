@@ -84,7 +84,7 @@ const citiesWithLandings = cities.filter(city => landings.some(page => page.filt
   </section>
   <details class="topic-picker">
     <summary>Все теги</summary>
-    <ul class="topic-links">{topics.map(topic => <li><a href={topic.route}>{topic.name} · {topic.items.length}</a></li>)}</ul>
+    <ul class="topic-links">{topics.map(topic => <li><a href={topic.route} data-analytics-goal="tag_click">{topic.name} · {topic.items.length}</a></li>)}</ul>
   </details>
   <details class="topic-picker">
     <summary>Подборки по городам, предметам и направлениям</summary>

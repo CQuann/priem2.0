@@ -35,5 +35,9 @@ export function toggleRoute(kind: ListKind, route: string) {
   const routes = readList(kind);
   if (routes.includes(route)) return { full: false, persisted: writeList(kind, routes.filter(item => item !== route)) };
   if (kind === 'compare' && routes.length >= compareLimit) return { full: true, persisted: true };
-  return { full: false, persisted: writeList(kind, [...routes, route]) };
+  const persisted = writeList(kind, [...routes, route]);
+  if (persisted && readList(kind).includes(route)) {
+    document.dispatchEvent(new CustomEvent('priem-list-added', {detail:kind}));
+  }
+  return { full: false, persisted };
 }
